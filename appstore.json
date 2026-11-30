@@ -501,6 +501,21 @@
       "category": "微信系列-插件",
       "screenshots": [],
       "permissions": []
+    },
+    {
+      "name": "GitHub",
+      "bundleID": "com.github.stormbreaker.prod",
+      "version": "1.195.1",
+      "versionDate": "2026-11-30",
+      "size": 52428800,
+      "iconURL": "https://id5x6hjjd52bk0.1yunpan.com/GitHub.png",
+      "downloadURL": "https://id5x6hjjd52bk0.1yunpan.com/GitHub_1.195.0-%E8%A8%AB%E4%BA%91%E8%B5%84%E6%BA%90.ipa",
+      "description": "✅官方客户端\n✅解锁pro-需登陆-无需购买\n✅仅限iOS16以上使用",
+      "versionDescription": "✅官方客户端\n✅解锁pro-需登陆-无需购买\n✅仅限iOS16以上使用",
+      "developerName": "訫云资源",
+      "category": "訫云助手-工具",
+      "screenshots": [],
+      "permissions": []
     }
   ],
   "categories": [
