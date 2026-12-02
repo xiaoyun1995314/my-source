@@ -526,10 +526,14 @@
       "iconURL": "https://raw.githubusercontent.com/xiaoyun1995314/my-source/refs/heads/main/icons/hgtb.png",
       "downloadURL": "https://id5x6hjjd52bk0.1yunpan.com/%E7%BA%A2%E6%9E%9C%E7%9F%AD%E5%89%A7.Max_7.4.7_%E8%A8%AB%E4%BA%91%E8%B5%84%E6%BA%90.ipa",
       "description": "红果短剧-7.4.7",
-      "versionDescription": "",
-      "developerName": "訫云科技",
+      "versionDescription": "红果短剧-7.4.7",
+      "developerName": "訫云资源",
       "category": "影视软件-工具",
-      "screenshots": [],
+      "screenshots": [
+        "✅注入红果净化",
+        "✅净化广告-开启VIP",
+        "✅功能-我的-设置-红果净化"
+      ],
       "permissions": []
     }
   ],
