@@ -149,26 +149,40 @@
   </details>
 
   <details class="card coll">
-    <summary>⑤ 主页公告弹窗（进主页弹出，可编辑 / 开关）</summary>
-    <label><input type="checkbox" id="pop_on"> 开启弹窗</label>
-    <label>弹窗图标（图片直链，留空用默认 ✓）</label>
-    <input id="pop_icon" placeholder="https://.../图标.png">
-    <label>弹窗标题</label>
-    <input id="pop_title" placeholder="如：温馨提示">
-    <label>弹窗正文（多行）</label>
-    <textarea id="pop_body" style="min-height:90px" placeholder="公告内容，每行一段"></textarea>
-    <label>可选：跳转链接（点正文链接或按钮跳转，留空则无）</label>
-    <input id="pop_link" placeholder="https://...">
+    <summary>⑤ 顶部公告跑马灯（文字 / 颜色 / 速度 / 开关）</summary>
+    <label><input type="checkbox" id="ann_on" style="width:auto;margin-right:8px;transform:scale(1.2)"> 开启顶部公告</label>
+    <label>公告文字</label>
+    <textarea id="ann_text" style="min-height:90px" placeholder="输入要显示在主页顶部的公告内容"></textarea>
     <div class="row">
-      <div><label>左按钮文字</label><input id="pop_leftText" placeholder="取消"></div>
-      <div><label>左按钮链接</label><input id="pop_leftLink" placeholder="留空则关闭"></div>
+      <div>
+        <label>定时开始（北京时间，可留空）</label>
+        <input type="datetime-local" id="ann_startAt">
+      </div>
+      <div>
+        <label>定时结束（北京时间，可留空）</label>
+        <input type="datetime-local" id="ann_endAt">
+      </div>
     </div>
+    <p class="tip" style="line-height:1.8">留空表示不限制该时间段；设置开始时间后，到点自动显示；设置结束时间后，到点自动隐藏。时间统一按北京时间（UTC+8）计算。</p>
     <div class="row">
-      <div><label>右按钮文字</label><input id="pop_rightText" placeholder="确定"></div>
-      <div><label>右按钮链接</label><input id="pop_rightLink" placeholder="留空则关闭"></div>
+      <div>
+        <label>文字颜色</label>
+        <input type="color" id="ann_textColor" value="#ffffff" style="height:42px;padding:3px">
+      </div>
+      <div>
+        <label>背景颜色</label>
+        <input type="color" id="ann_backgroundColor" value="#315eea" style="height:42px;padding:3px">
+      </div>
     </div>
-    <button onclick="savePopup()">保存公告弹窗</button>
-    <div id="popStatus" class="status"></div>
+    <label>跑马灯速度</label>
+    <select id="ann_speed" style="width:100%;background:transparent;border:1px solid rgba(0,0,0,.25);border-radius:10px;padding:11px 12px;font-size:15.5px;font-weight:600;color:#000;font-family:inherit">
+      <option value="slow">慢（20 秒一轮）</option>
+      <option value="normal" selected>中（12 秒一轮）</option>
+      <option value="fast">快（7 秒一轮）</option>
+    </select>
+    <p class="tip" style="line-height:1.8">保存后写入软件源配置，主页和接入该配置的 iPadn 客户端即可读取，无需重新发布网站。</p>
+    <button onclick="saveAnnouncement()">保存顶部公告</button>
+    <div id="annStatus" class="status"></div>
   </details>
 
   <details class="card coll">
@@ -217,6 +231,23 @@
       <div><button class="ghost" onclick="saveBannerEdit()" style="margin-top:0;background:#34a06a;color:#fff">保存修改</button></div>
     </div>
     <div id="bnList" style="margin-top:14px"></div>
+  </details>
+
+  <details class="card coll">
+    <summary>⑦ 友情链接管理（图标 / 名称 / 链接，支持编辑和删除）</summary>
+    <p class="tip" style="margin-top:0">添加友链后会显示在软件源主页底部。图标支持 Emoji 或图片直链；名称和网址必填。</p>
+    <div class="row">
+      <div><label>友链名称 *</label><input id="fl_name" placeholder="例如：某某资源站"></div>
+      <div><label>图标（Emoji 或图片 URL）</label><input id="fl_icon" placeholder="例如：🌐 或 https://.../logo.png"></div>
+    </div>
+    <label>友链网址 *</label>
+    <input id="fl_url" placeholder="https://example.com">
+    <div class="row" style="margin-top:8px">
+      <div><button class="ghost" id="flSubmitBtn" onclick="saveFriendLink()" style="margin-top:0">添加友情链接</button></div>
+      <div><button class="ghost" onclick="resetFriendLink()" style="margin-top:0">清空 / 取消编辑</button></div>
+    </div>
+    <div id="flList" style="margin-top:14px"></div>
+    <div id="flStatus" class="status"></div>
   </details>
 
   <details class="card coll">
@@ -310,8 +341,9 @@ async function loadApps(){
     await fetchFile();
     renderList();
     renderCats();
-    fillPopup();
+    fillAnnouncement();
     renderBannerAdmin();
+    renderFriendLinksAdmin();
     showStatus('ok',`已读取 ${jsonData.apps.length} 个应用`,'listStatus');
   }catch(e){ showStatus('err','❌ '+e.message,'listStatus'); }
 }
@@ -714,38 +746,46 @@ async function catClear(name){
   }catch(e){showStatus('err','❌ '+e.message,'listStatus');}
 }
 
-// ========== ⑤ 主页公告弹窗 ==========
-function fillPopup(){
-  const p=(jsonData&&jsonData.popup)||{};
-  $('pop_on').checked=!!p.on;
-  $('pop_icon').value=p.icon||'';
-  $('pop_title').value=p.title||'';
-  $('pop_body').value=p.body||'';
-  $('pop_link').value=p.link||'';
-  $('pop_leftText').value=p.leftText||'';
-  $('pop_leftLink').value=p.leftLink||'';
-  $('pop_rightText').value=p.rightText||'';
-  $('pop_rightLink').value=p.rightLink||'';
+// ========== ⑤ 顶部公告跑马灯 ==========
+function fillAnnouncement(){
+  const a=(jsonData&&jsonData.announcement)||{};
+  $('ann_on').checked=!!a.on;
+  $('ann_text').value=a.text||'';
+  $('ann_textColor').value=/^#[0-9a-f]{6}$/i.test(a.textColor||'')?a.textColor:'#ffffff';
+  $('ann_backgroundColor').value=/^#[0-9a-f]{6}$/i.test(a.backgroundColor||'')?a.backgroundColor:'#315eea';
+  $('ann_speed').value=['slow','normal','fast'].includes(a.speed)?a.speed:'normal';
+  $('ann_startAt').value=a.startAt||'';
+  $('ann_endAt').value=a.endAt||'';
 }
-async function savePopup(){
+async function saveAnnouncement(){
+  const status=$('annStatus');
   try{
-    showStatus('ok','正在保存公告 ...');
     if(!jsonData) await fetchFile();
-    jsonData.popup={
-      on:$('pop_on').checked,
-      icon:$('pop_icon').value.trim(),
-      title:$('pop_title').value.trim(),
-      body:$('pop_body').value.trim(),
-      link:$('pop_link').value.trim(),
-      leftText:$('pop_leftText').value.trim(),
-      leftLink:$('pop_leftLink').value.trim(),
-      rightText:$('pop_rightText').value.trim(),
-      rightLink:$('pop_rightLink').value.trim()
+    const text=$('ann_text').value.trim();
+    if($('ann_on').checked&&!text) throw new Error('开启公告时请先填写公告文字');
+    const startAt=$('ann_startAt').value;
+    const endAt=$('ann_endAt').value;
+    const toBeijingTimestamp=value=>value?Date.parse(value+':00+08:00'):null;
+    if(startAt&&endAt&&toBeijingTimestamp(startAt)>=toBeijingTimestamp(endAt)){
+      throw new Error('结束时间必须晚于开始时间');
+    }
+    jsonData.announcement={
+      on:$('ann_on').checked,
+      text,
+      textColor:$('ann_textColor').value,
+      backgroundColor:$('ann_backgroundColor').value,
+      speed:$('ann_speed').value,
+      startAt,
+      endAt
     };
-    await commitFile('保存主页公告弹窗');
-    const ps=$('popStatus'); ps.className='status ok'; ps.textContent='✅ 公告弹窗已保存'; ps.style.display='block';
+    await commitFile('保存主页顶部公告跑马灯');
+    status.className='status ok';
+    status.textContent='✅ 顶部公告已保存，主页配置更新成功';
+    status.style.display='block';
   }catch(e){
-    const ps=$('popStatus'); ps.className='status err'; ps.textContent='❌ '+e.message; ps.style.display='block';
+    status.className='status err';
+    status.textContent='❌ '+e.message;
+    status.style.display='block';
   }
 }
 
@@ -864,6 +904,81 @@ async function saveBanner(msg){
     showStatus('ok','✅ 横幅已保存','listStatus');
     await fetchFile(); renderBannerAdmin();
   }catch(e){showStatus('err','❌ '+e.message,'listStatus');}
+}
+
+// ========== ⑦ 主页友情链接管理 ==========
+let friendLinkEditIndex=-1;
+function friendLinkReadForm(){
+  return {
+    name:$('fl_name').value.trim(),
+    icon:$('fl_icon').value.trim(),
+    url:$('fl_url').value.trim()
+  };
+}
+function renderFriendLinksAdmin(){
+  const box=$('flList');
+  const rows=Array.isArray(jsonData&&jsonData.friendLinks)?jsonData.friendLinks:[];
+  if(!rows.length){box.innerHTML='<p class="tip">还没有友情链接，添加后会显示在主页底部。</p>';return;}
+  box.innerHTML=rows.map((r,i)=>{
+    const icon=/^https?:\/\//i.test((r.icon||'').trim())
+      ? `<img src="${esc(r.icon)}" style="width:36px;height:36px;border-radius:9px;object-fit:cover" onerror="this.style.visibility='hidden'">`
+      : `<div class="thumb" style="display:flex;align-items:center;justify-content:center;font-size:22px">${esc(r.icon||'🔗')}</div>`;
+    return `<div class="app-item">
+      <div class="app-top">${icon}<div class="app-info"><b>${esc(r.name||'')}</b><span>${esc(r.url||'')}</span></div></div>
+      <div class="app-btns">
+        <button class="sm" onclick="editFriendLink(${i})">编辑</button>
+        <button class="sm del" onclick="deleteFriendLink(${i})">删除</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function resetFriendLink(){
+  friendLinkEditIndex=-1;
+  $('fl_name').value='';
+  $('fl_icon').value='';
+  $('fl_url').value='';
+  $('flSubmitBtn').textContent='添加友情链接';
+}
+function editFriendLink(i){
+  const r=(jsonData.friendLinks||[])[i];
+  if(!r)return;
+  friendLinkEditIndex=i;
+  $('fl_name').value=r.name||'';
+  $('fl_icon').value=r.icon||'';
+  $('fl_url').value=r.url||'';
+  $('flSubmitBtn').textContent='保存修改';
+  $('fl_name').focus();
+}
+async function saveFriendLink(){
+  try{
+    if(!jsonData) await fetchFile();
+    const row=friendLinkReadForm();
+    if(!row.name) throw new Error('请填写友链名称');
+    if(!/^https?:\/\//i.test(row.url)) throw new Error('友链网址必须以 http:// 或 https:// 开头');
+    jsonData.friendLinks=Array.isArray(jsonData.friendLinks)?jsonData.friendLinks:[];
+    if(friendLinkEditIndex>=0){
+      jsonData.friendLinks[friendLinkEditIndex]=row;
+    }else{
+      jsonData.friendLinks.push(row);
+    }
+    await commitFile((friendLinkEditIndex>=0?'编辑':'添加')+'友情链接：'+row.name);
+    showStatus('ok','✅ 友情链接已保存','flStatus');
+    resetFriendLink();
+    await fetchFile();
+    renderFriendLinksAdmin();
+  }catch(e){showStatus('err','❌ '+e.message,'flStatus');}
+}
+async function deleteFriendLink(i){
+  const row=(jsonData.friendLinks||[])[i];
+  if(!row||!confirm(`确定删除友情链接「${row.name||''}」？`))return;
+  try{
+    jsonData.friendLinks.splice(i,1);
+    await commitFile('删除友情链接：'+(row.name||'未命名'));
+    if(friendLinkEditIndex===i) resetFriendLink();
+    showStatus('ok','✅ 友情链接已删除','flStatus');
+    await fetchFile();
+    renderFriendLinksAdmin();
+  }catch(e){showStatus('err','❌ '+e.message,'flStatus');}
 }
 
 // ========== 🤖 安卓专区（独立 android.json） ==========
