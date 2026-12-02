@@ -167,13 +167,16 @@
     <div class="row">
       <div>
         <label>文字颜色</label>
-        <input type="color" id="ann_textColor" value="#ffffff" style="height:42px;padding:3px">
+        <input type="color" id="ann_textColor" value="#b51a00" onchange="announcementColorReset=false" style="height:42px;padding:3px">
+        <button class="ghost" type="button" onclick="resetAnnouncementColor()" style="margin-top:6px">重置文字颜色</button>
       </div>
       <div>
-        <label>背景颜色</label>
-        <input type="color" id="ann_backgroundColor" value="#315eea" style="height:42px;padding:3px">
+        <label style="display:flex;align-items:center;gap:8px;margin-top:28px">
+          <input type="checkbox" id="ann_rainbow" style="width:auto;transform:scale(1.2)"> 彩虹流光文字
+        </label>
       </div>
     </div>
+    <p class="tip" style="line-height:1.8">App 内公告背景固定透明；文字支持自定义颜色或彩虹流光。重置文字颜色后将跟随 App 默认文字颜色。</p>
     <label>跑马灯速度</label>
     <select id="ann_speed" style="width:100%;background:transparent;border:1px solid rgba(0,0,0,.25);border-radius:10px;padding:11px 12px;font-size:15.5px;font-weight:600;color:#000;font-family:inherit">
       <option value="slow">慢（20 秒一轮）</option>
@@ -747,12 +750,19 @@ async function catClear(name){
 }
 
 // ========== ⑤ 顶部公告跑马灯 ==========
+let announcementColorReset=false;
+function resetAnnouncementColor(){
+  announcementColorReset=true;
+  $('ann_rainbow').checked=false;
+  $('ann_textColor').value='#b51a00';
+}
 function fillAnnouncement(){
   const a=(jsonData&&jsonData.announcement)||{};
   $('ann_on').checked=!!a.on;
   $('ann_text').value=a.text||'';
-  $('ann_textColor').value=/^#[0-9a-f]{6}$/i.test(a.textColor||'')?a.textColor:'#ffffff';
-  $('ann_backgroundColor').value=/^#[0-9a-f]{6}$/i.test(a.backgroundColor||'')?a.backgroundColor:'#315eea';
+  $('ann_rainbow').checked=(a.textColor||'').toLowerCase()==='rainbow';
+  $('ann_textColor').value=/^#[0-9a-f]{6}$/i.test(a.textColor||'')?a.textColor:'#b51a00';
+  announcementColorReset=false;
   $('ann_speed').value=['slow','normal','fast'].includes(a.speed)?a.speed:'normal';
   $('ann_startAt').value=a.startAt||'';
   $('ann_endAt').value=a.endAt||'';
@@ -772,13 +782,14 @@ async function saveAnnouncement(){
     jsonData.announcement={
       on:$('ann_on').checked,
       text,
-      textColor:$('ann_textColor').value,
-      backgroundColor:$('ann_backgroundColor').value,
+      textColor:$('ann_rainbow').checked?'rainbow':(announcementColorReset?'':$('ann_textColor').value),
+      backgroundColor:'transparent',
       speed:$('ann_speed').value,
       startAt,
       endAt
     };
     await commitFile('保存主页顶部公告跑马灯');
+    announcementColorReset=false;
     status.className='status ok';
     status.textContent='✅ 顶部公告已保存，主页配置更新成功';
     status.style.display='block';
