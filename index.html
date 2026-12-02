@@ -336,7 +336,17 @@ function renderAnnouncement(){
   const box=document.getElementById('announcementBox');
   const a=data&&data.announcement;
   if(!box) return;
-  if(!a||!a.on||!String(a.text||'').trim()){
+  const now=Date.now();
+  const parseBeijingTime=value=>{
+    if(!value) return null;
+    const timestamp=Date.parse(String(value)+':00+08:00');
+    return Number.isFinite(timestamp)?timestamp:null;
+  };
+  const startAt=parseBeijingTime(a&&a.startAt);
+  const endAt=parseBeijingTime(a&&a.endAt);
+  const withinSchedule=(!a||!a.startAt||startAt===null||now>=startAt)
+    &&(!a||!a.endAt||endAt===null||now<endAt);
+  if(!a||!a.on||!String(a.text||'').trim()||!withinSchedule){
     box.style.display='none';
     box.textContent='';
     return;
@@ -364,6 +374,8 @@ function addSource(tool){
 }
 
 load();
+// 定时公告在页面保持打开时也会按北京时间自动切换。
+setInterval(renderAnnouncement,30000);
 </script>
 </body>
 </html>
