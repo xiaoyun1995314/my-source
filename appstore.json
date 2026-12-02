@@ -27,7 +27,7 @@
       "bundleID": "app.local.ipazs",
       "version": "2.4.5",
       "versionDate": "2026-12-02",
-      "size": 56623104,
+      "size": 52575600,
       "iconURL": "https://id5x6hjjd52bk0.1yunpan.com/iOS.png",
       "downloadURL": "https://github.com/xiaoyun1995314/ipazs/releases/download/v2.4.5/ipazs-2.4.5.ipa",
       "description": "ipazs 是一款面向 iOS / iPadOS 的应用管理与侧载工具，集成 App Store 应用搜索、购买记录同步与下架应用找回、TestFlight 测试应用管理、第三方软件源、下载任务管理、IPA 解密、签名与安装等功能。支持 iOS / iPadOS 16 及以上系统。",
