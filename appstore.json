@@ -581,5 +581,14 @@
     "leftLink": "",
     "rightText": "OK",
     "rightLink": ""
+  },
+  "announcement": {
+    "on": true,
+    "text": "温馨提示：本软件为自用软件——软件为免费使用请勿倒卖，内置软件源里有不宜儿童的软件-18岁以下禁止下载转发，转发带来的法律责任请知悉！",
+    "textColor": "#b51a00",
+    "backgroundColor": "#e5e9e8",
+    "speed": "slow",
+    "startAt": "",
+    "endAt": ""
   }
 }
