@@ -155,6 +155,17 @@
     <textarea id="ann_text" style="min-height:90px" placeholder="输入要显示在主页顶部的公告内容"></textarea>
     <div class="row">
       <div>
+        <label>定时开始（北京时间，可留空）</label>
+        <input type="datetime-local" id="ann_startAt">
+      </div>
+      <div>
+        <label>定时结束（北京时间，可留空）</label>
+        <input type="datetime-local" id="ann_endAt">
+      </div>
+    </div>
+    <p class="tip" style="line-height:1.8">留空表示不限制该时间段；设置开始时间后，到点自动显示；设置结束时间后，到点自动隐藏。时间统一按北京时间（UTC+8）计算。</p>
+    <div class="row">
+      <div>
         <label>文字颜色</label>
         <input type="color" id="ann_textColor" value="#ffffff" style="height:42px;padding:3px">
       </div>
@@ -725,6 +736,8 @@ function fillAnnouncement(){
   $('ann_textColor').value=/^#[0-9a-f]{6}$/i.test(a.textColor||'')?a.textColor:'#ffffff';
   $('ann_backgroundColor').value=/^#[0-9a-f]{6}$/i.test(a.backgroundColor||'')?a.backgroundColor:'#315eea';
   $('ann_speed').value=['slow','normal','fast'].includes(a.speed)?a.speed:'normal';
+  $('ann_startAt').value=a.startAt||'';
+  $('ann_endAt').value=a.endAt||'';
 }
 async function saveAnnouncement(){
   const status=$('annStatus');
@@ -732,12 +745,20 @@ async function saveAnnouncement(){
     if(!jsonData) await fetchFile();
     const text=$('ann_text').value.trim();
     if($('ann_on').checked&&!text) throw new Error('开启公告时请先填写公告文字');
+    const startAt=$('ann_startAt').value;
+    const endAt=$('ann_endAt').value;
+    const toBeijingTimestamp=value=>value?Date.parse(value+':00+08:00'):null;
+    if(startAt&&endAt&&toBeijingTimestamp(startAt)>=toBeijingTimestamp(endAt)){
+      throw new Error('结束时间必须晚于开始时间');
+    }
     jsonData.announcement={
       on:$('ann_on').checked,
       text,
       textColor:$('ann_textColor').value,
       backgroundColor:$('ann_backgroundColor').value,
-      speed:$('ann_speed').value
+      speed:$('ann_speed').value,
+      startAt,
+      endAt
     };
     await commitFile('保存主页顶部公告跑马灯');
     status.className='status ok';
