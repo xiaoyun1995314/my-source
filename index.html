@@ -16,6 +16,9 @@
   .crumbs a{color:#2b5fd9;text-decoration:none}
   .card{background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.5);border-radius:16px;padding:18px 16px;margin-bottom:14px;box-shadow:0 1px 8px rgba(0,0,0,.08)}
   .banner{border-radius:16px;padding:15px 16px;margin-bottom:14px;font-weight:800;font-size:17px;line-height:2;text-shadow:0 0 6px rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.55);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);box-shadow:0 8px 26px rgba(0,0,0,.1),inset 0 1px 0 rgba(255,255,255,.7)}
+  .announcement{width:100%;overflow:hidden;white-space:nowrap;border-radius:12px;padding:11px 14px;margin:0 0 12px;font-size:15px;font-weight:800;line-height:1.6;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+  .announcement-track{display:inline-block;min-width:100%;padding-left:100%;animation:announcement-marquee 12s linear infinite}
+  @keyframes announcement-marquee{from{transform:translateX(0)}to{transform:translateX(-100%)}}
   .banner.has-img{display:flex;align-items:center;gap:14px}
   .banner .bn-rows{flex:1;min-width:0}
   .banner .bn-img{flex-shrink:0;width:128px;height:128px;border-radius:12px;object-fit:cover;background:#fff;padding:6px}
@@ -70,6 +73,7 @@
   <h1>訫云软件源</h1>
   <div class="sub">资源分类 · 点文件夹浏览，点下载获取</div>
 
+  <div class="announcement" id="announcementBox" style="display:none"></div>
   <div class="banner card" id="bannerBox" style="background:linear-gradient(135deg,rgba(190,235,205,.5),rgba(215,240,225,.3))"></div>
 
   <button id="copySrcBtn" onclick="copySourceUrl()" class="glass-copy" style="display:block;width:100%;padding:15px;border:1.5px solid rgba(47,143,91,.7);border-radius:16px;background:linear-gradient(135deg,rgba(255,255,255,.4),rgba(255,255,255,.15));color:#1f7a4d;font-size:17px;font-weight:800;cursor:pointer;margin-bottom:14px;box-shadow:0 6px 18px rgba(47,143,91,.18),inset 0 1px 0 rgba(255,255,255,.8)">🔗 复制软件源地址（粘到签名工具添加）</button>
@@ -103,21 +107,6 @@
 </div>
 <div class="toast" id="toast"></div>
 
-<!-- 公告弹窗 -->
-<div id="popMask" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;align-items:center;justify-content:center;padding:20px">
-  <div style="background:#fff;border-radius:18px;max-width:400px;width:100%;padding:30px 24px 22px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.3)">
-    <div id="popIcon" style="width:64px;height:64px;border-radius:50%;background:#e8f5ec;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;overflow:hidden">
-      <span id="popIconDef" style="font-size:34px;color:#4caf7d">✓</span>
-      <img id="popIconImg" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:50%">
-    </div>
-    <div id="popTitle" style="font-size:20px;font-weight:800;color:#333;margin-bottom:14px"></div>
-    <div id="popBody" style="font-size:15.5px;font-weight:600;color:#444;line-height:1.9;text-align:left;white-space:pre-line"></div>
-    <div style="display:flex;gap:12px;margin-top:20px">
-      <button id="popLeft" style="flex:1;padding:12px;border:0;border-radius:12px;background:#e2e6ec;color:#333;font-size:16px;font-weight:700;cursor:pointer">取消</button>
-      <button id="popRight" style="flex:1;padding:12px;border:0;border-radius:12px;background:#7cc6f5;color:#fff;font-size:16px;font-weight:700;cursor:pointer">确定</button>
-    </div>
-  </div>
-</div>
 
 <script>
 const SRC_URL = 'https://xiaoyun1995314.github.io/my-source/appstore.json';
@@ -148,7 +137,7 @@ async function load(){
       android.apps=Array.isArray(android.apps)?android.apps:[];
     }catch(e){ android={apps:[]}; }
     render();
-    showPopup();
+    renderAnnouncement();
     renderBanner();
   }catch(e){
     document.getElementById('list').innerHTML='<div class="empty">读取失败：'+esc(e.message)+'</div>';
@@ -342,33 +331,24 @@ function copySourceUrl(){
   }else{fallbackCopy(SRC_URL,done);}
 }
 
-// 公告弹窗
-function showPopup(){
-  const p=data&&data.popup;
-  if(!p||!p.on) return;
-  document.getElementById('popTitle').textContent=p.title||'温馨提示';
-  document.getElementById('popBody').textContent=p.body||'';
-  // 弹窗图标：图片直链显示图，留空用默认 ✓
-  const pIcon=p.icon&&/^https?:\/\//.test(p.icon.trim());
-  const pDef=document.getElementById('popIconDef');
-  const pImg=document.getElementById('popIconImg');
-  if(pIcon){
-    pDef.style.display='none'; pImg.style.display='block';
-    pImg.src=p.icon.trim();
-    pImg.onerror=()=>{pImg.style.display='none';pDef.style.display='block';};
-  }else{
-    pImg.style.display='none'; pDef.style.display='block';
+// 顶部公告跑马灯（后台 ⑤ 管理）
+function renderAnnouncement(){
+  const box=document.getElementById('announcementBox');
+  const a=data&&data.announcement;
+  if(!box) return;
+  if(!a||!a.on||!String(a.text||'').trim()){
+    box.style.display='none';
+    box.textContent='';
+    return;
   }
-  const mask=document.getElementById('popMask');
-  // 左按钮（取消）
-  const left=document.getElementById('popLeft');
-  left.textContent=(p.leftText)||'取消';
-  left.onclick=()=>{ mask.style.display='none'; if(p.leftLink) location.href=p.leftLink; };
-  // 右按钮（确定）
-  const right=document.getElementById('popRight');
-  right.textContent=(p.rightText)||'确定';
-  right.onclick=()=>{ mask.style.display='none'; if(p.rightLink) location.href=p.rightLink; };
-  mask.style.display='flex';
+  const speeds={slow:'20s',normal:'12s',fast:'7s'};
+  const textColor=/^#[0-9a-f]{6}$/i.test(a.textColor||'')?a.textColor:'#ffffff';
+  const backgroundColor=/^#[0-9a-f]{6}$/i.test(a.backgroundColor||'')?a.backgroundColor:'#315eea';
+  const duration=speeds[a.speed]||speeds.normal;
+  box.style.display='block';
+  box.style.color=textColor;
+  box.style.backgroundColor=backgroundColor;
+  box.innerHTML='<span class="announcement-track" style="animation-duration:'+duration+'">'+esc(a.text)+'</span>';
 }
 
 function addSource(tool){
