@@ -53,6 +53,12 @@
   .btn-submit{background:rgba(255,255,255,.45);color:#1a1a1a;border:1px solid rgba(255,255,255,.6);box-shadow:0 2px 10px rgba(0,0,0,.08);transition:transform .15s}
   .btn-submit:active{transform:scale(.98)}
   .foot{margin-top:22px;font-size:14.5px;font-weight:700;line-height:1.9;text-align:center;color:#222;text-shadow:0 0 6px rgba(255,255,255,.8)}
+  .friend-section{margin:22px 0 8px;padding:15px;border:1px solid rgba(255,255,255,.58);border-radius:16px;background:rgba(255,255,255,.34);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 3px 14px rgba(0,0,0,.07)}
+  .friend-title{text-align:center;font-size:16px;font-weight:900;color:#222;margin-bottom:12px;text-shadow:0 0 6px rgba(255,255,255,.8)}
+  .friend-list{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+  .friend-link{display:inline-flex;align-items:center;gap:7px;min-width:0;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.65);color:#234b91;text-decoration:none;font-size:14px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  .friend-link img{width:24px;height:24px;border-radius:6px;object-fit:cover;flex-shrink:0}
+  .friend-emoji{font-size:22px;line-height:1;flex-shrink:0}
   .toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);background:#333;color:#fff;padding:10px 18px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
   .toast.show{opacity:1}
   .zone-tabs{display:flex;gap:10px;margin:4px 0 14px}
@@ -102,6 +108,10 @@
     ⑦ 自用源，仅供个人使用，请勿传播转发，谢谢。
   </div>
 
+  <section class="friend-section" id="friendSection" style="display:none">
+    <div class="friend-title">🔗 友情链接</div>
+    <div class="friend-list" id="friendLinks"></div>
+  </section>
   <div class="foot" style="margin-bottom:6px">邮箱：450000318@qq.com</div>
   <div class="foot">訫云软件源 · 仅供个人技术学习使用</div>
 </div>
@@ -130,6 +140,7 @@ async function load(){
     data=await res.json();
     data.categories=Array.isArray(data.categories)?data.categories:[];
     data.apps=Array.isArray(data.apps)?data.apps:[];
+    data.friendLinks=Array.isArray(data.friendLinks)?data.friendLinks:[];
     // 安卓区独立读取 android.json
     try{
       const ar=await fetch(ANDROID_URL+'?t='+Date.now());
@@ -139,9 +150,27 @@ async function load(){
     render();
     renderAnnouncement();
     renderBanner();
+    renderFriendLinks();
   }catch(e){
     document.getElementById('list').innerHTML='<div class="empty">读取失败：'+esc(e.message)+'</div>';
   }
+}
+
+function renderFriendLinks(){
+  const section=document.getElementById('friendSection');
+  const box=document.getElementById('friendLinks');
+  const rows=Array.isArray(data&&data.friendLinks)?data.friendLinks:[];
+  if(!section||!box)return;
+  const valid=rows.filter(r=>r&&r.name&&/^https?:\/\//i.test((r.url||'').trim()));
+  if(!valid.length){section.style.display='none';box.innerHTML='';return;}
+  section.style.display='block';
+  box.innerHTML=valid.map(r=>{
+    const icon=(r.icon||'').trim();
+    const iconHtml=/^https?:\/\//i.test(icon)
+      ? `<img src="${esc(icon)}" alt="" loading="lazy" onerror="this.style.display='none'>`
+      : `<span class="friend-emoji">${esc(icon||'🔗')}</span>`;
+    return `<a class="friend-link" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${iconHtml}<span>${esc(r.name)}</span></a>`;
+  }).join('');
 }
 
 function switchZone(z){
