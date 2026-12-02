@@ -587,7 +587,7 @@
     "text": "温馨提示：本软件为自用软件，内软件源有18岁以下禁止下载的内容-请勿倒卖与转发、导致法律责任、与本软件无关，请知悉！",
     "textColor": "rainbow",
     "backgroundColor": "transparent",
-    "speed": "normal",
+    "speed": "slow",
     "startAt": "",
     "endAt": ""
   }
