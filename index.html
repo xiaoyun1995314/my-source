@@ -167,7 +167,7 @@ function renderFriendLinks(){
   box.innerHTML=valid.map(r=>{
     const icon=(r.icon||'').trim();
     const iconHtml=/^https?:\/\//i.test(icon)
-      ? `<img src="${esc(icon)}" alt="" loading="lazy" onerror="this.style.display='none'>`
+      ? `<img src="${esc(icon)}" alt="" loading="lazy" onerror="this.style.display='none'">`
       : `<span class="friend-emoji">${esc(icon||'🔗')}</span>`;
     return `<a class="friend-link" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${iconHtml}<span>${esc(r.name)}</span></a>`;
   }).join('');
