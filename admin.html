@@ -234,6 +234,23 @@
   </details>
 
   <details class="card coll">
+    <summary>⑦ 友情链接管理（图标 / 名称 / 链接，支持编辑和删除）</summary>
+    <p class="tip" style="margin-top:0">添加友链后会显示在软件源主页底部。图标支持 Emoji 或图片直链；名称和网址必填。</p>
+    <div class="row">
+      <div><label>友链名称 *</label><input id="fl_name" placeholder="例如：某某资源站"></div>
+      <div><label>图标（Emoji 或图片 URL）</label><input id="fl_icon" placeholder="例如：🌐 或 https://.../logo.png"></div>
+    </div>
+    <label>友链网址 *</label>
+    <input id="fl_url" placeholder="https://example.com">
+    <div class="row" style="margin-top:8px">
+      <div><button class="ghost" id="flSubmitBtn" onclick="saveFriendLink()" style="margin-top:0">添加友情链接</button></div>
+      <div><button class="ghost" onclick="resetFriendLink()" style="margin-top:0">清空 / 取消编辑</button></div>
+    </div>
+    <div id="flList" style="margin-top:14px"></div>
+    <div id="flStatus" class="status"></div>
+  </details>
+
+  <details class="card coll">
     <summary>🤖 安卓专区管理（独立 android.json，不和苹果源共用）</summary>
     <p class="tip" style="margin-top:0">安卓应用单独存到 android.json，与苹果 appstore.json 完全分开。先在上方「①」读取后，点下面读取安卓列表。</p>
     <button class="ghost" onclick="loadAndroid()">读取安卓列表</button>
@@ -326,6 +343,7 @@ async function loadApps(){
     renderCats();
     fillAnnouncement();
     renderBannerAdmin();
+    renderFriendLinksAdmin();
     showStatus('ok',`已读取 ${jsonData.apps.length} 个应用`,'listStatus');
   }catch(e){ showStatus('err','❌ '+e.message,'listStatus'); }
 }
@@ -886,6 +904,81 @@ async function saveBanner(msg){
     showStatus('ok','✅ 横幅已保存','listStatus');
     await fetchFile(); renderBannerAdmin();
   }catch(e){showStatus('err','❌ '+e.message,'listStatus');}
+}
+
+// ========== ⑦ 主页友情链接管理 ==========
+let friendLinkEditIndex=-1;
+function friendLinkReadForm(){
+  return {
+    name:$('fl_name').value.trim(),
+    icon:$('fl_icon').value.trim(),
+    url:$('fl_url').value.trim()
+  };
+}
+function renderFriendLinksAdmin(){
+  const box=$('flList');
+  const rows=Array.isArray(jsonData&&jsonData.friendLinks)?jsonData.friendLinks:[];
+  if(!rows.length){box.innerHTML='<p class="tip">还没有友情链接，添加后会显示在主页底部。</p>';return;}
+  box.innerHTML=rows.map((r,i)=>{
+    const icon=/^https?:\/\//i.test((r.icon||'').trim())
+      ? `<img src="${esc(r.icon)}" style="width:36px;height:36px;border-radius:9px;object-fit:cover" onerror="this.style.visibility='hidden'">`
+      : `<div class="thumb" style="display:flex;align-items:center;justify-content:center;font-size:22px">${esc(r.icon||'🔗')}</div>`;
+    return `<div class="app-item">
+      <div class="app-top">${icon}<div class="app-info"><b>${esc(r.name||'')}</b><span>${esc(r.url||'')}</span></div></div>
+      <div class="app-btns">
+        <button class="sm" onclick="editFriendLink(${i})">编辑</button>
+        <button class="sm del" onclick="deleteFriendLink(${i})">删除</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function resetFriendLink(){
+  friendLinkEditIndex=-1;
+  $('fl_name').value='';
+  $('fl_icon').value='';
+  $('fl_url').value='';
+  $('flSubmitBtn').textContent='添加友情链接';
+}
+function editFriendLink(i){
+  const r=(jsonData.friendLinks||[])[i];
+  if(!r)return;
+  friendLinkEditIndex=i;
+  $('fl_name').value=r.name||'';
+  $('fl_icon').value=r.icon||'';
+  $('fl_url').value=r.url||'';
+  $('flSubmitBtn').textContent='保存修改';
+  $('fl_name').focus();
+}
+async function saveFriendLink(){
+  try{
+    if(!jsonData) await fetchFile();
+    const row=friendLinkReadForm();
+    if(!row.name) throw new Error('请填写友链名称');
+    if(!/^https?:\/\//i.test(row.url)) throw new Error('友链网址必须以 http:// 或 https:// 开头');
+    jsonData.friendLinks=Array.isArray(jsonData.friendLinks)?jsonData.friendLinks:[];
+    if(friendLinkEditIndex>=0){
+      jsonData.friendLinks[friendLinkEditIndex]=row;
+    }else{
+      jsonData.friendLinks.push(row);
+    }
+    await commitFile((friendLinkEditIndex>=0?'编辑':'添加')+'友情链接：'+row.name);
+    showStatus('ok','✅ 友情链接已保存','flStatus');
+    resetFriendLink();
+    await fetchFile();
+    renderFriendLinksAdmin();
+  }catch(e){showStatus('err','❌ '+e.message,'flStatus');}
+}
+async function deleteFriendLink(i){
+  const row=(jsonData.friendLinks||[])[i];
+  if(!row||!confirm(`确定删除友情链接「${row.name||''}」？`))return;
+  try{
+    jsonData.friendLinks.splice(i,1);
+    await commitFile('删除友情链接：'+(row.name||'未命名'));
+    if(friendLinkEditIndex===i) resetFriendLink();
+    showStatus('ok','✅ 友情链接已删除','flStatus');
+    await fetchFile();
+    renderFriendLinksAdmin();
+  }catch(e){showStatus('err','❌ '+e.message,'flStatus');}
 }
 
 // ========== 🤖 安卓专区（独立 android.json） ==========
