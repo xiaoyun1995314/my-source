@@ -516,6 +516,21 @@
       "category": "訫云助手-工具",
       "screenshots": [],
       "permissions": []
+    },
+    {
+      "name": "红果短剧-7.4.7",
+      "bundleID": "com.phoenix.video",
+      "version": "7.4.7",
+      "versionDate": "2026-12-02",
+      "size": 369748869,
+      "iconURL": "https://raw.githubusercontent.com/xiaoyun1995314/my-source/refs/heads/main/icons/hgtb.png",
+      "downloadURL": "https://id5x6hjjd52bk0.1yunpan.com/%E7%BA%A2%E6%9E%9C%E7%9F%AD%E5%89%A7.Max_7.4.7_%E8%A8%AB%E4%BA%91%E8%B5%84%E6%BA%90.ipa",
+      "description": "红果短剧-7.4.7",
+      "versionDescription": "",
+      "developerName": "訫云科技",
+      "category": "影视软件-工具",
+      "screenshots": [],
+      "permissions": []
     }
   ],
   "categories": [
