@@ -587,7 +587,7 @@
     "text": "温馨提示：【自用软件】内置软件源-部分软件未成年禁止下载-请勿倒卖与转发、请知悉！",
     "textColor": "rainbow",
     "backgroundColor": "transparent",
-    "speed": "slow",
+    "speed": "normal",
     "startAt": "",
     "endAt": ""
   }
