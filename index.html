@@ -143,25 +143,40 @@ function fmtSize(bytes){
 }
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000);}
 
-async function load(){
+async function load(silent=false){
   try{
-    const res=await fetch(SRC_URL+'?t='+Date.now());
-    data=await res.json();
-    data.categories=Array.isArray(data.categories)?data.categories:[];
-    data.apps=Array.isArray(data.apps)?data.apps:[];
-    data.friendLinks=Array.isArray(data.friendLinks)?data.friendLinks:[];
-    // 安卓区独立读取 android.json
+    const res=await fetch(SRC_URL+'?t='+Date.now(),{cache:'no-store'});
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const nextData=await res.json();
+    nextData.categories=Array.isArray(nextData.categories)?nextData.categories:[];
+    nextData.apps=Array.isArray(nextData.apps)?nextData.apps:[];
+    nextData.friendLinks=Array.isArray(nextData.friendLinks)?nextData.friendLinks:[];
+    // 安卓区独立读取 android.json；读取失败时保留上次成功的数据
+    let nextAndroid=android;
     try{
-      const ar=await fetch(ANDROID_URL+'?t='+Date.now());
-      android=await ar.json();
-      android.apps=Array.isArray(android.apps)?android.apps:[];
-    }catch(e){ android={apps:[]}; }
-    render();
-    renderAnnouncement();
-    renderBanner();
-    renderFriendLinks();
+      const ar=await fetch(ANDROID_URL+'?t='+Date.now(),{cache:'no-store'});
+      if(!ar.ok) throw new Error('HTTP '+ar.status);
+      nextAndroid=await ar.json();
+      nextAndroid.apps=Array.isArray(nextAndroid.apps)?nextAndroid.apps:[];
+    }catch(e){
+      if(!nextAndroid) nextAndroid={apps:[]};
+    }
+    const dataChanged=JSON.stringify(nextData)!==JSON.stringify(data);
+    const androidChanged=JSON.stringify(nextAndroid)!==JSON.stringify(android);
+    data=nextData;
+    android=nextAndroid;
+    if(dataChanged){
+      render();
+      renderAnnouncement();
+      renderBanner();
+      renderFriendLinks();
+    }else if(androidChanged && zone==='android'){
+      renderAndroid();
+    }
   }catch(e){
-    document.getElementById('list').innerHTML='<div class="empty">读取失败：'+esc(e.message)+'</div>';
+    if(!silent && !data){
+      document.getElementById('list').innerHTML='<div class="empty">读取失败：'+esc(e.message)+'</div>';
+    }
   }
 }
 
@@ -412,6 +427,9 @@ function addSource(tool){
 }
 
 load();
+// 每 30 秒静默检查软件源与安卓专区；仅数据变化时重绘，避免影响当前浏览状态。
+setInterval(()=>{if(!document.hidden) load(true);},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden) load(true);});
 // 定时公告在页面保持打开时也会按北京时间自动切换。
 setInterval(renderAnnouncement,30000);
 </script>
