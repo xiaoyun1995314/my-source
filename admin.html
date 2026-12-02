@@ -292,6 +292,10 @@ const API = 'https://api.github.com';
 let fileSha = null;      // 当前 appstore.json 的 sha
 let jsonData = null;    // 当前 JSON
 let editIndex = -1;     // 正在编辑的下标，-1 = 添加模式
+let adminDirty = false; // 防止自动同步覆盖尚未保存的表单
+let androidDirty = false;
+let autoSyncTimer = null;
+let autoSyncBusy = false;
 
 function loadConfig(){
   const c = JSON.parse(localStorage.getItem('qn_admin') || '{}');
@@ -300,6 +304,11 @@ function loadConfig(){
   if(c.branch) $('branch').value = c.branch;
   if(c.path) $('path').value = c.path;
   if(c.token) $('token').value = c.token;
+  if(c.owner && c.repo && c.branch && c.path){
+    loadApps();
+    loadAndroid();
+    startAutoSync();
+  }
 }
 function saveConfig(){
   localStorage.setItem('qn_admin', JSON.stringify({
@@ -308,6 +317,9 @@ function saveConfig(){
     token:$('token').value.trim()
   }));
   showStatus('ok','连接配置已保存');
+  loadApps();
+  loadAndroid();
+  startAutoSync();
 }
 function cfg(){
   return {owner:$('owner').value.trim(),repo:$('repo').value.trim(),
@@ -329,7 +341,7 @@ function authHeaders(){
 async function fetchFile(){
   const c=cfg();
   if(!c.owner||!c.repo) throw new Error('请先填用户名和仓库名');
-  const res=await fetch(`${API}/repos/${c.owner}/${c.repo}/contents/${encodeURI(c.path)}?ref=${c.branch}`,{headers:authHeaders()});
+  const res=await fetch(`${API}/repos/${c.owner}/${c.repo}/contents/${encodeURI(c.path)}?ref=${encodeURIComponent(c.branch)}&_=${Date.now()}`,{headers:authHeaders(),cache:'no-store'});
   if(!res.ok) throw new Error('读取失败：'+res.status+'（401=令牌错/过期；404=仓库或路径错）');
   const file=await res.json();
   fileSha=file.sha;
@@ -454,6 +466,7 @@ async function commitFile(message){
   if(!res.ok){ const e=await res.json().catch(()=>({})); throw new Error('提交失败：'+res.status+' '+(e.message||'')); }
   const data=await res.json().catch(()=>null);
   if(data&&data.content&&data.content.sha) fileSha=data.content.sha;
+  adminDirty=false;
 }
 
 async function submitApp(){
@@ -1003,7 +1016,7 @@ async function loadAndroid(){
     const c=cfg();
     if(!c.owner||!c.repo) throw new Error('请先在 ① 填用户名和仓库名');
     showStatus('ok','正在读取安卓列表 ...','anStatus');
-    const res=await fetch(`${API}/repos/${c.owner}/${c.repo}/contents/${encodeURI(ANDROID_PATH)}?ref=${c.branch}`,{headers:authHeaders()});
+    const res=await fetch(`${API}/repos/${c.owner}/${c.repo}/contents/${encodeURI(ANDROID_PATH)}?ref=${encodeURIComponent(c.branch)}&_=${Date.now()}`,{headers:authHeaders(),cache:'no-store'});
     if(!res.ok) throw new Error('读取 android.json 失败：'+res.status+'（404=文件还没上传，先添加一条会自动创建）');
     const file=await res.json();
     androidSha=file.sha;
@@ -1080,6 +1093,7 @@ async function commitAndroid(message){
   if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error('提交失败：'+res.status+' '+(e.message||''));}
   const d=await res.json().catch(()=>null);
   if(d&&d.content&&d.content.sha) androidSha=d.content.sha;
+  androidDirty=false;
 }
 
 async function submitAndroid(){
@@ -1150,6 +1164,55 @@ async function addCategory(){
     await fetchFile(); renderCats();
   }catch(e){showStatus('err','❌ '+e.message,'listStatus');}
 }
+
+// 自动同步：检测 GitHub 文件 SHA 变化；只有没有未保存编辑时才刷新后台列表。
+function startAutoSync(){
+  if(autoSyncTimer) clearInterval(autoSyncTimer);
+  const c=cfg();
+  if(!c.owner||!c.repo||!c.branch||!c.path) return;
+  autoSyncTimer=setInterval(checkRemoteChanges,30000);
+}
+async function checkRemoteChanges(){
+  if(document.hidden || autoSyncBusy) return;
+  const c=cfg();
+  if(!c.owner||!c.repo||!c.branch||!c.path) return;
+  autoSyncBusy=true;
+  try{
+    const headers=authHeaders();
+    if(!adminDirty && editIndex<0 && bnEditIndex<0 && friendLinkEditIndex<0){
+      const r=await fetch(`${API}/repos/${c.owner}/${c.repo}/contents/${encodeURI(c.path)}?ref=${encodeURIComponent(c.branch)}&_=${Date.now()}`,{headers,cache:'no-store'});
+      if(r.ok){
+        const remote=await r.json();
+        if(fileSha && remote.sha!==fileSha) await loadApps();
+      }
+    }
+    if(!androidDirty && androidEdit<0){
+      const r=await fetch(`${API}/repos/${c.owner}/${c.repo}/contents/${ANDROID_PATH}?ref=${encodeURIComponent(c.branch)}&_=${Date.now()}`,{headers,cache:'no-store'});
+      if(r.ok){
+        const remote=await r.json();
+        if(androidSha && remote.sha!==androidSha) await loadAndroid();
+      }
+    }
+  }catch(e){
+    // 自动检查失败不打断后台当前操作；下次轮询会重试。
+  }finally{
+    autoSyncBusy=false;
+  }
+}
+
+// 记录用户正在编辑的内容，自动同步期间不覆盖这些表单。
+document.addEventListener('input',e=>{
+  const id=e.target&&e.target.id||'';
+  if(!id || ['owner','repo','branch','path','token','f_search'].includes(id)) return;
+  if(id.startsWith('an_')) androidDirty=true;
+  else adminDirty=true;
+});
+document.addEventListener('change',e=>{
+  const id=e.target&&e.target.id||'';
+  if(!id || ['owner','repo','branch','path','token','f_search'].includes(id)) return;
+  if(id.startsWith('an_')) androidDirty=true;
+  else adminDirty=true;
+});
 
 window.onerror=function(msg){ showStatus('err','⚠️ 页面脚本错误：'+msg); return false; };
 
