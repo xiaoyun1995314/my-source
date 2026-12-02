@@ -584,7 +584,7 @@
   },
   "announcement": {
     "on": true,
-    "text": "温馨提示：本软件为自用软件-倒卖转发法律责任、与本软件无关，请知悉！\n邮箱450000318@qq.com",
+    "text": "温馨提示：本软件为自用软件-倒卖转发法律责任、与本软件无关，请知悉！",
     "textColor": "#0056d6",
     "backgroundColor": "transparent",
     "speed": "slow",
