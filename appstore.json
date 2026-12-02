@@ -590,5 +590,12 @@
     "speed": "normal",
     "startAt": "",
     "endAt": ""
-  }
+  },
+  "friendLinks": [
+    {
+      "name": "果星玩机社",
+      "icon": "https://id5x6hjjd52bk0.1yunpan.com/gx.png",
+      "url": "https://guoxing.icu/"
+    }
+  ]
 }
