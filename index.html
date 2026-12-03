@@ -21,6 +21,7 @@
   .banner{border-radius:16px;padding:15px 16px;margin-bottom:14px;font-weight:800;font-size:17px;line-height:2;text-shadow:0 0 6px rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.55);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);box-shadow:0 8px 26px rgba(0,0,0,.1),inset 0 1px 0 rgba(255,255,255,.7)}
   .announcement{width:100%;overflow:hidden;white-space:nowrap;border-radius:12px;padding:11px 14px;margin:0 0 12px;font-size:15px;font-weight:800;line-height:1.6;box-shadow:0 4px 14px rgba(0,0,0,.12)}
   .announcement-track{display:inline-block;min-width:100%;padding-left:100%;animation:announcement-marquee 12s linear infinite}
+  .announcement-track.rainbow{animation-name:announcement-marquee,rb;animation-duration:var(--announcement-duration,12s),6s;animation-timing-function:linear,linear;animation-iteration-count:infinite,infinite}
   @keyframes announcement-marquee{from{transform:translateX(0)}to{transform:translateX(-100%)}}
   .banner.has-img{display:flex;align-items:center;gap:14px}
   .banner .bn-rows{flex:1;min-width:0}
@@ -532,7 +533,9 @@ function renderAnnouncement(){
   box.style.display='block';
   box.style.color=textColor;
   box.style.backgroundColor=backgroundColor;
-  box.innerHTML='<span class="announcement-track'+(isRainbow?' rainbow':'')+'" style="animation-duration:'+duration+'">'+esc(a.text)+'</span>';
+  box.innerHTML=isRainbow
+    ?'<span class="announcement-track rainbow" style="--announcement-duration:'+duration+'">'+esc(a.text)+'</span>'
+    :'<span class="announcement-track" style="animation-duration:'+duration+'">'+esc(a.text)+'</span>';
 }
 
 function addSource(tool){
