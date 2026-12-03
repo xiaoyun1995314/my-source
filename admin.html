@@ -265,43 +265,83 @@
   </details>
 
   <details class="card coll">
-    <summary>⑤ ipazs公告跑马灯（文字 / 颜色 / 速度 / 开关）</summary>
-    <label><input type="checkbox" id="ann_on" style="width:auto;margin-right:8px;transform:scale(1.2)"> 开启ipazs公告框</label>
+    <summary>⑤ ipazs APP 公告管理（文字 / 颜色 / 速度 / 开关）</summary>
+    <label><input type="checkbox" id="appAnn_on" style="width:auto;margin-right:8px;transform:scale(1.2)"> 开启 APP 公告</label>
     <label>公告文字</label>
-    <textarea id="ann_text" style="min-height:90px" placeholder="输入要显示在ipazs公告框的公告内容"></textarea>
+    <textarea id="appAnn_text" style="min-height:90px" placeholder="输入要显示在APP 公告框的公告内容"></textarea>
     <div class="row">
       <div>
         <label>定时开始（北京时间，可留空）</label>
-        <input type="datetime-local" id="ann_startAt">
+        <input type="datetime-local" id="appAnn_startAt">
       </div>
       <div>
         <label>定时结束（北京时间，可留空）</label>
-        <input type="datetime-local" id="ann_endAt">
+        <input type="datetime-local" id="appAnn_endAt">
       </div>
     </div>
     <p class="tip" style="line-height:1.8">留空表示不限制该时间段；设置开始时间后，到点自动显示；设置结束时间后，到点自动隐藏。时间统一按北京时间（UTC+8）计算。</p>
     <div class="row">
       <div>
         <label>文字颜色</label>
-        <input type="color" id="ann_textColor" value="#b51a00" onchange="announcementColorReset=false" style="height:42px;padding:3px">
-        <button class="ghost" type="button" onclick="resetAnnouncementColor()" style="margin-top:6px">重置文字颜色</button>
+        <input type="color" id="appAnn_textColor" value="#b51a00" onchange="appAnnouncementColorReset=false" style="height:42px;padding:3px">
+        <button class="ghost" type="button" onclick="resetAppAnnouncementColor()" style="margin-top:6px">重置文字颜色</button>
       </div>
       <div>
         <label style="display:flex;align-items:center;gap:8px;margin-top:28px">
-          <input type="checkbox" id="ann_rainbow" style="width:auto;transform:scale(1.2)"> 彩虹流光文字
+          <input type="checkbox" id="appAnn_rainbow" style="width:auto;transform:scale(1.2)"> 彩虹流光文字
         </label>
       </div>
     </div>
-    <p class="tip" style="line-height:1.8">App 内公告背景固定透明；文字支持自定义颜色或彩虹流光。重置文字颜色后将跟随 App 默认文字颜色。</p>
+    <p class="tip" style="line-height:1.8">APP 内公告背景固定透明；文字支持自定义颜色或彩虹流光。重置文字颜色后将跟随 App 默认文字颜色。</p>
     <label>跑马灯速度</label>
-    <select id="ann_speed" style="width:100%;background:transparent;border:1px solid rgba(0,0,0,.25);border-radius:10px;padding:11px 12px;font-size:15.5px;font-weight:600;color:#000;font-family:inherit">
+    <select id="appAnn_speed" style="width:100%;background:transparent;border:1px solid rgba(0,0,0,.25);border-radius:10px;padding:11px 12px;font-size:15.5px;font-weight:600;color:#000;font-family:inherit">
       <option value="slow">慢（20 秒一轮）</option>
       <option value="normal" selected>中（12 秒一轮）</option>
       <option value="fast">快（7 秒一轮）</option>
     </select>
     <p class="tip" style="line-height:1.8">保存后写入软件源配置，主页和接入该配置的 iPadn 客户端即可读取，无需重新发布网站。</p>
-    <button onclick="saveAnnouncement()">保存ipazs公告</button>
-    <div id="annStatus" class="status"></div>
+    <button onclick="saveAppAnnouncement()">保存ipazs公告</button>
+    <div id="appAnnStatus" class="status"></div>
+  </details>
+
+  <details class="card coll">
+    <summary>⑥ 訫云软件源主页公告管理（文字 / 颜色 / 速度 / 开关）</summary>
+    <label><input type="checkbox" id="homeAnn_on" style="width:auto;margin-right:8px;transform:scale(1.2)"> 开启主页公告框</label>
+    <label>公告文字</label>
+    <textarea id="homeAnn_text" style="min-height:90px" placeholder="输入要显示在主页公告框的公告内容"></textarea>
+    <div class="row">
+      <div>
+        <label>定时开始（北京时间，可留空）</label>
+        <input type="datetime-local" id="homeAnn_startAt">
+      </div>
+      <div>
+        <label>定时结束（北京时间，可留空）</label>
+        <input type="datetime-local" id="homeAnn_endAt">
+      </div>
+    </div>
+    <p class="tip" style="line-height:1.8">留空表示不限制该时间段；设置开始时间后，到点自动显示；设置结束时间后，到点自动隐藏。时间统一按北京时间（UTC+8）计算。</p>
+    <div class="row">
+      <div>
+        <label>文字颜色</label>
+        <input type="color" id="homeAnn_textColor" value="#b51a00" onchange="homeAnnouncementColorReset=false" style="height:42px;padding:3px">
+        <button class="ghost" type="button" onclick="resetHomeAnnouncementColor()" style="margin-top:6px">重置文字颜色</button>
+      </div>
+      <div>
+        <label style="display:flex;align-items:center;gap:8px;margin-top:28px">
+          <input type="checkbox" id="homeAnn_rainbow" style="width:auto;transform:scale(1.2)"> 彩虹流光文字
+        </label>
+      </div>
+    </div>
+    <p class="tip" style="line-height:1.8">软件源主页公告背景固定透明；文字支持自定义颜色或彩虹流光。重置文字颜色后将跟随 App 默认文字颜色。</p>
+    <label>跑马灯速度</label>
+    <select id="homeAnn_speed" style="width:100%;background:transparent;border:1px solid rgba(0,0,0,.25);border-radius:10px;padding:11px 12px;font-size:15.5px;font-weight:600;color:#000;font-family:inherit">
+      <option value="slow">慢（20 秒一轮）</option>
+      <option value="normal" selected>中（12 秒一轮）</option>
+      <option value="fast">快（7 秒一轮）</option>
+    </select>
+    <p class="tip" style="line-height:1.8">保存后仅更新訫云软件源主页公告，不影响 APP 公告。</p>
+    <button onclick="saveHomeAnnouncement()">保存主页公告</button>
+    <div id="homeAnnStatus" class="status"></div>
   </details>
 
   <details class="card coll">
@@ -472,7 +512,8 @@ async function loadApps(){
     await fetchFile();
     renderList();
     renderCats();
-    fillAnnouncement();
+    fillAppAnnouncement();
+    fillHomeAnnouncement();
     renderBannerAdmin();
     renderFriendLinksAdmin();
     showStatus('ok',`已读取 ${jsonData.apps.length} 个应用`,'listStatus');
@@ -878,57 +919,74 @@ async function catClear(name){
   }catch(e){showStatus('err','❌ '+e.message,'listStatus');}
 }
 
-// ========== ⑤ 顶部公告跑马灯 ==========
-let announcementColorReset=false;
-function resetAnnouncementColor(){
-  announcementColorReset=true;
-  $('ann_rainbow').checked=false;
-  $('ann_textColor').value='#b51a00';
+// ========== app 公告管理 ==========
+let appAnnouncementColorReset=false;
+function resetappAnnouncementColor(){
+  appAnnouncementColorReset=true;
+  $('appAnn_rainbow').checked=false;
+  $('appAnn_textColor').value='#b51a00';
 }
-function fillAnnouncement(){
-  const a=(jsonData&&jsonData.announcement)||{};
-  $('ann_on').checked=!!a.on;
-  $('ann_text').value=a.text||'';
-  $('ann_rainbow').checked=(a.textColor||'').toLowerCase()==='rainbow';
-  $('ann_textColor').value=/^#[0-9a-f]{6}$/i.test(a.textColor||'')?a.textColor:'#b51a00';
-  announcementColorReset=false;
-  $('ann_speed').value=['slow','normal','fast'].includes(a.speed)?a.speed:'normal';
-  $('ann_startAt').value=a.startAt||'';
-  $('ann_endAt').value=a.endAt||'';
+function fillappAnnouncement(){
+  const a=(jsonData&&jsonData.appAnnouncement)||{};
+  $('appAnn_on').checked=!!a.on;
+  $('appAnn_text').value=a.text||'';
+  $('appAnn_rainbow').checked=(a.textColor||'').toLowerCase()==='rainbow';
+  $('appAnn_textColor').value=/^#[0-9a-f]{6}$/i.test(a.textColor||'')?a.textColor:'#b51a00';
+  appAnnouncementColorReset=false;
+  $('appAnn_speed').value=['slow','normal','fast'].includes(a.speed)?a.speed:'normal';
+  $('appAnn_startAt').value=a.startAt||'';
+  $('appAnn_endAt').value=a.endAt||'';
 }
-async function saveAnnouncement(){
-  const status=$('annStatus');
+async function saveappAnnouncement(){
+  const status=$('appAnnStatus');
   try{
     if(!jsonData) await fetchFile();
-    const text=$('ann_text').value.trim();
-    if($('ann_on').checked&&!text) throw new Error('开启公告时请先填写公告文字');
-    const startAt=$('ann_startAt').value;
-    const endAt=$('ann_endAt').value;
+    const text=$('appAnn_text').value.trim();
+    if($('appAnn_on').checked&&!text) throw new Error('开启公告时请先填写公告文字');
+    const startAt=$('appAnn_startAt').value;
+    const endAt=$('appAnn_endAt').value;
     const toBeijingTimestamp=value=>value?Date.parse(value+':00+08:00'):null;
-    if(startAt&&endAt&&toBeijingTimestamp(startAt)>=toBeijingTimestamp(endAt)){
-      throw new Error('结束时间必须晚于开始时间');
-    }
-    jsonData.announcement={
-      on:$('ann_on').checked,
-      text,
-      textColor:$('ann_rainbow').checked?'rainbow':(announcementColorReset?'':$('ann_textColor').value),
-      backgroundColor:'transparent',
-      speed:$('ann_speed').value,
-      startAt,
-      endAt
-    };
-    await commitFile('保存主页顶部公告跑马灯');
-    announcementColorReset=false;
-    status.className='status ok';
-    status.textContent='✅ 顶部公告已保存，主页配置更新成功';
-    status.style.display='block';
-  }catch(e){
-    status.className='status err';
-    status.textContent='❌ '+e.message;
-    status.style.display='block';
-  }
+    if(startAt&&endAt&&toBeijingTimestamp(startAt)>=toBeijingTimestamp(endAt)) throw new Error('结束时间必须晚于开始时间');
+    jsonData.appAnnouncement={on:$('appAnn_on').checked,text,textColor:$('appAnn_rainbow').checked?'rainbow':(appAnnouncementColorReset?'':$('appAnn_textColor').value),backgroundColor:'transparent',speed:$('appAnn_speed').value,startAt,endAt};
+    await commitFile('保存 ipazs APP 公告');
+    appAnnouncementColorReset=false;
+    status.className='status ok'; status.textContent='✅ 公告已保存，配置更新成功'; status.style.display='block';
+  }catch(e){status.className='status err';status.textContent='❌ '+e.message;status.style.display='block';}
 }
-
+// ========== home 公告管理 ==========
+let homeAnnouncementColorReset=false;
+function resethomeAnnouncementColor(){
+  homeAnnouncementColorReset=true;
+  $('homeAnn_rainbow').checked=false;
+  $('homeAnn_textColor').value='#b51a00';
+}
+function fillhomeAnnouncement(){
+  const a=(jsonData&&jsonData.announcement)||{};
+  $('homeAnn_on').checked=!!a.on;
+  $('homeAnn_text').value=a.text||'';
+  $('homeAnn_rainbow').checked=(a.textColor||'').toLowerCase()==='rainbow';
+  $('homeAnn_textColor').value=/^#[0-9a-f]{6}$/i.test(a.textColor||'')?a.textColor:'#b51a00';
+  homeAnnouncementColorReset=false;
+  $('homeAnn_speed').value=['slow','normal','fast'].includes(a.speed)?a.speed:'normal';
+  $('homeAnn_startAt').value=a.startAt||'';
+  $('homeAnn_endAt').value=a.endAt||'';
+}
+async function savehomeAnnouncement(){
+  const status=$('homeAnnStatus');
+  try{
+    if(!jsonData) await fetchFile();
+    const text=$('homeAnn_text').value.trim();
+    if($('homeAnn_on').checked&&!text) throw new Error('开启公告时请先填写公告文字');
+    const startAt=$('homeAnn_startAt').value;
+    const endAt=$('homeAnn_endAt').value;
+    const toBeijingTimestamp=value=>value?Date.parse(value+':00+08:00'):null;
+    if(startAt&&endAt&&toBeijingTimestamp(startAt)>=toBeijingTimestamp(endAt)) throw new Error('结束时间必须晚于开始时间');
+    jsonData.announcement={on:$('homeAnn_on').checked,text,textColor:$('homeAnn_rainbow').checked?'rainbow':(homeAnnouncementColorReset?'':$('homeAnn_textColor').value),backgroundColor:'transparent',speed:$('homeAnn_speed').value,startAt,endAt};
+    await commitFile('保存訫云软件源主页公告');
+    homeAnnouncementColorReset=false;
+    status.className='status ok'; status.textContent='✅ 公告已保存，配置更新成功'; status.style.display='block';
+  }catch(e){status.className='status err';status.textContent='❌ '+e.message;status.style.display='block';}
+}
 // ========== ⑥ 主页横幅管理 ==========
 const BN_TYPES={
   'source-qnq':'添加全能签软件源',
