@@ -7,7 +7,7 @@
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{color:#000;font-family:-apple-system,"PingFang SC",sans-serif;min-height:100vh;position:relative;background:transparent}
-  .bg{position:fixed;top:0;left:0;width:100%;height:100%;background-image:url("https://raw.githubusercontent.com/xiaoyun1995314/my-source/preview/homepage-d-minimal/bg.webp");background-size:cover;background-position:center;background-repeat:no-repeat;z-index:0;transform:translateZ(0)}
+  .bg{position:fixed;top:0;left:0;width:100%;height:100%;background-image:url("https://raw.githubusercontent.com/xiaoyun1995314/my-source/preview-homepage-d-minimal/bg.webp");background-size:cover;background-position:center;background-repeat:no-repeat;z-index:0;transform:translateZ(0)}
   body::before{content:"";position:fixed;inset:0;background:rgba(255,255,255,.18);z-index:0}
   .wrap{max-width:520px;margin:0 auto;position:relative;z-index:1;padding:18px 14px 40px}
   h1{font-size:27px;font-weight:900;text-align:center;margin:8px 0 4px;color:#111;text-shadow:0 0 8px rgba(255,255,255,.8)}
@@ -153,8 +153,8 @@
   <button id="copySrcBtn" onclick="copySourceUrl()" class="glass-copy" style="display:block;width:100%;padding:15px;border:1.5px solid rgba(47,143,91,.7);border-radius:16px;background:linear-gradient(135deg,rgba(255,255,255,.4),rgba(255,255,255,.15));color:#1f7a4d;font-size:17px;font-weight:800;cursor:pointer;margin-bottom:14px;box-shadow:0 6px 18px rgba(47,143,91,.18),inset 0 1px 0 rgba(255,255,255,.8)">🔗 复制软件源地址（粘到签名工具添加）</button>
 
   <div class="zone-tabs">
-    <button class="zone-tab sel" id="tabApple" onclick="switchZone('apple')"><img class="zone-icon" src="https://raw.githubusercontent.com/xiaoyun1995314/my-source/preview/homepage-d-minimal/icons/ios.png" alt="iOS">苹果区</button>
-    <button class="zone-tab" id="tabAndroid" onclick="switchZone('android')"><img class="zone-icon" src="https://raw.githubusercontent.com/xiaoyun1995314/my-source/preview/homepage-d-minimal/icons/android.png" alt="Android">安卓专区</button>
+    <button class="zone-tab sel" id="tabApple" onclick="switchZone('apple')"><img class="zone-icon" src="https://raw.githubusercontent.com/xiaoyun1995314/my-source/preview-homepage-d-minimal/icons/ios.png" alt="iOS">苹果区</button>
+    <button class="zone-tab" id="tabAndroid" onclick="switchZone('android')"><img class="zone-icon" src="https://raw.githubusercontent.com/xiaoyun1995314/my-source/preview-homepage-d-minimal/icons/android.png" alt="Android">安卓专区</button>
   </div>
 
   <div class="card" id="listCard">
@@ -166,7 +166,7 @@
   <a class="btn btn-submit" href="submit.html"><span style="margin-right:8px">✉️</span>应用投稿</a>
 
   <div class="notebox">
-    <img src="https://raw.githubusercontent.com/xiaoyun1995314/my-source/preview/homepage-d-minimal/icons/ios.png" alt="iOS" style="width:22px;height:22px;vertical-align:-5px;margin-right:6px"><span style="font-size:18px">使用说明</span><br>
+    <img src="https://raw.githubusercontent.com/xiaoyun1995314/my-source/preview-homepage-d-minimal/icons/ios.png" alt="iOS" style="width:22px;height:22px;vertical-align:-5px;margin-right:6px"><span style="font-size:18px">使用说明</span><br>
     ① 应用均为网络搜集/搬运，非应用开发者，如有侵权联系我核实删除，非商业网站。<br>
     ② 找到需要的资源后，点右侧「下载」按钮，不要直接点文件名。<br>
     ③ 下载 IPA 后导入自签工具（全能签 / 轻松签）签名再安装。<br>
@@ -356,7 +356,7 @@ function bannerCopyText(r){
 function renderBanner(){
   const box=document.getElementById('bannerBox');
   const rows=Array.isArray(data&&data.banner)?data.banner:[];
-  const bImg='https://raw.githubusercontent.com/xiaoyun1995314/my-source/preview/homepage-d-minimal/icons/wechat.png';
+  const bImg='https://raw.githubusercontent.com/xiaoyun1995314/my-source/preview-homepage-d-minimal/icons/wechat.png';
   const imgHtml=`<img class="bn-img" src="${bImg}" alt="微信二维码" onerror="this.style.display='none'">`;
   const rowsHtml=rows.map(r=>{
     // 图标：http 开头当图片直链，否则当 emoji
