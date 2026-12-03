@@ -7,7 +7,7 @@
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{color:#000;font-family:-apple-system,"PingFang SC",sans-serif;min-height:100vh;position:relative;background:transparent}
-  .bg{position:fixed;top:0;left:0;width:100%;height:100%;background-image:url("bg.webp");background-size:cover;background-position:center;background-repeat:no-repeat;z-index:0;transform:translateZ(0)}
+  .bg{position:fixed;top:0;left:0;width:100%;height:100%;background-image:url("https://raw.githubusercontent.com/xiaoyun1995314/my-source/preview/homepage-d-minimal/bg.webp");background-size:cover;background-position:center;background-repeat:no-repeat;z-index:0;transform:translateZ(0)}
   body::before{content:"";position:fixed;inset:0;background:rgba(255,255,255,.18);z-index:0}
   .wrap{max-width:520px;margin:0 auto;position:relative;z-index:1;padding:18px 14px 40px}
   h1{font-size:27px;font-weight:900;text-align:center;margin:8px 0 4px;color:#111;text-shadow:0 0 8px rgba(255,255,255,.8)}
@@ -75,59 +75,58 @@
   .qr-title{font-size:17px;font-weight:800;margin-bottom:12px;text-shadow:0 0 6px rgba(255,255,255,.8)}
   .qr-img{width:200px;max-width:70%;border-radius:14px;object-fit:cover;background:#fff;padding:8px}
 
-  /* C 风格：移动端优先的深色科技玻璃视觉 */
-  :root{color-scheme:dark}
-  html{background:#070b18}
-  body{color:#edf3ff;background:#070b18;padding-bottom:env(safe-area-inset-bottom)}
-  .bg{filter:brightness(.40) saturate(1.30) hue-rotate(8deg);transform:scale(1.03) translateZ(0)}
-  body::before{background:linear-gradient(155deg,rgba(5,10,28,.76) 0%,rgba(10,17,42,.66) 48%,rgba(23,12,48,.72) 100%);z-index:0}
-  .wrap{max-width:560px;padding:calc(18px + env(safe-area-inset-top)) 16px 42px}
-  .hero{position:relative;isolation:isolate;overflow:hidden;text-align:center;padding:24px 16px 22px;margin:0 0 16px;border:1px solid rgba(147,180,255,.20);border-radius:24px;background:linear-gradient(145deg,rgba(22,39,78,.72),rgba(28,20,62,.58));backdrop-filter:blur(22px) saturate(145%);-webkit-backdrop-filter:blur(22px) saturate(145%);box-shadow:0 18px 42px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.12)}
-  .hero::before,.hero::after{content:"";position:absolute;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(3px)}
-  .hero::before{width:190px;height:190px;right:-80px;top:-105px;background:radial-gradient(circle,rgba(70,130,255,.48),transparent 70%)}
-  .hero::after{width:180px;height:180px;left:-85px;bottom:-125px;background:radial-gradient(circle,rgba(163,75,255,.34),transparent 70%)}
-  .hero-mark{width:54px;height:54px;margin:0 auto 10px;border-radius:18px;display:grid;place-items:center;font-size:30px;color:#fff;background:linear-gradient(145deg,#5b9cff,#8765f5);box-shadow:0 8px 28px rgba(83,126,255,.42),inset 0 1px 0 rgba(255,255,255,.45)}
-  .hero-eyebrow{font-size:10px;letter-spacing:3px;font-weight:800;color:#9bbcff;margin-bottom:6px}
-  h1{font-size:29px;line-height:1.25;font-weight:900;margin:0 0 7px;color:#fff;letter-spacing:1px;text-shadow:0 3px 22px rgba(90,145,255,.28)}
-  .sub{font-size:13px;font-weight:600;color:#c1cbed;margin:0 0 14px;text-shadow:none}
-  .hero-pills{display:flex;justify-content:center;flex-wrap:wrap;gap:7px}
-  .hero-pills span{font-size:10px;font-weight:700;color:#cbd8ff;padding:6px 9px;border-radius:999px;border:1px solid rgba(166,190,255,.18);background:rgba(118,145,220,.12)}
-  .card,.source-intro,.friend-section{color:#edf3ff;background:linear-gradient(145deg,rgba(25,39,72,.76),rgba(17,25,49,.68));border:1px solid rgba(151,177,239,.18);border-radius:19px;box-shadow:0 12px 30px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.07);backdrop-filter:blur(18px) saturate(135%);-webkit-backdrop-filter:blur(18px) saturate(135%)}
-  .source-intro{font-size:13px;line-height:1.85;color:#dce6ff}
-  .source-intro-title{font-size:16px;color:#fff}
-  .source-intro-note{color:#9eadd0}
-  .announcement{color:#f5f7ff!important;background:linear-gradient(100deg,rgba(47,76,145,.86),rgba(83,55,143,.82))!important;border:1px solid rgba(163,184,255,.22);box-shadow:0 8px 24px rgba(35,58,130,.22)}
+  /* D 风格：移动端优先的高级极简视觉 */
+  :root{color-scheme:light}
+  html{background:#e9e5dc}
+  body{color:#292820;background:#e9e5dc;padding-bottom:env(safe-area-inset-bottom)}
+  .bg{filter:brightness(.78) saturate(.72) sepia(.10);transform:scale(1.03) translateZ(0)}
+  body::before{background:linear-gradient(180deg,rgba(244,240,231,.72),rgba(235,229,216,.78));z-index:0}
+  .wrap{max-width:560px;padding:calc(20px + env(safe-area-inset-top)) 16px 42px}
+  .hero{position:relative;isolation:isolate;overflow:hidden;text-align:left;padding:28px 22px 24px;margin:0 0 16px;border:1px solid rgba(255,255,255,.72);border-radius:22px;background:rgba(250,248,242,.88);box-shadow:0 14px 34px rgba(53,47,34,.10)}
+  .hero::before{content:"";position:absolute;z-index:-1;width:150px;height:150px;right:-65px;top:-70px;border-radius:50%;background:radial-gradient(circle,rgba(190,157,103,.22),transparent 70%)}
+  .hero::after{content:"";position:absolute;z-index:-1;width:110px;height:110px;right:35px;bottom:-85px;border-radius:50%;background:radial-gradient(circle,rgba(117,111,91,.13),transparent 70%)}
+  .hero-mark{width:46px;height:46px;margin:0 0 18px;border-radius:14px;display:grid;place-items:center;font-size:25px;color:#fff;background:#34352f;box-shadow:0 6px 15px rgba(40,39,31,.16)}
+  .hero-eyebrow{font-size:10px;letter-spacing:3px;font-weight:800;color:#9b8056;margin-bottom:7px}
+  h1{font-size:30px;line-height:1.25;font-weight:850;margin:0 0 8px;color:#282820;letter-spacing:1px;text-shadow:none}
+  .sub{font-size:13px;font-weight:600;color:#777164;margin:0 0 17px;text-shadow:none}
+  .hero-pills{display:flex;justify-content:flex-start;flex-wrap:wrap;gap:7px}
+  .hero-pills span{font-size:10px;font-weight:700;color:#66583f;padding:6px 9px;border-radius:999px;border:1px solid rgba(157,128,82,.22);background:rgba(183,153,105,.10)}
+  .card,.source-intro,.friend-section{color:#302f28;background:rgba(250,248,242,.88);border:1px solid rgba(255,255,255,.78);border-radius:18px;box-shadow:0 8px 24px rgba(55,49,36,.08);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  .source-intro{font-size:13px;line-height:1.9;color:#555247}
+  .source-intro-title{font-size:16px;color:#292820}
+  .source-intro-note{color:#8a8375}
+  .announcement{color:#fff!important;background:#55574d!important;border:1px solid rgba(255,255,255,.25);box-shadow:0 6px 16px rgba(47,47,39,.12)}
   .announcement-track{color:inherit}
-  .banner.card{background:linear-gradient(120deg,rgba(37,67,116,.80),rgba(66,45,111,.72))!important;color:#eef4ff;border-color:rgba(161,186,255,.2);text-shadow:none}
-  .banner a,.banner .bncopy{color:#a9d1ff}
-  .banner .bn-img{width:78px;height:78px;border-radius:13px;background:rgba(255,255,255,.94);padding:5px}
-  #copySrcBtn{color:#d9e8ff!important;background:linear-gradient(120deg,rgba(31,87,150,.60),rgba(70,57,142,.55))!important;border-color:rgba(128,181,255,.42)!important;box-shadow:0 8px 24px rgba(34,85,170,.20),inset 0 1px 0 rgba(255,255,255,.13)!important}
+  .banner.card{background:rgba(246,241,230,.94)!important;color:#3d3a30;border-color:rgba(170,147,111,.22);text-shadow:none}
+  .banner a,.banner .bncopy{color:#967444}
+  .banner .bn-img{width:78px;height:78px;border-radius:12px;background:#fff;padding:5px}
+  #copySrcBtn{color:#fff!important;background:#4d5148!important;border:1px solid rgba(255,255,255,.2)!important;box-shadow:0 7px 18px rgba(48,50,43,.16)!important}
   .zone-tabs{gap:9px}
-  .zone-tab{color:#cbd8f7;background:rgba(25,39,72,.78);border:1px solid rgba(153,180,245,.20);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);font-size:16px;padding:13px 8px}
-  .zone-tab.sel{color:#fff;background:linear-gradient(120deg,#397fe9,#7654db);border-color:rgba(190,210,255,.42);box-shadow:0 8px 22px rgba(68,103,219,.34),inset 0 1px 0 rgba(255,255,255,.22)}
+  .zone-tab{color:#615d51;background:rgba(250,248,242,.84);border:1px solid rgba(123,112,91,.18);box-shadow:0 4px 12px rgba(55,49,36,.05);font-size:16px;padding:13px 8px}
+  .zone-tab.sel{color:#fff;background:#4b4e45;border-color:#4b4e45;box-shadow:0 7px 16px rgba(54,55,47,.18)}
   .zone-icon{width:21px;height:21px}
-  .crumbs{color:#e5edff;text-shadow:none;font-size:15px}
-  .crumbs a{color:#8fc3ff}
-  .search{color:#f4f7ff;background:rgba(5,13,31,.55);border:1px solid rgba(148,176,239,.24);border-radius:13px;font-size:15px;padding:13px 14px;box-shadow:inset 0 2px 8px rgba(0,0,0,.16)}
-  .search::placeholder{color:#91a2c7}
-  .search:focus{border-color:#78aaff;box-shadow:0 0 0 3px rgba(83,143,255,.14)}
-  .folder,.file{border-bottom-color:rgba(164,185,232,.13);padding-top:15px;padding-bottom:15px}
+  .crumbs{color:#514d42;text-shadow:none;font-size:15px}
+  .crumbs a{color:#9a7745}
+  .search{color:#302f28;background:rgba(255,255,255,.78);border:1px solid rgba(116,106,87,.22);border-radius:12px;font-size:15px;padding:13px 14px;box-shadow:inset 0 1px 3px rgba(60,54,42,.04)}
+  .search::placeholder{color:#999283}
+  .search:focus{border-color:#a88a5b;box-shadow:0 0 0 3px rgba(168,138,91,.12)}
+  .folder,.file{border-bottom-color:rgba(99,91,75,.13);padding-top:15px;padding-bottom:15px}
   .folder .ficon{font-size:29px}
-  .folder .fname,.file .fname{color:#f0f5ff}
-  .folder .fcount,.file .fmeta{color:#aab9d9}
-  .folder .arrow{color:#8fa9d8}
-  .file .fthumb{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.10)}
-  .file .dl{background:linear-gradient(120deg,#3489ef,#675de6);color:#fff;padding:10px 15px;border-radius:11px;box-shadow:0 5px 14px rgba(49,107,226,.26)}
-  .empty{color:#aab9d9}
-  .btn-submit{color:#fff!important;background:linear-gradient(120deg,#347fe7,#7657df)!important;border:1px solid rgba(180,203,255,.28)!important;box-shadow:0 9px 24px rgba(54,91,206,.28)!important}
-  .notebox{color:#cbd7f2;background:rgba(19,30,57,.78);border:1px solid rgba(151,177,239,.18);box-shadow:0 10px 28px rgba(0,0,0,.18);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-  .notebox img{filter:drop-shadow(0 2px 6px rgba(0,0,0,.25))}
-  .friend-section{background:linear-gradient(145deg,rgba(28,40,75,.78),rgba(18,26,51,.74))}
-  .friend-title{color:#f0f5ff;text-shadow:none}
-  .friend-link{color:#dce8ff;background:rgba(90,117,180,.17);border:1px solid rgba(164,190,255,.18);box-shadow:0 4px 12px rgba(0,0,0,.12)}
-  .foot{color:#aebcdb;text-shadow:none;font-size:12px}
-  .toast{background:rgba(16,25,48,.94);border:1px solid rgba(158,185,255,.2);color:#fff;backdrop-filter:blur(12px)}
-  @media(min-width:520px){.wrap{padding-left:20px;padding-right:20px}.hero{padding-top:28px;padding-bottom:25px}}
+  .folder .fname,.file .fname{color:#302f28}
+  .folder .fcount,.file .fmeta{color:#898273}
+  .folder .arrow{color:#a1947d}
+  .file .fthumb{background:rgba(255,255,255,.72);border:1px solid rgba(110,100,80,.10)}
+  .file .dl{background:#62685a;color:#fff;padding:10px 15px;border-radius:10px;box-shadow:0 4px 10px rgba(64,69,57,.14)}
+  .empty{color:#8b8578}
+  .btn-submit{color:#fff!important;background:#4b4e45!important;border:1px solid rgba(255,255,255,.3)!important;box-shadow:0 8px 18px rgba(54,55,47,.15)!important}
+  .notebox{color:#625e53;background:rgba(248,246,239,.88);border:1px solid rgba(255,255,255,.78);box-shadow:0 7px 20px rgba(55,49,36,.06);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  .notebox img{filter:none}
+  .friend-section{background:rgba(250,248,242,.88)}
+  .friend-title{color:#302f28;text-shadow:none}
+  .friend-link{color:#625239;background:rgba(184,158,117,.10);border:1px solid rgba(157,128,82,.18);box-shadow:0 3px 9px rgba(55,49,36,.05)}
+  .foot{color:#827c70;text-shadow:none;font-size:12px}
+  .toast{background:rgba(48,49,43,.96);border:1px solid rgba(255,255,255,.18);color:#fff;backdrop-filter:blur(10px)}
+  @media(min-width:520px){.wrap{padding-left:20px;padding-right:20px}.hero{padding-top:30px;padding-bottom:26px}}
   @media(prefers-reduced-motion:reduce){.announcement-track,.marquee span,.rainbow{animation:none!important}.btn-submit,.glass-copy{transition:none!important}}
 </style>
 </head>
@@ -154,8 +153,8 @@
   <button id="copySrcBtn" onclick="copySourceUrl()" class="glass-copy" style="display:block;width:100%;padding:15px;border:1.5px solid rgba(47,143,91,.7);border-radius:16px;background:linear-gradient(135deg,rgba(255,255,255,.4),rgba(255,255,255,.15));color:#1f7a4d;font-size:17px;font-weight:800;cursor:pointer;margin-bottom:14px;box-shadow:0 6px 18px rgba(47,143,91,.18),inset 0 1px 0 rgba(255,255,255,.8)">🔗 复制软件源地址（粘到签名工具添加）</button>
 
   <div class="zone-tabs">
-    <button class="zone-tab sel" id="tabApple" onclick="switchZone('apple')"><img class="zone-icon" src="icons/ios.png" alt="iOS">苹果区</button>
-    <button class="zone-tab" id="tabAndroid" onclick="switchZone('android')"><img class="zone-icon" src="icons/android.png" alt="Android">安卓专区</button>
+    <button class="zone-tab sel" id="tabApple" onclick="switchZone('apple')"><img class="zone-icon" src="https://raw.githubusercontent.com/xiaoyun1995314/my-source/preview/homepage-d-minimal/icons/ios.png" alt="iOS">苹果区</button>
+    <button class="zone-tab" id="tabAndroid" onclick="switchZone('android')"><img class="zone-icon" src="https://raw.githubusercontent.com/xiaoyun1995314/my-source/preview/homepage-d-minimal/icons/android.png" alt="Android">安卓专区</button>
   </div>
 
   <div class="card" id="listCard">
@@ -167,7 +166,7 @@
   <a class="btn btn-submit" href="submit.html"><span style="margin-right:8px">✉️</span>应用投稿</a>
 
   <div class="notebox">
-    <img src="icons/ios.png" alt="iOS" style="width:22px;height:22px;vertical-align:-5px;margin-right:6px"><span style="font-size:18px">使用说明</span><br>
+    <img src="https://raw.githubusercontent.com/xiaoyun1995314/my-source/preview/homepage-d-minimal/icons/ios.png" alt="iOS" style="width:22px;height:22px;vertical-align:-5px;margin-right:6px"><span style="font-size:18px">使用说明</span><br>
     ① 应用均为网络搜集/搬运，非应用开发者，如有侵权联系我核实删除，非商业网站。<br>
     ② 找到需要的资源后，点右侧「下载」按钮，不要直接点文件名。<br>
     ③ 下载 IPA 后导入自签工具（全能签 / 轻松签）签名再安装。<br>
@@ -357,7 +356,7 @@ function bannerCopyText(r){
 function renderBanner(){
   const box=document.getElementById('bannerBox');
   const rows=Array.isArray(data&&data.banner)?data.banner:[];
-  const bImg='icons/wechat.png';
+  const bImg='https://raw.githubusercontent.com/xiaoyun1995314/my-source/preview/homepage-d-minimal/icons/wechat.png';
   const imgHtml=`<img class="bn-img" src="${bImg}" alt="微信二维码" onerror="this.style.display='none'">`;
   const rowsHtml=rows.map(r=>{
     // 图标：http 开头当图片直链，否则当 emoji
