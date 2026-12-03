@@ -525,13 +525,14 @@ function renderAnnouncement(){
     return;
   }
   const speeds={slow:'20s',normal:'12s',fast:'7s'};
-  const textColor=/^#[0-9a-f]{6}$/i.test(a.textColor||'')?a.textColor:'#ffffff';
+  const isRainbow=String(a.textColor||'').toLowerCase()==='rainbow';
+  const textColor=!isRainbow&&/^#[0-9a-f]{6}$/i.test(a.textColor||'')?a.textColor:'#ffffff';
   const backgroundColor=/^#[0-9a-f]{6}$/i.test(a.backgroundColor||'')?a.backgroundColor:'#315eea';
   const duration=speeds[a.speed]||speeds.normal;
   box.style.display='block';
   box.style.color=textColor;
   box.style.backgroundColor=backgroundColor;
-  box.innerHTML='<span class="announcement-track" style="animation-duration:'+duration+'">'+esc(a.text)+'</span>';
+  box.innerHTML='<span class="announcement-track'+(isRainbow?' rainbow':'')+'" style="animation-duration:'+duration+'">'+esc(a.text)+'</span>';
 }
 
 function addSource(tool){
