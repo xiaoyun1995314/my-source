@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>訫云软件源</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{color:#000;font-family:-apple-system,"PingFang SC",sans-serif;min-height:100vh;position:relative;background:transparent}
+  .bg{position:fixed;top:0;left:0;width:100%;height:100%;background-image:url("https://raw.githubusercontent.com/xiaoyun1995314/my-source/main/bg.webp");background-size:cover;background-position:center;background-repeat:no-repeat;z-index:0;transform:translateZ(0)}
+  body::before{content:"";position:fixed;inset:0;background:rgba(255,255,255,.18);z-index:0}
+  .wrap{max-width:520px;margin:0 auto;position:relative;z-index:1;padding:18px 14px 40px}
+  h1{font-size:27px;font-weight:900;text-align:center;margin:8px 0 4px;color:#111;text-shadow:0 0 8px rgba(255,255,255,.8)}
+  .sub{text-align:center;font-size:15.5px;font-weight:700;color:#333;margin-bottom:14px;text-shadow:0 0 6px rgba(255,255,255,.8)}
+  .crumbs{font-size:16px;font-weight:800;margin:4px 0 14px;text-shadow:0 0 6px rgba(255,255,255,.8)}
+  .crumbs a{color:#2b5fd9;text-decoration:none}
+  .card{background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.5);border-radius:16px;padding:18px 16px;margin-bottom:14px;box-shadow:0 1px 8px rgba(0,0,0,.08)}
+  .source-intro{font-size:14px;font-weight:700;line-height:1.8;color:#222}
+  .source-intro-title{font-size:17px;font-weight:900;margin-bottom:6px}
+  .source-intro-note{font-size:12px;color:#555;margin-top:6px}
+  .banner{border-radius:16px;padding:15px 16px;margin-bottom:14px;font-weight:800;font-size:17px;line-height:2;text-shadow:0 0 6px rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.55);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);box-shadow:0 8px 26px rgba(0,0,0,.1),inset 0 1px 0 rgba(255,255,255,.7)}
+  .announcement{width:100%;overflow:hidden;white-space:nowrap;border-radius:12px;padding:11px 14px;margin:0 0 12px;font-size:15px;font-weight:800;line-height:1.6;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+  .announcement-track{display:inline-block;min-width:100%;padding-left:100%;animation:announcement-marquee 12s linear infinite}
+  @keyframes announcement-marquee{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+  .banner.has-img{display:flex;align-items:center;gap:14px}
+  .banner .bn-rows{flex:1;min-width:0}
+  .banner .bn-img{flex-shrink:0;width:128px;height:128px;border-radius:12px;object-fit:cover;background:#fff;padding:6px}
+  .banner .row{display:block;margin:8px 0}
+  .banner a{color:#1a56db;text-decoration:underline;word-break:break-all;font-weight:800}
+  .banner .bncopy{cursor:pointer;color:#1a56db;text-decoration:underline;font-weight:800}
+  .marquee{overflow:hidden;white-space:nowrap}
+  .marquee span{display:inline-block;padding-left:100%;animation:mqm 12s linear infinite}
+  @keyframes mqm{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+  .rainbow{animation:rb 6s linear infinite}
+  @keyframes rb{0%{color:#ff3b5c}17%{color:#ff9500}33%{color:#ffd60a}50%{color:#34c759}67%{color:#0a84ff}84%{color:#bf5af2}100%{color:#ff3b5c}}
+  .notebox{background:rgba(255,255,255,.35);color:#1a1a1a;border:1px solid rgba(255,255,255,.55);border-radius:14px;padding:16px;font-size:12px;line-height:1.9;font-weight:700;backdrop-filter:blur(10px);box-shadow:0 1px 8px rgba(0,0,0,.06)}
+  .folder{display:flex;align-items:center;gap:14px;padding:16px 6px;border-bottom:1px solid rgba(0,0,0,.12);cursor:pointer}
+  .folder:last-child{border-bottom:0}
+  .folder .ficon{font-size:32px;flex-shrink:0;display:flex;align-items:center}
+  .folder .ficon img{width:36px;height:36px;border-radius:8px;object-fit:cover}
+  .folder .fname{flex:1;min-width:0;font-size:19px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .folder .fcount{font-size:15px;font-weight:700;color:#333}
+  .folder .arrow{font-size:20px;color:#555}
+  .file{display:flex;align-items:center;gap:12px;padding:15px 4px;border-bottom:1px solid rgba(0,0,0,.12)}
+  .file:last-child{border-bottom:0}
+  .file .fthumb{width:46px;height:46px;border-radius:10px;object-fit:cover;background:rgba(255,255,255,.5);flex-shrink:0}
+  .file .fbody{flex:1;min-width:0}
+  .file .fname{font-size:17.5px;font-weight:900;overflow-wrap:anywhere}
+  .file .fmeta{font-size:14.5px;font-weight:700;color:#333;margin-top:2px}
+  .file .dl{flex-shrink:0;border:0;border-radius:10px;background:#34a06a;color:#fff;font-size:15px;font-weight:800;padding:10px 16px;cursor:pointer;text-decoration:none;white-space:nowrap}
+  .empty{padding:24px;text-align:center;font-size:16px;font-weight:700;color:#333}
+  .search{width:100%;background:rgba(255,255,255,.55);border:1px solid rgba(0,0,0,.2);border-radius:12px;padding:12px 14px;font-size:16px;font-weight:700;color:#000;margin-bottom:12px}
+  .search::placeholder{color:#555}
+  .search:focus{outline:none;border-color:#4d7cfe}
+  .btn{display:block;width:100%;padding:15px;border:0;border-radius:14px;font-size:18px;font-weight:800;cursor:pointer;text-align:center;text-decoration:none;margin-top:12px;backdrop-filter:blur(10px)}
+  .btn-submit{background:rgba(255,255,255,.45);color:#1a1a1a;border:1px solid rgba(255,255,255,.6);box-shadow:0 2px 10px rgba(0,0,0,.08);transition:transform .15s}
+  .btn-submit:active{transform:scale(.98)}
+  .foot{margin-top:22px;font-size:14.5px;font-weight:700;line-height:1.9;text-align:center;color:#222;text-shadow:0 0 6px rgba(255,255,255,.8)}
+  .friend-section{margin:22px 0 8px;padding:15px;border:1px solid rgba(255,255,255,.58);border-radius:16px;background:rgba(255,255,255,.34);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 3px 14px rgba(0,0,0,.07)}
+  .friend-title{text-align:center;font-size:16px;font-weight:900;color:#222;margin-bottom:12px;text-shadow:0 0 6px rgba(255,255,255,.8)}
+  .friend-list{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+  .friend-link{display:inline-flex;align-items:center;gap:7px;min-width:0;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.65);color:#234b91;text-decoration:none;font-size:14px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  .friend-link img{width:24px;height:24px;border-radius:6px;object-fit:cover;flex-shrink:0}
+  .friend-emoji{font-size:22px;line-height:1;flex-shrink:0}
+  .toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);background:#333;color:#fff;padding:10px 18px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
+  .toast.show{opacity:1}
+  .zone-tabs{display:flex;gap:10px;margin:4px 0 14px}
+  .zone-tab{flex:1;padding:15px;border:1px solid rgba(255,255,255,.6);border-radius:14px;font-size:18px;font-weight:800;cursor:pointer;color:#1a1a1a;background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.25));backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);box-shadow:0 4px 16px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.8);transition:all .2s}
+  .zone-tab.sel{color:#fff;background:linear-gradient(135deg,rgba(109,158,255,.92),rgba(77,124,254,.92));border-color:rgba(255,255,255,.5);box-shadow:0 8px 22px rgba(77,124,254,.45),inset 0 1px 0 rgba(255,255,255,.4)}
+  .zone-tab:active{transform:scale(.97);opacity:.92}
+  .zone-icon{width:24px;height:24px;vertical-align:-6px;margin-right:8px;border-radius:5px;object-fit:cover}
+  .glass-copy{backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);transition:all .2s}
+  .glass-copy:active{transform:scale(.98);opacity:.94}
+  .qrcard{text-align:center;padding:18px 16px}
+  .qr-title{font-size:17px;font-weight:800;margin-bottom:12px;text-shadow:0 0 6px rgba(255,255,255,.8)}
+  .qr-img{width:200px;max-width:70%;border-radius:14px;object-fit:cover;background:#fff;padding:8px}
+
+  /* D 风格：移动端优先的高级极简视觉 */
+  :root{color-scheme:light}
+  html{background:#e9e5dc}
+  body{color:#292820;background:#e9e5dc;padding-bottom:env(safe-area-inset-bottom)}
+  .bg{filter:brightness(.78) saturate(.72) sepia(.10);transform:scale(1.03) translateZ(0)}
+  body::before{background:linear-gradient(180deg,rgba(244,240,231,.72),rgba(235,229,216,.78));z-index:0}
+  .wrap{max-width:560px;padding:calc(20px + env(safe-area-inset-top)) 16px 42px}
+  .hero{position:relative;isolation:isolate;overflow:hidden;text-align:left;padding:28px 22px 24px;margin:0 0 16px;border:1px solid rgba(255,255,255,.72);border-radius:22px;background:rgba(250,248,242,.88);box-shadow:0 14px 34px rgba(53,47,34,.10)}
+  .hero::before{content:"";position:absolute;z-index:-1;width:150px;height:150px;right:-65px;top:-70px;border-radius:50%;background:radial-gradient(circle,rgba(190,157,103,.22),transparent 70%)}
+  .hero::after{content:"";position:absolute;z-index:-1;width:110px;height:110px;right:35px;bottom:-85px;border-radius:50%;background:radial-gradient(circle,rgba(117,111,91,.13),transparent 70%)}
+  .hero-mark{width:46px;height:46px;margin:0 0 18px;border-radius:14px;display:grid;place-items:center;font-size:25px;color:#fff;background:#34352f;box-shadow:0 6px 15px rgba(40,39,31,.16)}
+  .hero-eyebrow{font-size:10px;letter-spacing:3px;font-weight:800;color:#9b8056;margin-bottom:7px}
+  h1{font-size:30px;line-height:1.25;font-weight:850;margin:0 0 8px;color:#282820;letter-spacing:1px;text-shadow:none}
+  .sub{font-size:13px;font-weight:600;color:#777164;margin:0 0 17px;text-shadow:none}
+  .hero-pills{display:flex;justify-content:flex-start;flex-wrap:wrap;gap:7px}
+  .hero-pills span{font-size:10px;font-weight:700;color:#66583f;padding:6px 9px;border-radius:999px;border:1px solid rgba(157,128,82,.22);background:rgba(183,153,105,.10)}
+  .card,.source-intro,.friend-section{color:#302f28;background:rgba(250,248,242,.88);border:1px solid rgba(255,255,255,.78);border-radius:18px;box-shadow:0 8px 24px rgba(55,49,36,.08);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  .source-intro{font-size:13px;line-height:1.9;color:#555247}
+  .source-intro-title{font-size:16px;color:#292820}
+  .source-intro-note{color:#8a8375}
+  .announcement{color:#fff!important;background:#55574d!important;border:1px solid rgba(255,255,255,.25);box-shadow:0 6px 16px rgba(47,47,39,.12)}
+  .announcement-track{color:inherit}
+  .banner.card{background:rgba(246,241,230,.94)!important;color:#3d3a30;border-color:rgba(170,147,111,.22);text-shadow:none}
+  .banner a,.banner .bncopy{color:#967444}
+  .banner .bn-img{width:78px;height:78px;border-radius:12px;background:#fff;padding:5px}
+  #copySrcBtn{color:#fff!important;background:#4d5148!important;border:1px solid rgba(255,255,255,.2)!important;box-shadow:0 7px 18px rgba(48,50,43,.16)!important}
+  .zone-tabs{gap:9px}
+  .zone-tab{color:#615d51;background:rgba(250,248,242,.84);border:1px solid rgba(123,112,91,.18);box-shadow:0 4px 12px rgba(55,49,36,.05);font-size:16px;padding:13px 8px}
+  .zone-tab.sel{color:#fff;background:#4b4e45;border-color:#4b4e45;box-shadow:0 7px 16px rgba(54,55,47,.18)}
+  .zone-icon{width:21px;height:21px}
+  .crumbs{color:#514d42;text-shadow:none;font-size:15px}
+  .crumbs a{color:#9a7745}
+  .search{color:#302f28;background:rgba(255,255,255,.78);border:1px solid rgba(116,106,87,.22);border-radius:12px;font-size:15px;padding:13px 14px;box-shadow:inset 0 1px 3px rgba(60,54,42,.04)}
+  .search::placeholder{color:#999283}
+  .search:focus{border-color:#a88a5b;box-shadow:0 0 0 3px rgba(168,138,91,.12)}
+  .folder,.file{border-bottom-color:rgba(99,91,75,.13);padding-top:15px;padding-bottom:15px}
+  .folder .ficon{font-size:29px}
+  .folder .fname,.file .fname{color:#302f28}
+  .folder .fcount,.file .fmeta{color:#898273}
+  .folder .arrow{color:#a1947d}
+  .file .fthumb{background:rgba(255,255,255,.72);border:1px solid rgba(110,100,80,.10)}
+  .file .dl{background:#62685a;color:#fff;padding:10px 15px;border-radius:10px;box-shadow:0 4px 10px rgba(64,69,57,.14)}
+  .empty{color:#8b8578}
+  .btn-submit{color:#fff!important;background:#4b4e45!important;border:1px solid rgba(255,255,255,.3)!important;box-shadow:0 8px 18px rgba(54,55,47,.15)!important}
+  .notebox{color:#625e53;background:rgba(248,246,239,.88);border:1px solid rgba(255,255,255,.78);box-shadow:0 7px 20px rgba(55,49,36,.06);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  .notebox img{filter:none}
+  .friend-section{background:rgba(250,248,242,.88)}
+  .friend-title{color:#302f28;text-shadow:none}
+  .friend-link{color:#625239;background:rgba(184,158,117,.10);border:1px solid rgba(157,128,82,.18);box-shadow:0 3px 9px rgba(55,49,36,.05)}
+  .foot{color:#827c70;text-shadow:none;font-size:12px}
+  .toast{background:rgba(48,49,43,.96);border:1px solid rgba(255,255,255,.18);color:#fff;backdrop-filter:blur(10px)}
+  @media(min-width:520px){.wrap{padding-left:20px;padding-right:20px}.hero{padding-top:30px;padding-bottom:26px}}
+  @media(prefers-reduced-motion:reduce){.announcement-track,.marquee span,.rainbow{animation:none!important}.btn-submit,.glass-copy{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-mark" aria-hidden="true"><span>☁</span></div>
+    <div class="hero-eyebrow">XINYUN · DIGITAL SPACE</div>
+    <h1>訫云软件源</h1>
+    <div class="sub">探索实用工具 · 发现优质应用</div>
+    <div class="hero-pills"><span>✦ 精选资源</span><span>⌁ 持续更新</span><span>◈ iOS & Android</span></div>
+  </header>
+  <section class="card source-intro">
+    <div class="source-intro-title">软件源介绍</div>
+    <div>訫云软件源是个人维护的资源索引，提供 iOS 应用、工具、插件、网页入口及安卓专区。</div>
+    <div>支持分类浏览、关键词搜索、资源下载和应用投稿；资源会根据可用情况持续整理更新。</div>
+    <div class="source-intro-note">资源由网络收集或搬运，本站并非相关应用开发者，非商业用途。自用源仅供个人学习与使用，请勿倒卖或传播转发。</div>
+  </section>
+
+  <div class="announcement" id="announcementBox" style="display:none"></div>
+  <div class="banner card" id="bannerBox" style="background:linear-gradient(135deg,rgba(190,235,205,.5),rgba(215,240,225,.3))"></div>
+
+  <button id="copySrcBtn" onclick="copySourceUrl()" class="glass-copy" style="display:block;width:100%;padding:15px;border:1.5px solid rgba(47,143,91,.7);border-radius:16px;background:linear-gradient(135deg,rgba(255,255,255,.4),rgba(255,255,255,.15));color:#1f7a4d;font-size:17px;font-weight:800;cursor:pointer;margin-bottom:14px;box-shadow:0 6px 18px rgba(47,143,91,.18),inset 0 1px 0 rgba(255,255,255,.8)">🔗 复制软件源地址（粘到签名工具添加）</button>
+
+  <div class="zone-tabs">
+    <button class="zone-tab sel" id="tabApple" onclick="switchZone('apple')"><img class="zone-icon" src="https://raw.githubusercontent.com/xiaoyun1995314/my-source/main/icons/ios.png" alt="iOS">苹果区</button>
+    <button class="zone-tab" id="tabAndroid" onclick="switchZone('android')"><img class="zone-icon" src="https://raw.githubusercontent.com/xiaoyun1995314/my-source/main/icons/android.png" alt="Android">安卓专区</button>
+  </div>
+
+  <div class="card" id="listCard">
+    <div class="crumbs" id="crumbs">苹果应用</div>
+    <input class="search" id="searchBox" oninput="render()" placeholder="🔍 搜索资源名称 / 分类">
+    <div id="list"><div class="empty">正在读取资源...</div></div>
+  </div>
+
+  <a class="btn btn-submit" href="../submit.html"><span style="margin-right:8px">✉️</span>应用投稿</a>
+
+  <div class="notebox">
+    <img src="https://raw.githubusercontent.com/xiaoyun1995314/my-source/main/icons/ios.png" alt="iOS" style="width:22px;height:22px;vertical-align:-5px;margin-right:6px"><span style="font-size:18px">使用说明</span><br>
+    ① 应用均为网络搜集/搬运，非应用开发者，如有侵权联系我核实删除，非商业网站。<br>
+    ② 找到需要的资源后，点右侧「下载」按钮，不要直接点文件名。<br>
+    ③ 下载 IPA 后导入自签工具（全能签 / 轻松签）签名再安装。<br>
+    ④ 请勿使用本源安装、分发微信相关应用及文件，账号封禁与本软件源无关。<br>
+    ⑤ 遇下载慢、安装异常、资源失效等问题。<br>
+    ⑥ 恕不单独答疑，请等待后续更新。<br>
+    ⑦ 自用源，仅供个人使用，请勿传播转发，谢谢。
+  </div>
+
+  <section class="friend-section" id="friendSection" style="display:none">
+    <div class="friend-title">🔗 友情链接</div>
+    <div class="friend-list" id="friendLinks"></div>
+  </section>
+  <div class="foot" style="margin-bottom:6px">邮箱：450000318@qq.com</div>
+  <div class="foot">訫云软件源 · 仅供个人技术学习使用</div>
+</div>
+<div class="toast" id="toast"></div>
+
+
+<script>
+const SRC_URL = 'https://xiaoyun1995314.github.io/my-source/appstore.json';
+const ANDROID_URL = 'https://xiaoyun1995314.github.io/my-source/android.json';
+let data = null;
+let android = null;
+let currentCat = '';
+let zone = 'apple';
+
+function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function fmtSize(bytes){
+  if(!bytes) return '-';
+  const mb = bytes/1048576;
+  return mb>=1 ? mb.toFixed(1)+' MB' : Math.max(1,Math.round(bytes/1024))+' KB';
+}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000);}
+
+async function load(silent=false){
+  try{
+    const res=await fetch(SRC_URL+'?t='+Date.now(),{cache:'no-store'});
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const nextData=await res.json();
+    nextData.categories=Array.isArray(nextData.categories)?nextData.categories:[];
+    nextData.apps=Array.isArray(nextData.apps)?nextData.apps:[];
+    nextData.friendLinks=Array.isArray(nextData.friendLinks)?nextData.friendLinks:[];
+    // 安卓区独立读取 android.json；读取失败时保留上次成功的数据
+    let nextAndroid=android;
+    try{
+      const ar=await fetch(ANDROID_URL+'?t='+Date.now(),{cache:'no-store'});
+      if(!ar.ok) throw new Error('HTTP '+ar.status);
+      nextAndroid=await ar.json();
+      nextAndroid.apps=Array.isArray(nextAndroid.apps)?nextAndroid.apps:[];
+    }catch(e){
+      if(!nextAndroid) nextAndroid={apps:[]};
+    }
+    const dataChanged=JSON.stringify(nextData)!==JSON.stringify(data);
+    const androidChanged=JSON.stringify(nextAndroid)!==JSON.stringify(android);
+    data=nextData;
+    android=nextAndroid;
+    if(dataChanged){
+      render();
+      renderAnnouncement();
+      renderBanner();
+      renderFriendLinks();
+    }else if(androidChanged && zone==='android'){
+      renderAndroid();
+    }
+  }catch(e){
+    if(!silent && !data){
+      document.getElementById('list').innerHTML='<div class="empty">读取失败：'+esc(e.message)+'</div>';
+    }
+  }
+}
+
+function renderFriendLinks(){
+  const section=document.getElementById('friendSection');
+  const box=document.getElementById('friendLinks');
+  const rows=Array.isArray(data&&data.friendLinks)?data.friendLinks:[];
+  if(!section||!box)return;
+  const valid=rows.filter(r=>r&&r.name&&/^https?:\/\//i.test((r.url||'').trim()));
+  if(!valid.length){section.style.display='none';box.innerHTML='';return;}
+  section.style.display='block';
+  box.innerHTML=valid.map(r=>{
+    const icon=(r.icon||'').trim();
+    const iconHtml=/^https?:\/\//i.test(icon)
+      ? `<img src="${esc(icon)}" alt="" loading="lazy" onerror="this.style.display='none'">`
+      : `<span class="friend-emoji">${esc(icon||'🔗')}</span>`;
+    return `<a class="friend-link" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${iconHtml}<span>${esc(r.name)}</span></a>`;
+  }).join('');
+}
+
+function switchZone(z){
+  zone=z; currentCat='';
+  document.getElementById('tabApple').classList.toggle('sel',z==='apple');
+  document.getElementById('tabAndroid').classList.toggle('sel',z==='android');
+  render();
+  window.scrollTo({top:0});
+}
+
+function renderAndroid(){
+  const box=document.getElementById('list');
+  const cr=document.getElementById('crumbs');
+  cr.textContent='安卓专区';
+  const kw=(document.getElementById('searchBox').value||'').toLowerCase();
+  const apps=(android&&android.apps||[]).filter(a=>!kw||(a.name||'').toLowerCase().includes(kw));
+  if(!apps.length){box.innerHTML='<div class="empty">安卓专区暂无资源。</div>';return;}
+  box.innerHTML=apps.map(a=>`
+    <div class="file">
+      ${a.iconURL?`<img class="fthumb" src="${esc(a.iconURL)}" onerror="this.style.visibility='hidden'">`:'<div class="fthumb"></div>'}
+      <div class="fbody">
+        <div class="fname">${esc(a.name)}</div>
+        <div class="fmeta">v${esc(a.version||'')} · ${fmtSize(a.size)}</div>
+        ${a.description?`<div class="fmeta">${esc(a.description)}</div>`:''}
+      </div>
+      <a class="dl" href="${esc(a.downloadURL)}" target="_blank" rel="noopener">下载</a>
+    </div>`).join('');
+}
+
+function appsIn(cat){
+  const kw=(document.getElementById('searchBox').value||'').toLowerCase();
+  return data.apps.filter(a=>{
+    if(cat && (a.category||'')!==cat) return false;
+    if(kw && !(a.name||'').toLowerCase().includes(kw) && !(a.category||'').toLowerCase().includes(kw)) return false;
+    return true;
+  });
+}
+
+function render(){
+  if(zone==='android'){ renderAndroid(); return; }
+  const box=document.getElementById('list');
+  const cr=document.getElementById('crumbs');
+  if(!data){box.innerHTML='<div class="empty">暂无数据</div>';return;}
+
+  if(!currentCat){
+    cr.textContent='苹果应用';
+    const seen=new Set();
+    const folders=[];
+    data.categories.forEach(c=>{
+      const name=(typeof c==='string'?c:c.name)||'未分类';
+      const icon=(typeof c==='object'&&c.icon)||'📁';
+      if(!seen.has(name)){seen.add(name);folders.push({name,icon,cnt:appsIn(name).length});}
+    });
+    data.apps.forEach(a=>{
+      const name=(a.category||'未分类').trim()||'未分类';
+      if(!seen.has(name)){seen.add(name);folders.push({name,icon:'📁',cnt:appsIn(name).length});}
+    });
+    if(!folders.length){box.innerHTML='<div class="empty">暂无资源，请到后台添加。</div>';return;}
+    const ficonHtml=ic=>{
+      const v=(ic||'').trim();
+      if(/^https?:\/\//.test(v)){
+        return `<img src="${esc(v)}" onerror="this.style.display='none'">`;
+      }
+      return esc(v||'📁');
+    };
+    box.innerHTML=folders.map(f=>`
+      <div class="folder" onclick="openCat('${esc(f.name)}')">
+        <span class="ficon">${ficonHtml(f.icon)}</span>
+        <div style="flex:1;min-width:0">
+          <div class="fname">${esc(f.name)}</div>
+          <div class="fcount">${f.cnt} 项</div>
+        </div>
+        <span class="arrow">›</span>
+      </div>`).join('');
+    return;
+  }
+
+  cr.innerHTML='<a href="javascript:goList()">苹果应用</a> / '+esc(currentCat);
+  const items=appsIn(currentCat);
+  if(!items.length){box.innerHTML='<div class="empty">此分类暂无资源。</div>';return;}
+  box.innerHTML=items.map(a=>`
+    <div class="file">
+      ${a.iconURL?`<img class="fthumb" src="${esc(a.iconURL)}" onerror="this.style.visibility='hidden'">`:'<div class="fthumb"></div>'}
+      <div class="fbody">
+        <div class="fname">${esc(a.name)}</div>
+        <div class="fmeta">v${esc(a.version||'')} · ${fmtSize(a.size)}</div>
+      </div>
+      <a class="dl" href="${esc(a.downloadURL)}" target="_blank" rel="noopener">下载</a>
+    </div>`).join('');
+}
+
+function openCat(name){currentCat=name;render();window.scrollTo({top:0});}
+function goList(){currentCat='';render();}
+
+// 主页横幅（后台 ⑥ 管理）
+function bannerCopyText(r){
+  if(r.type==='link') return r.url||'';
+  return SRC_URL;
+}
+function renderBanner(){
+  const box=document.getElementById('bannerBox');
+  const rows=Array.isArray(data&&data.banner)?data.banner:[];
+  const bImg='https://raw.githubusercontent.com/xiaoyun1995314/my-source/main/icons/wechat.png';
+  const imgHtml=`<img class="bn-img" src="${bImg}" alt="微信二维码" onerror="this.style.display='none'">`;
+  const rowsHtml=rows.map(r=>{
+    // 图标：http 开头当图片直链，否则当 emoji
+    const icon=(r.icon||'').trim();
+    const iconHtml=icon
+      ? (/^https?:\/\//.test(icon)
+        ? `<img src="${esc(icon)}" style="width:20px;height:20px;vertical-align:-4px;margin-right:6px;border-radius:4px;object-fit:cover" onerror="this.style.display='none'">`
+        : icon+' ')
+      : '';
+    const text=r.text||'';
+    // 有固定颜色用固定色；没设色（重置后）则彩虹自动变色
+    const rawColor=(r.color||'').trim();
+    const hasColor=!!rawColor && rawColor.toLowerCase()!=='#000000';
+    const style=hasColor?`color:${esc(r.color)}`:'';
+    const cAttr=hasColor?`style="${style}"`:'class="rainbow"';
+    const copyVal=bannerCopyText(r);
+    // 复制开关：点文字复制链接/源地址（源类型仍触发添加源，松手同时复制）
+    if(r.copy){
+      let inner;
+      if(r.type==='source-qnq'||r.type==='source-esign'||r.type==='source-lc'||r.type==='source-wnq'){
+        const tk=r.type==='source-qnq'?'qnq':r.type==='source-lc'?'lc':r.type==='source-wnq'?'wnq':'esign';
+        inner=`<a href="javascript:addSource('${tk}')" ${cAttr} data-copy="${esc(copyVal)}">${esc(text)}</a>`;
+      }else{
+        inner=`<span class="bncopy ${hasColor?'':'rainbow'}" ${hasColor?`style="${style}"`:''} data-copy="${esc(copyVal)}">${esc(text)}</span>`;
+      }
+      return wrapBanner(iconHtml,inner,r);
+    }
+    if(r.type==='source-qnq'){
+      return wrapBanner(iconHtml,`<a href="javascript:addSource('qnq')" ${cAttr}>${esc(text)}</a>`,r);
+    }
+    if(r.type==='source-esign'){
+      return wrapBanner(iconHtml,`<a href="javascript:addSource('esign')" ${cAttr}>${esc(text)}</a>`,r);
+    }
+    if(r.type==='source-lc'){
+      return wrapBanner(iconHtml,`<a href="javascript:addSource('lc')" ${cAttr}>${esc(text)}</a>`,r);
+    }
+    if(r.type==='source-wnq'){
+      return wrapBanner(iconHtml,`<a href="javascript:addSource('wnq')" ${cAttr}>${esc(text)}</a>`,r);
+    }
+    if(r.type==='link'&&r.url){
+      return wrapBanner(iconHtml,`<a href="${esc(r.url)}" target="${r.external?'_blank':'_self'}" ${cAttr}>${esc(text)}</a>`,r);
+    }
+    return wrapBanner(iconHtml,`<span ${cAttr}>${esc(text)}</span>`,r);
+  }).join('');
+  box.innerHTML=imgHtml
+    ? `<div class="bn-rows">${rowsHtml}</div>${imgHtml}`
+    : rowsHtml;
+  box.classList.toggle('has-img',!!imgHtml);
+  // 委托处理复制：点带 data-copy 的元素复制
+  box.querySelectorAll('[data-copy]').forEach(el=>{
+    el.addEventListener('click',ev=>{
+      const v=el.getAttribute('data-copy');
+      // 源类型：先让 addSource 走，复制在稍后执行
+      if(el.tagName==='A'){ setTimeout(()=>copyBanner(v),400); }
+      else{ ev.preventDefault(); copyBanner(v); }
+    });
+  });
+}
+// 跑马灯滚动包裹
+function wrapBanner(iconHtml,inner,r){
+  if(r.scroll){
+    const dur=r.speed==='slow'?'20s':r.speed==='fast'?'7s':'12s';
+    return `<div class="row marquee">${iconHtml}<span style="animation-duration:${dur}">${inner}</span></div>`;
+  }
+  return `<div class="row">${iconHtml}${inner}</div>`;
+}
+function copyBanner(str){
+  if(!str){toast('没有可复制的内容');return;}
+  const done=()=>toast('已复制：'+str);
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(str).then(done).catch(()=>fallbackCopy(str,done));
+  }else{fallbackCopy(str,done);}
+}
+function fallbackCopy(str,cb){
+  const ta=document.createElement('textarea');ta.value=str;document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');cb();}catch(e){toast('复制失败');}
+  document.body.removeChild(ta);
+}
+// 复制完整软件源地址（appstore.json）
+function copySourceUrl(){
+  const done=()=>toast('✅ 已复制源地址，粘到签名工具添加');
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(SRC_URL).then(done).catch(()=>fallbackCopy(SRC_URL,done));
+  }else{fallbackCopy(SRC_URL,done);}
+}
+
+// 顶部公告跑马灯（后台 ⑤ 管理）
+function renderAnnouncement(){
+  const box=document.getElementById('announcementBox');
+  const a=data&&data.announcement;
+  if(!box) return;
+  const now=Date.now();
+  const parseBeijingTime=value=>{
+    if(!value) return null;
+    const timestamp=Date.parse(String(value)+':00+08:00');
+    return Number.isFinite(timestamp)?timestamp:null;
+  };
+  const startAt=parseBeijingTime(a&&a.startAt);
+  const endAt=parseBeijingTime(a&&a.endAt);
+  const withinSchedule=(!a||!a.startAt||startAt===null||now>=startAt)
+    &&(!a||!a.endAt||endAt===null||now<endAt);
+  if(!a||!a.on||!String(a.text||'').trim()||!withinSchedule){
+    box.style.display='none';
+    box.textContent='';
+    return;
+  }
+  const speeds={slow:'20s',normal:'12s',fast:'7s'};
+  const textColor=/^#[0-9a-f]{6}$/i.test(a.textColor||'')?a.textColor:'#ffffff';
+  const backgroundColor=/^#[0-9a-f]{6}$/i.test(a.backgroundColor||'')?a.backgroundColor:'#315eea';
+  const duration=speeds[a.speed]||speeds.normal;
+  box.style.display='block';
+  box.style.color=textColor;
+  box.style.backgroundColor=backgroundColor;
+  box.innerHTML='<span class="announcement-track" style="animation-duration:'+duration+'">'+esc(a.text)+'</span>';
+}
+
+function addSource(tool){
+  const enc=encodeURIComponent(SRC_URL);
+  if(tool==='qnq') location.href='nsk-sign://addsource?url='+enc;
+  else if(tool==='lc') location.href='loadcontroller://addsource?url='+enc;
+  else if(tool==='wnq') location.href='wnq-signtool://addsource?url='+SRC_URL;
+  else {
+    // 轻松签：小写 addsource，url 直接拼接（与通用源站一致）
+    location.href='esign://addsource?url='+SRC_URL;
+  }
+  setTimeout(()=>{if(!document.hidden){navigator.clipboard&&navigator.clipboard.writeText(SRC_URL);toast('已复制源地址，请在签名工具内粘贴添加');}},2500);
+}
+
+load();
+// 每 30 秒静默检查软件源与安卓专区；仅数据变化时重绘，避免影响当前浏览状态。
+setInterval(()=>{if(!document.hidden) load(true);},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden) load(true);});
+// 定时公告在页面保持打开时也会按北京时间自动切换。
+setInterval(renderAnnouncement,30000);
+</script>
+</body>
+</html>
