@@ -57,6 +57,122 @@
   .catsel.open .catsel-arrow{transform:rotate(180deg)}
   #catPick{margin-top:8px;max-height:180px;overflow-y:auto;background:rgba(255,255,255,.7);border:1px solid rgba(0,0,0,.2);border-radius:10px;padding:8px}
   #catPick .chip{display:inline-block;margin:3px 4px}
+
+  /* C 风格后台视觉层：仅覆盖样式，不改动表单、脚本或数据逻辑 */
+  html{color-scheme:dark;scroll-behavior:smooth}
+  body{
+    color:#f4f6ff!important;
+    padding:24px 14px 40px!important;
+    background:#080d20!important;
+    font-weight:500!important;
+    -webkit-font-smoothing:antialiased;
+  }
+  .bg{background-position:center;background-size:cover}
+  .bg::after{
+    content:"";position:absolute;inset:0;
+    background:
+      radial-gradient(ellipse at 12% 8%,rgba(76,111,255,.30),transparent 42%),
+      radial-gradient(ellipse at 92% 28%,rgba(151,76,255,.22),transparent 40%),
+      linear-gradient(145deg,rgba(5,10,28,.58),rgba(10,16,42,.70));
+    pointer-events:none;
+  }
+  .wrap{max-width:620px!important}
+  h1{
+    color:#fff!important;font-size:25px!important;letter-spacing:.4px;
+    margin:12px 0 22px!important;padding:18px 14px!important;
+    border:1px solid rgba(255,255,255,.18);border-radius:22px;
+    background:linear-gradient(135deg,rgba(91,119,255,.24),rgba(155,91,255,.13));
+    box-shadow:0 14px 38px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.22);
+    backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+    text-shadow:0 2px 18px rgba(125,150,255,.45)!important;
+  }
+  .card{
+    background:linear-gradient(145deg,rgba(255,255,255,.145),rgba(255,255,255,.065))!important;
+    border:1px solid rgba(255,255,255,.22)!important;
+    border-radius:20px!important;padding:19px 17px!important;margin-bottom:15px!important;
+    box-shadow:0 12px 34px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.16)!important;
+    backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%);
+  }
+  h2,.card h2{color:#fff!important}
+  details,summary,.tip,.mode,label{
+    color:#e9edff!important;text-shadow:none!important;
+  }
+  details.coll summary{
+    color:#fff!important;font-size:16px!important;line-height:1.45;
+    display:flex;align-items:center;gap:8px;
+  }
+  details.coll summary::before{
+    content:"";display:inline-block;width:8px;height:8px;flex:0 0 8px;
+    border-right:2px solid #b8c7ff;border-bottom:2px solid #b8c7ff;
+    transform:rotate(-45deg);transition:transform .2s;
+  }
+  details.coll[open] summary::before{transform:rotate(45deg)}
+  details.coll summary::-webkit-details-marker{display:none}
+  label{font-size:13.5px!important;font-weight:650!important;margin-top:14px!important}
+  input:not([type=checkbox]):not([type=color]),textarea,select{
+    color:#fff!important;background:rgba(7,13,34,.48)!important;
+    border:1px solid rgba(190,205,255,.24)!important;border-radius:12px!important;
+    padding:12px 13px!important;font-size:15px!important;font-weight:500!important;
+    box-shadow:inset 0 1px 4px rgba(0,0,0,.12);
+    outline:none;transition:border-color .18s,box-shadow .18s,background .18s;
+  }
+  input::placeholder,textarea::placeholder{color:rgba(224,231,255,.48)!important}
+  input:focus,textarea:focus,select:focus{
+    border-color:rgba(142,164,255,.82)!important;
+    background:rgba(28,39,82,.68)!important;
+    box-shadow:0 0 0 3px rgba(111,137,255,.16)!important;
+  }
+  input[type=checkbox]{accent-color:#8298ff}
+  input[type=color]{border:1px solid rgba(255,255,255,.25)!important;border-radius:10px}
+  button{
+    border:1px solid rgba(255,255,255,.16)!important;border-radius:13px!important;
+    background:linear-gradient(135deg,#657fff,#8064e9)!important;color:#fff!important;
+    box-shadow:0 7px 18px rgba(68,91,210,.24),inset 0 1px rgba(255,255,255,.22);
+    font-size:15px!important;font-weight:700!important;min-height:43px;
+    transition:transform .16s,filter .16s,box-shadow .16s;
+  }
+  button:active{transform:scale(.985);filter:brightness(1.12)}
+  button.ghost{
+    background:rgba(255,255,255,.105)!important;color:#f2f5ff!important;
+    border:1px solid rgba(255,255,255,.20)!important;box-shadow:inset 0 1px rgba(255,255,255,.10);
+  }
+  button.sm{min-height:34px;padding:7px 12px!important;font-size:13px!important}
+  button.del{background:linear-gradient(135deg,#a94362,#82344f)!important}
+  .tip{font-size:12.5px!important;line-height:1.9!important;color:rgba(226,233,255,.72)!important}
+  .status{border:1px solid rgba(255,255,255,.13);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  .ok{background:rgba(20,105,75,.32)!important;color:#a4f4cb!important}
+  .err{background:rgba(150,43,61,.30)!important;color:#ffc0c9!important}
+  .app-item{border-bottom:1px solid rgba(255,255,255,.13)!important;padding:14px 0!important}
+  .app-info b{color:#fff!important;text-shadow:none!important}
+  .app-info span{color:rgba(226,233,255,.72)!important;text-shadow:none!important}
+  .thumb{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.10)!important}
+  .catpick .chip,.catsel-btn{
+    color:#eef1ff!important;background:rgba(255,255,255,.10)!important;
+    border:1px solid rgba(255,255,255,.18)!important;border-radius:12px!important;
+  }
+  .catpick .chip.sel{background:linear-gradient(135deg,#657fff,#8064e9)!important;color:#fff!important}
+  #catPick{background:rgba(10,16,40,.94)!important;border:1px solid rgba(255,255,255,.18)!important}
+  #catPick .chip{color:#eef1ff!important}
+  .mode{color:#c7d1ff!important}
+  select option{background:#111a38;color:#fff}
+  a{color:#b9c8ff}
+  @media(max-width:480px){
+    body{padding:14px 10px 30px!important}
+    .wrap{max-width:100%!important}
+    h1{font-size:21px!important;padding:16px 10px!important;margin:8px 0 16px!important}
+    .card{padding:16px 13px!important;border-radius:17px!important;margin-bottom:12px!important}
+    .row{gap:8px}
+    .row>div{min-width:0}
+    label{font-size:12.5px!important}
+    input:not([type=checkbox]):not([type=color]),textarea,select{font-size:14px!important;padding:11px!important}
+    .app-btns{justify-content:flex-start}
+    button.sm{padding:7px 10px!important}
+  }
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    .card{background:rgba(17,25,58,.94)!important}
+    h1{background:rgba(30,43,95,.94)}
+  }
+
 </style>
 </head>
 <body>
