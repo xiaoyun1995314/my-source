@@ -612,5 +612,14 @@
       "icon": "https://id5x6hjjd52bk0.1yunpan.com/gx.png",
       "url": "https://guoxing.icu/"
     }
-  ]
+  ],
+  "appAnnouncement": {
+    "on": true,
+    "text": "温馨提示：【显示不完整的需重启软件】内置软件源-部分软件未成年禁止下载-请勿倒卖与转发、请知悉！",
+    "textColor": "rainbow",
+    "backgroundColor": "transparent",
+    "speed": "normal",
+    "startAt": "",
+    "endAt": ""
+  }
 }
