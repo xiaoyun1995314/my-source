@@ -251,6 +251,7 @@
     <label>搜索（名称 / 包名）</label>
     <input id="f_search" oninput="renderList()" placeholder="输入关键词过滤">
     <button class="ghost" onclick="exportBackup()">导出备份 appstore.json</button>
+    <p class="tip" style="line-height:1.8;margin-bottom:8px">可直接填写每个 APP 的排序位置（从 1 开始），数字越小越靠前；点击「设置」后自动保存。原有上下移动和置顶功能继续保留。</p>
     <div id="appList" style="margin-top:10px"><p class="tip">点上方「读取现有应用列表」加载。</p></div>
   </details>
 
@@ -559,6 +560,12 @@ function renderList(){
         </div>
       </div>
       <div class="app-btns">
+        <div style="display:flex;align-items:center;gap:5px;margin-right:auto">
+          <span style="font-size:12px;color:rgba(226,233,255,.78)">第</span>
+          <input type="number" min="1" max="${jsonData.apps.length}" value="${i+1}" aria-label="APP排序位置" style="width:68px!important;min-height:34px;padding:6px!important;text-align:center">
+          <span style="font-size:12px;color:rgba(226,233,255,.78)">位</span>
+          <button class="sm" onclick="setAppOrder(${i},this.previousElementSibling.previousElementSibling)">设置</button>
+        </div>
         <button class="sm" onclick="pinApp(${i})">置顶</button>
         <button class="sm" onclick="moveUp(${i})">↑</button>
         <button class="sm" onclick="moveDown(${i})">↓</button>
@@ -703,6 +710,18 @@ function pinApp(i){
   const [item]=jsonData.apps.splice(i,1);
   jsonData.apps.unshift(item);
   scheduleReorder(`置顶：${item.name}`);
+}
+function setAppOrder(i,input){
+  const raw=Number(input&&input.value);
+  if(!Number.isInteger(raw)||raw<1){
+    showStatus('err','请输入大于或等于 1 的整数排序位置','listStatus');
+    return;
+  }
+  const target=Math.min(raw,jsonData.apps.length);
+  if(target===i+1)return;
+  const [item]=jsonData.apps.splice(i,1);
+  jsonData.apps.splice(target-1,0,item);
+  scheduleReorder(`设置应用排序：${item.name} → 第${target}位`);
 }
 
 async function bulkImport(){
