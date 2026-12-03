@@ -191,10 +191,11 @@
       <input id="branch" value="main">
       <label>appstore.json 路径</label>
       <input id="path" value="appstore.json">
-      <label>个人访问令牌 PAT（fine-grained，仅给本仓库 contents 写权限）</label>
-      <input id="token" type="password" placeholder="ghp_... 或 github_pat_...">
+      <label>个人访问令牌 PAT（必填；fine-grained 令牌需授权本仓库）</label>
+      <input id="token" type="password" placeholder="必须填写 github_pat_...">
+      <p class="tip" style="line-height:1.8">后台必须使用有效令牌。令牌仅保存在当前浏览器本地，不会写入 appstore.json。</p>
     </details>
-    <button class="ghost" onclick="saveConfig()">保存连接配置</button>
+    <button class="ghost" onclick="saveConfig()">验证令牌并保存连接</button>
     <button class="ghost" onclick="loadApps()">读取现有应用列表</button>
     <div id="listStatus" class="status"></div>
   </div>
@@ -460,22 +461,36 @@ function loadConfig(){
   if(c.branch) $('branch').value = c.branch;
   if(c.path) $('path').value = c.path;
   if(c.token) $('token').value = c.token;
-  if(c.owner && c.repo && c.branch && c.path){
-    loadApps();
-    loadAndroid();
-    startAutoSync();
+  if(c.owner && c.repo && c.branch && c.path && c.token){
+    activateConnection(false);
+  }else{
+    showStatus('err','请填写 GitHub PAT 令牌，再验证并保存连接','listStatus');
   }
 }
-function saveConfig(){
-  localStorage.setItem('qn_admin', JSON.stringify({
-    owner:$('owner').value.trim(), repo:$('repo').value.trim(),
-    branch:$('branch').value.trim(), path:$('path').value.trim(),
-    token:$('token').value.trim()
-  }));
-  showStatus('ok','连接配置已保存');
-  loadApps();
-  loadAndroid();
-  startAutoSync();
+async function saveConfig(){
+  await activateConnection(true);
+}
+async function activateConnection(saveAfterVerify){
+  const c=cfg();
+  try{
+    if(!c.owner||!c.repo||!c.branch||!c.path) throw new Error('请完整填写用户名、仓库名、分支和 JSON 路径');
+    if(!c.token) throw new Error('必须填写 GitHub PAT 令牌，未填写令牌不能读取或管理数据');
+    showStatus('ok','正在验证令牌和仓库访问权限 ...','listStatus');
+    const res=await fetch(`${API}/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}`,{
+      headers:authHeaders(),cache:'no-store'
+    });
+    if(!res.ok) throw new Error(await apiErrorMessage(res,'令牌验证失败'));
+    if(saveAfterVerify){
+      localStorage.setItem('qn_admin',JSON.stringify(c));
+    }
+    showStatus('ok','✅ 令牌有效，仓库访问验证通过，正在加载数据 ...','listStatus');
+    await loadApps();
+    await loadAndroid();
+    startAutoSync();
+  }catch(e){
+    if(autoSyncTimer){clearInterval(autoSyncTimer);autoSyncTimer=null;}
+    showStatus('err','❌ '+e.message,'listStatus');
+  }
 }
 function cfg(){
   return {owner:$('owner').value.trim(),repo:$('repo').value.trim(),
@@ -488,17 +503,24 @@ function showStatus(type,msg,slot){
 }
 function b64Encode(str){ return btoa(unescape(encodeURIComponent(str))); }
 function authHeaders(){
-  const h={Accept:'application/vnd.github+json'};
   const t=cfg().token;
-  if(t) h.Authorization='Bearer '+t;
-  return h;
+  if(!t) throw new Error('必须填写 GitHub PAT 令牌，未填写令牌不能读取或管理数据');
+  return {Accept:'application/vnd.github+json',Authorization:'Bearer '+t};
+}
+async function apiErrorMessage(res,action){
+  const data=await res.json().catch(()=>({}));
+  const detail=data.message||res.statusText||'未知错误';
+  const hint=res.status===401?'；GitHub 未接受此令牌，请检查令牌是否过期、撤销或复制错误':
+    res.status===403?'；令牌可能缺少仓库权限，或触发 GitHub API 限制':
+    res.status===404?'；请检查仓库名称、仓库访问范围和文件路径':'';
+  return action+'：HTTP '+res.status+'，'+detail+hint;
 }
 
 async function fetchFile(){
   const c=cfg();
   if(!c.owner||!c.repo) throw new Error('请先填用户名和仓库名');
   const res=await fetch(`${API}/repos/${c.owner}/${c.repo}/contents/${encodeURI(c.path)}?ref=${encodeURIComponent(c.branch)}&_=${Date.now()}`,{headers:authHeaders(),cache:'no-store'});
-  if(!res.ok) throw new Error('读取失败：'+res.status+'（401=令牌错/过期；404=仓库或路径错）');
+  if(!res.ok) throw new Error(await apiErrorMessage(res,'读取 appstore.json 失败'));
   const file=await res.json();
   fileSha=file.sha;
   jsonData=JSON.parse(decodeURIComponent(escape(atob(file.content))));
@@ -1191,7 +1213,10 @@ async function loadAndroid(){
     if(!c.owner||!c.repo) throw new Error('请先在 ① 填用户名和仓库名');
     showStatus('ok','正在读取安卓列表 ...','anStatus');
     const res=await fetch(`${API}/repos/${c.owner}/${c.repo}/contents/${encodeURI(ANDROID_PATH)}?ref=${encodeURIComponent(c.branch)}&_=${Date.now()}`,{headers:authHeaders(),cache:'no-store'});
-    if(!res.ok) throw new Error('读取 android.json 失败：'+res.status+'（404=文件还没上传，先添加一条会自动创建）');
+    if(!res.ok){
+      if(res.status===404) throw new Error('android.json 尚未创建（添加第一条安卓应用时会自动创建）');
+      throw new Error(await apiErrorMessage(res,'读取 android.json 失败'));
+    }
     const file=await res.json();
     androidSha=file.sha;
     androidData=JSON.parse(decodeURIComponent(escape(atob(file.content))));
