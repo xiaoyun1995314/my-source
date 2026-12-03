@@ -1248,7 +1248,7 @@ async function loadAndroid(){
 function renderAndroidAdmin(){
   const box=$('anList');
   if(!androidData||!androidData.apps.length){box.innerHTML='<p class="tip">暂无安卓应用。</p>';return;}
-  box.innerHTML=androidData.apps.map((a,i)=>`
+  box.innerHTML='<p class="tip" style="line-height:1.8;margin-bottom:8px">可直接填写每个安卓应用的排序位置（从 1 开始），数字越小越靠前；点击「设置」后自动保存。安卓排序独立于苹果区。</p>'+androidData.apps.map((a,i)=>`
     <div class="app-item">
       <div class="app-top">
         ${a.iconURL?`<img class="thumb" src="${esc(a.iconURL)}" onerror="this.style.visibility='hidden'">`:'<div class="thumb"></div>'}
@@ -1258,10 +1258,38 @@ function renderAndroidAdmin(){
         </div>
       </div>
       <div class="app-btns">
+        <span style="font-size:12px;color:rgba(226,233,255,.78)">第</span>
+        <input type="number" min="1" max="${androidData.apps.length}" value="${i+1}" aria-label="安卓应用排序位置" style="width:68px!important;min-height:34px;padding:6px!important;text-align:center">
+        <span style="font-size:12px;color:rgba(226,233,255,.78)">位</span>
+        <button class="sm" onclick="setAndroidOrder(${i},this.previousElementSibling.previousElementSibling)">设置</button>
         <button class="sm" onclick="androidEditItem(${i})">编辑</button>
         <button class="sm del" onclick="androidDel(${i})">删除</button>
       </div>
     </div>`).join('');
+}
+function setAndroidOrder(i,input){
+  const raw=Number(input&&input.value);
+  if(!Number.isInteger(raw)||raw<1){
+    showStatus('err','请输入大于或等于 1 的整数排序位置','anStatus');
+    return;
+  }
+  const apps=androidData&&androidData.apps;
+  if(!apps||i<0||i>=apps.length)return;
+  const target=Math.min(raw,apps.length)-1;
+  if(target===i)return;
+  const item=apps.splice(i,1)[0];
+  apps.splice(target,0,item);
+  (async()=>{
+    try{
+      showStatus('ok','正在保存安卓排序 ...','anStatus');
+      await commitAndroid('调整安卓应用排序：'+item.name);
+      showStatus('ok','✅ 安卓排序已保存','anStatus');
+      await loadAndroid();
+    }catch(e){
+      showStatus('err','❌ '+e.message,'anStatus');
+      await loadAndroid();
+    }
+  })();
 }
 function fmtSizeMb(bytes){return bytes?(bytes/1048576).toFixed(1)+' MB':'-';}
 
