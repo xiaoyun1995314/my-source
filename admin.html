@@ -921,12 +921,12 @@ async function catClear(name){
 
 // ========== app 公告管理 ==========
 let appAnnouncementColorReset=false;
-function resetappAnnouncementColor(){
+function resetAppAnnouncementColor(){
   appAnnouncementColorReset=true;
   $('appAnn_rainbow').checked=false;
   $('appAnn_textColor').value='#b51a00';
 }
-function fillappAnnouncement(){
+function fillAppAnnouncement(){
   const a=(jsonData&&jsonData.appAnnouncement)||{};
   $('appAnn_on').checked=!!a.on;
   $('appAnn_text').value=a.text||'';
@@ -937,7 +937,7 @@ function fillappAnnouncement(){
   $('appAnn_startAt').value=a.startAt||'';
   $('appAnn_endAt').value=a.endAt||'';
 }
-async function saveappAnnouncement(){
+async function saveAppAnnouncement(){
   const status=$('appAnnStatus');
   try{
     if(!jsonData) await fetchFile();
@@ -955,12 +955,12 @@ async function saveappAnnouncement(){
 }
 // ========== home 公告管理 ==========
 let homeAnnouncementColorReset=false;
-function resethomeAnnouncementColor(){
+function resetHomeAnnouncementColor(){
   homeAnnouncementColorReset=true;
   $('homeAnn_rainbow').checked=false;
   $('homeAnn_textColor').value='#b51a00';
 }
-function fillhomeAnnouncement(){
+function fillHomeAnnouncement(){
   const a=(jsonData&&jsonData.announcement)||{};
   $('homeAnn_on').checked=!!a.on;
   $('homeAnn_text').value=a.text||'';
@@ -971,7 +971,7 @@ function fillhomeAnnouncement(){
   $('homeAnn_startAt').value=a.startAt||'';
   $('homeAnn_endAt').value=a.endAt||'';
 }
-async function savehomeAnnouncement(){
+async function saveHomeAnnouncement(){
   const status=$('homeAnnStatus');
   try{
     if(!jsonData) await fetchFile();
