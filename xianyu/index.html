@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>訫云闲鱼发货助手</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;padding:18px;background:linear-gradient(145deg,#0b1220,#172744);color:#f4f7fb;font:15px -apple-system,BlinkMacSystemFont,sans-serif}.wrap{max-width:760px;margin:auto}.panel,.stat{background:#ffffff10;border:1px solid #ffffff20;border-radius:16px;padding:16px;margin:12px 0;backdrop-filter:blur(16px)}h1{font-size:21px}.muted,small{color:#aebbd0}label{display:block;margin:12px 0 6px;color:#cbd6e6}input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1px solid #ffffff25;background:#0b1424;color:white;font:inherit}button{border:0;border-radius:10px;padding:11px 14px;margin:8px 6px 0 0;background:#80adff;color:#101827;font-weight:700}.secondary{background:#30415d;color:white}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat strong{display:block;font-size:24px;margin-top:6px}.order{border-top:1px solid #ffffff20;padding:12px 0}.row{display:flex;justify-content:space-between;gap:8px;align-items:center}.hidden{display:none}@media(max-width:520px){body{padding:12px}.stats{grid-template-columns:repeat(3,1fr)}.stat{padding:11px}}
+</style>
+</head>
+<body><main class="wrap">
+<h1>訫云闲鱼发货助手</h1><p class="muted">虚拟商品 · 发货话术 · 订单登记</p>
+<div class="stats"><div class="stat"><small>全部订单</small><strong id="total">0</strong></div><div class="stat"><small>待发货</small><strong id="pending">0</strong></div><div class="stat"><small>已发货</small><strong id="sent">0</strong></div></div>
+<section class="panel"><h3>商品与发货内容</h3>
+<label>商品名称</label><input id="name" value="訫云软件源主页">
+<label>下载链接</label><input id="url" type="url" value="https://xiaoyun1995314.github.io/my-source/index.html">
+<label>提取码 / 使用说明</label><input id="extra" placeholder="选填">
+<label>发货话术</label><textarea id="tpl" rows="4">感谢购买！这是你的资料链接：\n{{链接}}\n{{说明}}\n如有问题请在闲鱼联系我。</textarea>
+<button id="save">保存设置</button><button class="secondary" id="copy">复制发货内容</button><p class="muted" id="msg">订单和商品设置只保存在当前浏览器，不会上传服务器。</p>
+</section>
+<section class="panel"><h3>登记订单</h3><label>闲鱼订单号（必填）</label><input id="oid" placeholder="粘贴订单编号"><label>买家昵称 / 备注</label><input id="buyer" placeholder="选填"><button id="add">保存订单</button></section>
+<section class="panel"><h3>订单记录</h3><div id="orders" class="muted">暂无订单</div></section>
+<p class="muted">说明：这是手动辅助工具，不会自动读取闲鱼订单或自动发送消息。请先在闲鱼确认付款，再登记并复制发货内容。</p>
+</main>
+<script>
+const $=id=>document.getElementById(id),KEY='xinyun_xianyu_helper_v02';
+let data;try{data=JSON.parse(localStorage.getItem(KEY))||{orders:[]}}catch(e){data={orders:[]}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function msg(){return $('tpl').value.replaceAll('{{链接}}',$('url').value.trim()).replaceAll('{{说明}}',$('extra').value.trim()).replaceAll('{{商品}}',$('name').value.trim())}
+function render(){let a=data.orders;$('total').textContent=a.length;$('pending').textContent=a.filter(x=>!x.sent).length;$('sent').textContent=a.filter(x=>x.sent).length;$('orders').innerHTML=a.length?a.slice().reverse().map((x,i)=>'<div class="order"><div class="row"><b>'+x.id.replace(/[&<>"]/g,'')+'</b><span>'+(x.sent?'已发货':'待发货')+'</span></div><small>'+(x.buyer||'未填写买家')+' · '+x.date+'</small><br><button class="secondary" data-copy="'+x.id.replace(/"/g,'')+'">复制发货内容</button>'+(x.sent?'':'<button data-sent="'+x.id.replace(/"/g,'')+'">标记已发</button>')+'</div>').join(''):'暂无订单'}
+$('save').onclick=()=>{save();$('msg').textContent='设置已保存到本机浏览器。'};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(msg());$('msg').textContent='已复制，可以粘贴到闲鱼聊天窗口。'}catch(e){prompt('复制发货内容',msg())}};
+$('add').onclick=()=>{let id=$('oid').value.trim();if(!id)return alert('请填写订单号');if(data.orders.some(x=>x.id===id))return alert('订单号已存在，已阻止重复登记');data.orders.push({id,buyer:$('buyer').value.trim(),date:new Date().toLocaleString('zh-CN'),sent:false});$('oid').value='';$('buyer').value='';save()};
+$('orders').onclick=async e=>{let b=e.target.closest('button');if(!b)return;let x=data.orders.find(x=>x.id===b.dataset.copy||x.id===b.dataset.sent);if(!x)return;if(b.dataset.sent){x.sent=true;save()}else{try{await navigator.clipboard.writeText(msg());alert('已复制，请粘贴到闲鱼聊天窗口')}catch(e){prompt('复制发货内容',msg())}}};
+render();
+</script></body></html>
