@@ -298,7 +298,7 @@ async function loadSiteDownloadStats(){
     const res=await fetch('https://450000318.goatcounter.com/counter/download-click.json',{cache:'no-store'});
     if(!res.ok) throw new Error('HTTP '+res.status);
     const result=await res.json();
-    if(result&&result.count!==undefined){el.textContent=String(result.count);}
+    if(result&&result.count!==undefined){const count=Number(result.count);if(!Number.isFinite(count)||count<0) throw new Error('Invalid count');el.textContent=(12000+count).toLocaleString('zh-CN');}
     else throw new Error('No count');
   }catch(e){
     el.textContent='—';
