@@ -220,6 +220,10 @@
   .music-volume input{flex:1;accent-color:#7778e8;height:4px}
   .music-foot{font-size:10px;color:#8490aa;text-align:center;margin-top:8px}
   .music-foot a{color:#6875c6;text-decoration:none}
+  .music-video{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:13px;background:#10172b}
+  .music-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .music-foot{line-height:1.6}
+  .music-foot a{display:inline-block;margin-left:5px;text-decoration:underline}
   .music-player.minimized{width:205px;padding:9px 12px;border-radius:17px}
   .music-player.minimized .music-body{display:none}
   .music-player.minimized .music-head{margin:0}
@@ -295,38 +299,21 @@
   <div class="foot">訫云软件源 · 仅供个人技术学习使用</div>
 </div>
 
-<div class="music-player minimized" id="musicPlayer" aria-label="背景音乐播放器">
+<div class="music-player minimized" id="musicPlayer" aria-label="粤语歌曲播放器">
   <div class="music-head">
-    <div class="music-disc" id="musicDisc">♫</div>
+    <div class="music-disc" aria-hidden="true">♫</div>
     <div class="music-heading">
-      <div class="music-title" id="musicTitle">訫云音乐空间</div>
-      <div class="music-subtitle" id="musicStatus">选择喜欢的音乐，点击播放</div>
+      <div class="music-title">粤语金曲电台</div>
+      <div class="music-subtitle">点击 + 收听经典粤语歌曲</div>
     </div>
     <button class="music-collapse" id="musicCollapse" type="button" aria-label="展开播放器">+</button>
   </div>
   <div class="music-body" id="musicBody">
-    <select class="music-select" id="musicSelect" aria-label="选择背景音乐风格">
-      <option value="0">科技未来 · Minimal Electronic</option>
-      <option value="1">轻柔钢琴 · Warm Neoclassical</option>
-      <option value="2">Lo-fi 慵懒 · Lofi Mellow</option>
-      <option value="3">电影氛围 · Cinematic Swells</option>
-      <option value="4">自然治愈 · Warm Ambient</option>
-      <option value="5">赛博霓虹 · Retro Synthwave</option>
-    </select>
-    <div class="music-progress">
-      <span id="musicCurrent">0:00</span>
-      <input id="musicSeek" type="range" min="0" max="100" value="0" step="0.1" aria-label="播放进度">
-      <span id="musicDuration">0:00</span>
+    <div class="music-video">
+      <iframe id="cantoneseMusicFrame" data-src="https://www.youtube-nocookie.com/embed/j91DeSlLWY0?rel=0&modestbranding=1" title="粤语经典金曲合集" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
     </div>
-    <div class="music-controls">
-      <button class="music-btn" id="musicPrev" type="button" aria-label="上一首">⏮</button>
-      <button class="music-btn main" id="musicPlay" type="button" aria-label="播放">▶</button>
-      <button class="music-btn" id="musicNext" type="button" aria-label="下一首">⏭</button>
-    </div>
-    <div class="music-volume"><span>音量</span><input id="musicVolume" type="range" min="0" max="1" step="0.01" value="0.35"><span id="musicVolumeText">35%</span></div>
-    <div class="music-foot">免费背景音乐 · <a href="https://reddtools.com/music/" target="_blank" rel="noopener noreferrer">曲目来源</a></div>
+    <div class="music-foot">粤语经典金曲合集 · 由 YouTube 播放，可能显示广告 <a href="https://www.youtube.com/watch?v=j91DeSlLWY0" target="_blank" rel="noopener noreferrer">在 YouTube 打开</a></div>
   </div>
-  <audio id="musicAudio" preload="none"></audio>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -693,98 +680,19 @@ function addSource(tool){
 }
 
 
-const musicTracks=[
-  {name:'科技未来 · Minimal Electronic',url:'https://reddtools.com/music/minimal-electronic.mp3'},
-  {name:'轻柔钢琴 · Warm Neoclassical',url:'https://reddtools.com/music/warm-neoclassical.mp3'},
-  {name:'Lo-fi 慵懒 · Lofi Mellow',url:'https://reddtools.com/music/lofi-mellow.mp3'},
-  {name:'电影氛围 · Cinematic Swells',url:'https://reddtools.com/music/cinematic-swells.mp3'},
-  {name:'自然治愈 · Warm Ambient',url:'https://reddtools.com/music/warm-ambient.mp3'},
-  {name:'赛博霓虹 · Retro Synthwave',url:'https://reddtools.com/music/retro-synthwave.mp3'}
-];
-let musicIndex=0;
-const musicAudio=document.getElementById('musicAudio');
 const musicPlayer=document.getElementById('musicPlayer');
-const musicPlay=document.getElementById('musicPlay');
-const musicSelect=document.getElementById('musicSelect');
-const musicTitle=document.getElementById('musicTitle');
-const musicStatus=document.getElementById('musicStatus');
-const musicDisc=document.getElementById('musicDisc');
-const musicSeek=document.getElementById('musicSeek');
-const musicCurrent=document.getElementById('musicCurrent');
-const musicDuration=document.getElementById('musicDuration');
-const musicVolume=document.getElementById('musicVolume');
-const musicVolumeText=document.getElementById('musicVolumeText');
-function musicTime(value){
-  if(!Number.isFinite(value))return '0:00';
-  const m=Math.floor(value/60),sec=Math.floor(value%60);
-  return m+':'+String(sec).padStart(2,'0');
-}
-function musicLoad(index,autoPlay){
-  musicIndex=(index+musicTracks.length)%musicTracks.length;
-  const track=musicTracks[musicIndex];
-  musicAudio.pause();
-  musicAudio.src=track.url;
-  musicAudio.load();
-  musicSelect.value=String(musicIndex);
-  musicTitle.textContent=track.name;
-  musicStatus.textContent='准备播放 · 点击中间按钮';
-  musicPlay.textContent='▶';
-  musicPlay.setAttribute('aria-label','播放');
-  musicDisc.classList.remove('playing');
-  musicSeek.value=0;musicCurrent.textContent='0:00';musicDuration.textContent='0:00';
-  if(autoPlay)musicStart();
-}
-async function musicStart(){
-  try{
-    await musicAudio.play();
-    musicPlay.textContent='Ⅱ';
-    musicPlay.setAttribute('aria-label','暂停');
-    musicStatus.textContent='正在播放';
-    musicDisc.classList.add('playing');
-  }catch(e){
-    musicStatus.textContent='播放失败，请稍后重试';
-    musicPlay.textContent='▶';
-    musicDisc.classList.remove('playing');
-  }
-}
-function musicPause(){
-  musicAudio.pause();
-  musicPlay.textContent='▶';
-  musicPlay.setAttribute('aria-label','播放');
-  musicStatus.textContent='已暂停';
-  musicDisc.classList.remove('playing');
-}
-musicPlay.addEventListener('click',()=>musicAudio.paused?musicStart():musicPause());
-document.getElementById('musicPrev').addEventListener('click',()=>musicLoad(musicIndex-1,true));
-document.getElementById('musicNext').addEventListener('click',()=>musicLoad(musicIndex+1,true));
-musicSelect.addEventListener('change',()=>musicLoad(Number(musicSelect.value),!musicAudio.paused));
-musicAudio.addEventListener('timeupdate',()=>{
-  if(Number.isFinite(musicAudio.duration)&&musicAudio.duration>0){
-    musicSeek.value=musicAudio.currentTime/musicAudio.duration*100;
-    musicCurrent.textContent=musicTime(musicAudio.currentTime);
-    musicDuration.textContent=musicTime(musicAudio.duration);
-  }
-});
-musicSeek.addEventListener('input',()=>{
-  if(Number.isFinite(musicAudio.duration)&&musicAudio.duration>0)
-    musicAudio.currentTime=Number(musicSeek.value)/100*musicAudio.duration;
-});
-musicVolume.addEventListener('input',()=>{
-  musicAudio.volume=Number(musicVolume.value);
-  musicVolumeText.textContent=Math.round(musicAudio.volume*100)+'%';
-});
-musicAudio.volume=Number(musicVolume.value);
-musicAudio.addEventListener('ended',()=>musicLoad(musicIndex+1,true));
-musicAudio.addEventListener('error',()=>{
-  musicStatus.textContent='音乐加载失败，可切换曲目重试';
-  musicPlay.textContent='▶';
-  musicDisc.classList.remove('playing');
-});
+const musicFrame=document.getElementById('cantoneseMusicFrame');
 document.getElementById('musicCollapse').addEventListener('click',()=>{
   const minimized=musicPlayer.classList.toggle('minimized');
-  document.getElementById('musicCollapse').textContent=minimized?'+':'−';
+  const button=document.getElementById('musicCollapse');
+  button.textContent=minimized?'+':'−';
+  button.setAttribute('aria-label',minimized?'展开播放器':'收起播放器');
+  if(minimized){
+    musicFrame.src='about:blank';
+  }else if(!musicFrame.src || musicFrame.src==='about:blank'){
+    musicFrame.src=musicFrame.dataset.src;
+  }
 });
-musicLoad(0,false);
 
 load();
 loadDownloadStats();
