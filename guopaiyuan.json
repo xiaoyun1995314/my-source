@@ -1,7 +1,7 @@
 {
   "identifier": "com.xinyun.guopaiyuan.catalog",
-  "name": "訫云·果派园资源库（独立测试源）",
-  "message": "果派园 iOS 应用、游戏与工具索引。共收录当前可读取分页中的独立条目；点击资源进入果派园原始详情页，再由原站提供下载。本站不托管 IPA 文件。版本、大小、下载可用性以原站为准；第三方修改包请自行判断安全性。",
+  "name": "訫云·IPA软件资源（独立测试源）",
+  "message": "独立测试源｜整理 IPA 软件资源站中的应用、游戏、影音、工具与插件。排除「青鹤免费源」全部资源，仅收录其他来源且可核实的条目。优先使用真实 IPA 下载地址；无法确认实际安装包地址或来源的资源不导入。资源信息及下载可用性以原始发布者为准。",
   "sourceURL": "https://xiaoyun1995314.github.io/my-source/guopaiyuan.json",
   "iconURL": "https://xiaoyun1995314.github.io/my-source/icons/web-entry.svg",
   "sourceicon": "https://xiaoyun1995314.github.io/my-source/icons/web-entry.svg",
