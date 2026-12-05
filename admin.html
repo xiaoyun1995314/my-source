@@ -251,7 +251,7 @@
     <label>搜索（名称 / 包名）</label>
     <input id="f_search" oninput="renderList()" placeholder="输入关键词过滤">
     <button class="ghost" onclick="exportBackup()">导出备份 appstore.json</button>
-    <p class="tip" style="line-height:1.8;margin-bottom:8px">可直接填写每个 APP 的排序位置（从 1 开始），数字越小越靠前；点击「设置」后自动保存。原有上下移动和置顶功能继续保留。</p>
+    <p class="tip" style="line-height:1.8;margin-bottom:8px">可直接填写每个 APP 的排序位置（从 1 开始），数字越小越靠前；点击「设置」后自动保存。后台统一使用数字排序，不再提供上下移动或置顶排序。</p>
     <div id="appList" style="margin-top:10px"><p class="tip">点上方「读取现有应用列表」加载。</p></div>
   </details>
 
@@ -566,7 +566,6 @@ function renderList(){
           <span style="font-size:12px;color:rgba(226,233,255,.78)">位</span>
           <button class="sm" onclick="setAppOrder(${i},this.previousElementSibling.previousElementSibling)">设置</button>
         </div>
-        <button class="sm" onclick="pinApp(${i})">置顶</button>
         <button class="sm" onclick="editApp(${i})">编辑</button>
         <button class="sm del" onclick="delApp(${i})">删除</button>
       </div>
@@ -857,9 +856,10 @@ function renderCats(){
         </div>
       </div>
       <div class="app-btns">
-        <button class="sm" onclick="catMove(${i},-1)">↑</button>
-        <button class="sm" onclick="catMove(${i},1)">↓</button>
-        <button class="sm" style="background:#e25555;color:#fff" onclick="catPin(${i})">置顶</button>
+        <span style="font-size:12px;color:rgba(226,233,255,.78)">第</span>
+        <input type="number" min="1" max="${names.length}" value="${i+1}" aria-label="分类排序位置" style="width:68px!important;min-height:34px;padding:6px!important;text-align:center">
+        <span style="font-size:12px;color:rgba(226,233,255,.78)">位</span>
+        <button class="sm" onclick="setCategoryOrder(${i},this.previousElementSibling.previousElementSibling)">设置</button>
         <button class="sm" onclick="catIconEdit('${esc(name)}')">图标</button>
         <button class="sm" onclick="catRename('${esc(name)}')">改名</button>
         <button class="sm del" onclick="catClear('${esc(name)}')">清空归未分类</button>
@@ -867,50 +867,36 @@ function renderCats(){
     </div>`).join('');
 }
 
-// 分类文件夹排序：重排 categories 配置项；未入配置的先自动补入
-async function catMove(i,dir){
+// 分类文件夹数字排序：数字越小越靠前
+async function setCategoryOrder(i,input){
   const names=catNames();
-  const name=names[i];
-  ensureCategories();
-  // 找到该名在 categories 配置里的位置；没有则自动补入
-  let idx=jsonData.categories.findIndex(c=>(typeof c==='string'?c:c.name)===name);
-  if(idx<0){
-    jsonData.categories.push({name,icon:catIcon(name)});
-    idx=jsonData.categories.length-1;
+  const raw=Number(input&&input.value);
+  if(!Number.isInteger(raw)||raw<1){
+    showStatus('err','请输入大于或等于 1 的整数排序位置','listStatus');
+    return;
   }
-  const j=idx+dir;
-  if(j<0||j>=jsonData.categories.length) return;
-  [jsonData.categories[idx],jsonData.categories[j]]=[jsonData.categories[j],jsonData.categories[idx]];
+  if(i<0||i>=names.length)return;
+  const target=Math.min(raw,names.length)-1;
+  if(target===i)return;
+  ensureCategories();
+  const configured=jsonData.categories.slice();
+  const ordered=names.map(name=>{
+    const item=configured.find(c=>(typeof c==='string'?c:c.name)===name);
+    if(item)return typeof item==='string'?item:{...item};
+    return {name,icon:catIcon(name)};
+  });
+  const [item]=ordered.splice(i,1);
+  ordered.splice(target,0,item);
+  jsonData.categories=ordered;
   try{
-    showStatus('ok','正在保存排序 ...','listStatus');
-    await commitFile(`分类排序：${name}`);
-    showStatus('ok','✅ 分类顺序已保存','listStatus');
+    showStatus('ok','正在保存分类排序 ...','listStatus');
+    await commitFile(`设置分类排序：${names[i]} → 第${target+1}位`);
+    showStatus('ok','✅ 分类排序已保存','listStatus');
     await fetchFile(); renderCats(); renderList();
-  }catch(e){ showStatus('err','❌ '+e.message,'listStatus'); }
+  }catch(e){showStatus('err','❌ '+e.message,'listStatus');}
 }
 
-// 文件夹置顶：提到 categories 最前；未入配置先自动补入
-async function catPin(i){
-  const names=catNames();
-  const name=names[i];
-  ensureCategories();
-  let idx=jsonData.categories.findIndex(c=>(typeof c==='string'?c:c.name)===name);
-  if(idx<0){
-    jsonData.categories.push({name,icon:catIcon(name)});
-    idx=jsonData.categories.length-1;
-  }
-  if(idx===0) return;
-  const [item]=jsonData.categories.splice(idx,1);
-  jsonData.categories.unshift(item);
-  try{
-    showStatus('ok','正在置顶 ...','listStatus');
-    await commitFile(`分类置顶：${name}`);
-    showStatus('ok','✅ 已置顶「'+name+'」','listStatus');
-    await fetchFile(); renderCats(); renderList();
-  }catch(e){ showStatus('err','❌ '+e.message,'listStatus'); }
-}
-
-// 改名：批量把该分类下所有文件的 category 改成新名
+// // 改名：批量把该分类下所有文件的 category 改成新名
 async function catRename(oldName){
   const nn=prompt(`把分类「${oldName}」改名为（同步修改该类下所有文件）：`,oldName);
   if(nn===null)return;
@@ -1059,8 +1045,10 @@ function renderBannerAdmin(){
         </div>
       </div>
       <div class="app-btns">
-        <button class="sm" onclick="bnMove(${i},-1)">↑</button>
-        <button class="sm" onclick="bnMove(${i},1)">↓</button>
+        <span style="font-size:12px;color:rgba(226,233,255,.78)">第</span>
+        <input type="number" min="1" max="${rows.length}" value="${i+1}" aria-label="横幅排序位置" style="width:68px!important;min-height:34px;padding:6px!important;text-align:center">
+        <span style="font-size:12px;color:rgba(226,233,255,.78)">位</span>
+        <button class="sm" onclick="setBannerOrder(${i},this.previousElementSibling.previousElementSibling)">设置</button>
         <button class="sm" onclick="bnEdit(${i})">编辑</button>
         <button class="sm del" onclick="bnDel(${i})">删除</button>
       </div>
@@ -1125,12 +1113,24 @@ function bnDel(i){
   if(bnEditIndex===i) bnEditIndex=-1;
   saveBanner('删除横幅行');
 }
-function bnMove(i,dir){
-  const j=i+dir;
-  if(j<0||j>=jsonData.banner.length)return;
-  [jsonData.banner[i],jsonData.banner[j]]=[jsonData.banner[j],jsonData.banner[i]];
-  renderBannerAdmin();
-  saveBanner('调整横幅顺序');
+async function setBannerOrder(i,input){
+  const raw=Number(input&&input.value);
+  const rows=Array.isArray(jsonData&&jsonData.banner)?jsonData.banner:[];
+  if(!Number.isInteger(raw)||raw<1){
+    showStatus('err','请输入大于或等于 1 的整数排序位置','listStatus');
+    return;
+  }
+  if(i<0||i>=rows.length)return;
+  const target=Math.min(raw,rows.length)-1;
+  if(target===i)return;
+  const [item]=rows.splice(i,1);
+  rows.splice(target,0,item);
+  try{
+    showStatus('ok','正在保存横幅排序 ...','listStatus');
+    await saveBanner(`设置横幅排序：${item.text||'横幅'} → 第${target+1}位`);
+  }catch(e){
+    showStatus('err','❌ '+e.message,'listStatus');
+  }
 }
 async function saveBanner(msg){
   try{
