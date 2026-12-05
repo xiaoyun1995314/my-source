@@ -186,6 +186,13 @@
     box-shadow:0 4px 12px rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.15)
   }
   .foot{color:#d0dcf5}
+
+  /* 首页统计徽章 */
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0 0 14px}
+  .stat-item{min-width:0;text-align:center;padding:13px 7px 12px;border:1px solid rgba(180,204,255,.30);border-radius:15px;background:linear-gradient(145deg,rgba(55,81,137,.48),rgba(35,43,83,.38));backdrop-filter:blur(22px) saturate(165%);-webkit-backdrop-filter:blur(22px) saturate(165%);box-shadow:0 8px 20px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.16)}
+  .stat-value{font-size:21px;line-height:1.25;font-weight:900;letter-spacing:.3px;color:#fff;text-shadow:0 2px 12px rgba(91,145,255,.28);font-variant-numeric:tabular-nums}
+  .stat-label{margin-top:5px;font-size:11px;font-weight:700;color:#bdccef;white-space:nowrap}
+  @media(max-width:360px){.stats{gap:6px}.stat-item{padding:11px 4px}.stat-value{font-size:18px}.stat-label{font-size:10px}}
   @media(max-width:519px){
     .bg{background-position:center center}
     .hero,.card,.source-intro,.friend-section,.notebox,.zone-tab{-webkit-backdrop-filter:blur(22px) saturate(165%);backdrop-filter:blur(22px) saturate(165%)}
@@ -207,6 +214,12 @@
     <div class="source-intro-title">软件源介绍</div>
     <div>訫云软件源是个人维护的资源平台，收录 iOS 应用、工具、插件、网页入口及安卓资源。</div>
     <div>支持分类浏览、关键词搜索、资源下载和应用投稿，持续整理更新实用资源。</div>
+  </section>
+
+  <section class="stats" aria-label="软件源统计">
+    <div class="stat-item"><div class="stat-value" id="statDownloads">加载中</div><div class="stat-label">ipazs 累计下载</div></div>
+    <div class="stat-item"><div class="stat-value" id="statApps">—</div><div class="stat-label">资源数量</div></div>
+    <div class="stat-item"><div class="stat-value" id="statCats">—</div><div class="stat-label">分类数量</div></div>
   </section>
 
   <div class="announcement" id="announcementBox" style="display:none"></div>
@@ -264,6 +277,41 @@ function fmtSize(bytes){
 }
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000);}
 
+function renderStats(){
+  if(!data) return;
+  const apps=Array.isArray(data.apps)?data.apps:[];
+  const cats=new Set();
+  (Array.isArray(data.categories)?data.categories:[]).forEach(item=>{
+    const name=(typeof item==='string'?item:item&&item.name)||'未分类';
+    if(String(name).trim()) cats.add(String(name).trim());
+  });
+  apps.forEach(item=>{const name=String(item.category||'未分类').trim()||'未分类';cats.add(name);});
+  document.getElementById('statApps').textContent=apps.length.toLocaleString('zh-CN');
+  document.getElementById('statCats').textContent=cats.size.toLocaleString('zh-CN');
+}
+
+async function loadDownloadStats(){
+  const el=document.getElementById('statDownloads');
+  const cacheKey='xinyun_ipazs_download_total_v1';
+  try{
+    const cached=JSON.parse(sessionStorage.getItem(cacheKey)||'null');
+    if(cached&&Date.now()-cached.time<15*60*1000){
+      el.textContent=Number(cached.count).toLocaleString('zh-CN');
+      return;
+    }
+  }catch(e){}
+  try{
+    const res=await fetch('https://api.github.com/repos/xiaoyun1995314/ipazs/releases?per_page=100',{cache:'no-store'});
+    if(!res.ok) throw new Error('GitHub API '+res.status);
+    const releases=await res.json();
+    const total=releases.reduce((sum,release)=>sum+(release.assets||[]).reduce((n,asset)=>n+(Number(asset.download_count)||0),0),0);
+    el.textContent=total.toLocaleString('zh-CN');
+    try{sessionStorage.setItem(cacheKey,JSON.stringify({count:total,time:Date.now()}));}catch(e){}
+  }catch(e){
+    el.textContent='暂不可用';
+  }
+}
+
 async function load(silent=false){
   try{
     const res=await fetch(SRC_URL+'?t='+Date.now(),{cache:'no-store'});
@@ -286,6 +334,7 @@ async function load(silent=false){
     const androidChanged=JSON.stringify(nextAndroid)!==JSON.stringify(android);
     data=nextData;
     android=nextAndroid;
+    renderStats();
     if(dataChanged){
       render();
       renderAnnouncement();
