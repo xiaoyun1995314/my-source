@@ -88,7 +88,7 @@
   .hero::before,.hero::after{content:"";position:absolute;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(3px)}
   .hero::before{width:190px;height:190px;right:-80px;top:-105px;background:radial-gradient(circle,rgba(70,130,255,.48),transparent 70%)}
   .hero::after{width:180px;height:180px;left:-85px;bottom:-125px;background:radial-gradient(circle,rgba(163,75,255,.34),transparent 70%)}
-  .hero-mark{width:54px;height:54px;margin:0 auto 10px;border-radius:18px;display:grid;place-items:center;font-size:30px;color:#fff;background:linear-gradient(145deg,#5b9cff,#8765f5);box-shadow:0 8px 28px rgba(83,126,255,.42),inset 0 1px 0 rgba(255,255,255,.45)}
+  .hero-mark{width:54px;height:54px;margin:0 auto 10px;border-radius:18px;display:grid;place-items:center;font-size:30px;color:#fff;background:linear-gradient(145deg,#5b9cff,#8765f5);box-shadow:0 8px 28px rgba(83,126,255,.42),inset 0 1px 0 rgba(255,255,255,.45)}.hero-logo{width:43px;height:43px;display:block;filter:drop-shadow(0 3px 5px rgba(42,78,170,.24))}
   .hero-eyebrow{font-size:10px;letter-spacing:3px;font-weight:800;color:#9bbcff;margin-bottom:6px}
   h1{font-size:29px;line-height:1.25;font-weight:900;margin:0 0 7px;color:#fff;letter-spacing:1px;text-shadow:0 3px 22px rgba(90,145,255,.28)}
   .sub{font-size:13px;font-weight:600;color:#c1cbed;margin:0 0 14px;text-shadow:none}
@@ -205,7 +205,14 @@
 <div class="bg"></div>
 <div class="wrap">
   <header class="hero">
-    <div class="hero-mark" aria-hidden="true"><span>☁</span></div>
+    <div class="hero-mark" aria-hidden="true">
+      <svg class="hero-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M18.5 45.5H46a11 11 0 0 0 1.1-21.95A15.5 15.5 0 0 0 17.2 26a10 10 0 0 0 1.3 19.5Z" fill="url(#cloudFill)" stroke="white" stroke-width="2.6" stroke-linejoin="round"/>
+        <path d="m31.8 25.5-6.2 11h6.1l-1.2 8.2 8.1-12h-6.2l2-7.2" fill="white" stroke="white" stroke-linejoin="round"/>
+        <path d="m48.5 9 1.5 4.2 4.2 1.5-4.2 1.5-1.5 4.2-1.5-4.2-4.2-1.5 4.2-1.5L48.5 9Z" fill="#FFF2B8"/>
+        <defs><linearGradient id="cloudFill" x1="14" y1="15" x2="52" y2="50" gradientUnits="userSpaceOnUse"><stop stop-color="#DDF4FF"/><stop offset=".55" stop-color="#8CC8FF"/><stop offset="1" stop-color="#A58BFF"/></linearGradient></defs>
+      </svg>
+    </div>
     <div class="hero-eyebrow">XINYUN · DIGITAL SPACE</div>
     <h1>訫云软件源</h1>
     <div class="sub">探索实用工具 · 发现优质应用</div>
