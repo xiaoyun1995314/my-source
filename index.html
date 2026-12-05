@@ -200,36 +200,6 @@
   }
 
 
-  /* 迷你背景音乐播放器 */
-  .music-player{position:fixed;right:16px;bottom:16px;width:310px;z-index:20;padding:14px;border:1px solid rgba(255,255,255,.62);border-radius:22px;background:linear-gradient(135deg,rgba(255,255,255,.82),rgba(232,239,255,.66));box-shadow:0 16px 42px rgba(38,54,110,.22),inset 0 1px 0 rgba(255,255,255,.9);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);color:#202747}
-  .music-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-  .music-disc{width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:19px;background:conic-gradient(from 30deg,#6c8cff,#a58bff,#6bd6e8,#6c8cff);box-shadow:0 5px 14px rgba(99,117,230,.3)}
-  .music-disc.playing{animation:musicSpin 5s linear infinite}
-  @keyframes musicSpin{to{transform:rotate(360deg)}}
-  .music-heading{min-width:0;flex:1}
-  .music-title{font-size:13px;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .music-subtitle{font-size:11px;color:#66708e;margin-top:3px}
-  .music-collapse{border:0;background:rgba(255,255,255,.65);color:#596487;border-radius:10px;width:30px;height:30px;font-size:18px;cursor:pointer}
-  .music-select{width:100%;height:36px;border:1px solid rgba(117,132,190,.22);border-radius:11px;padding:0 10px;background:rgba(255,255,255,.65);color:#303b60;font-size:12px;outline:none}
-  .music-progress{display:flex;align-items:center;gap:8px;margin:11px 0 8px;font-size:10px;color:#6d7692;font-variant-numeric:tabular-nums}
-  .music-progress input{min-width:0;flex:1;accent-color:#7778e8;height:4px}
-  .music-controls{display:flex;align-items:center;justify-content:center;gap:17px}
-  .music-btn{border:0;background:transparent;color:#59658e;font-size:19px;cursor:pointer;width:30px;height:34px}
-  .music-btn.main{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#6c8cff,#9a7cf4);color:white;font-size:17px;box-shadow:0 5px 14px rgba(105,116,231,.32)}
-  .music-volume{display:flex;align-items:center;gap:8px;margin-top:8px;color:#707b99;font-size:12px}
-  .music-volume input{flex:1;accent-color:#7778e8;height:4px}
-  .music-foot{font-size:10px;color:#8490aa;text-align:center;margin-top:8px}
-  .music-foot a{color:#6875c6;text-decoration:none}
-  .music-video{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:13px;background:#10172b}
-  .music-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-  .music-foot{line-height:1.6}
-  .music-foot a{display:inline-block;margin-left:5px;text-decoration:underline}
-  .music-player.minimized{width:205px;padding:9px 12px;border-radius:17px}
-  .music-player.minimized .music-body{display:none}
-  .music-player.minimized .music-head{margin:0}
-  .music-player.minimized .music-disc{width:34px;height:34px;flex-basis:34px;font-size:16px}
-  @media(max-width:600px){.music-player{right:10px;bottom:10px;width:min(310px,calc(100vw - 20px));}.music-player.minimized{width:205px}}
-
 </style>
 </head>
 <body>
@@ -299,22 +269,6 @@
   <div class="foot">訫云软件源 · 仅供个人技术学习使用</div>
 </div>
 
-<div class="music-player minimized" id="musicPlayer" aria-label="粤语歌曲播放器">
-  <div class="music-head">
-    <div class="music-disc" aria-hidden="true">♫</div>
-    <div class="music-heading">
-      <div class="music-title">粤语金曲电台</div>
-      <div class="music-subtitle">点击 + 收听经典粤语歌曲</div>
-    </div>
-    <button class="music-collapse" id="musicCollapse" type="button" aria-label="展开播放器">+</button>
-  </div>
-  <div class="music-body" id="musicBody">
-    <div class="music-video">
-      <iframe id="cantoneseMusicFrame" data-src="https://www.youtube-nocookie.com/embed/j91DeSlLWY0?rel=0&modestbranding=1" title="粤语经典金曲合集" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-    </div>
-    <div class="music-foot">粤语经典金曲合集 · 由 YouTube 播放，可能显示广告 <a href="https://www.youtube.com/watch?v=j91DeSlLWY0" target="_blank" rel="noopener noreferrer">在 YouTube 打开</a></div>
-  </div>
-</div>
 
 <div class="toast" id="toast"></div>
 
@@ -680,19 +634,6 @@ function addSource(tool){
 }
 
 
-const musicPlayer=document.getElementById('musicPlayer');
-const musicFrame=document.getElementById('cantoneseMusicFrame');
-document.getElementById('musicCollapse').addEventListener('click',()=>{
-  const minimized=musicPlayer.classList.toggle('minimized');
-  const button=document.getElementById('musicCollapse');
-  button.textContent=minimized?'+':'−';
-  button.setAttribute('aria-label',minimized?'展开播放器':'收起播放器');
-  if(minimized){
-    musicFrame.src='about:blank';
-  }else if(!musicFrame.src || musicFrame.src==='about:blank'){
-    musicFrame.src=musicFrame.dataset.src;
-  }
-});
 
 load();
 loadDownloadStats();
