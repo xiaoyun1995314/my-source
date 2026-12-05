@@ -600,6 +600,7 @@ function addSource(tool){
 }
 
 load();
+loadDownloadStats();
 // 每 30 秒静默检查软件源与安卓专区；仅数据变化时重绘，避免影响当前浏览状态。
 setInterval(()=>{if(!document.hidden) load(true);},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden) load(true);});
