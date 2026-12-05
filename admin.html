@@ -693,21 +693,9 @@ function scheduleReorder(message){
     catch(e){ showStatus('err','❌ '+e.message,'listStatus'); }
   },1200);
 }
-function moveUp(i){
-  if(i<=0) return;
-  [jsonData.apps[i-1],jsonData.apps[i]]=[jsonData.apps[i],jsonData.apps[i-1]];
-  scheduleReorder(`上移：${jsonData.apps[i-1].name}`);
-}
-function moveDown(i){
-  if(i>=jsonData.apps.length-1) return;
-  [jsonData.apps[i+1],jsonData.apps[i]]=[jsonData.apps[i],jsonData.apps[i+1]];
-  scheduleReorder(`下移：${jsonData.apps[i+1].name}`);
-}
-function pinApp(i){
-  const [item]=jsonData.apps.splice(i,1);
-  jsonData.apps.unshift(item);
-  scheduleReorder(`置顶：${item.name}`);
-}
+
+
+
 function setAppOrder(i,input){
   const raw=Number(input&&input.value);
   if(!Number.isInteger(raw)||raw<1){
