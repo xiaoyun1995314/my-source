@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#EAF8FF"/>
+      <stop offset=".52" stop-color="#78C6FF"/>
+      <stop offset="1" stop-color="#6578E8"/>
+    </linearGradient>
+    <linearGradient id="cloud" x1="27" y1="28" x2="98" y2="101" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset=".55" stop-color="#DDF3FF"/>
+      <stop offset="1" stop-color="#A9D5FF"/>
+    </linearGradient>
+    <linearGradient id="bolt" x1="54" y1="39" x2="82" y2="91" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#54BFFF"/>
+      <stop offset="1" stop-color="#5269E8"/>
+    </linearGradient>
+    <filter id="shadow" x="8" y="12" width="112" height="108" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+  </defs>
+  <rect x="5" y="5" width="118" height="118" rx="34" fill="url(#bg)"/>
+  <path d="M31 88h65a20 20 0 0 0 1.7-39.9A29 29 0 0 0 43 43a22 22 0 0 0-12 45Z" fill="#365BAE" opacity=".24" filter="url(#shadow)"/>
+  <path d="M31 83h65a20 20 0 0 0 1.7-39.9A29 29 0 0 0 43 38a22 22 0 0 0-12 45Z" fill="url(#cloud)" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="m66 42-19 29h17l-4 22 24-35H66l8-16Z" fill="url(#bolt)" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="m96 20 3.2 8.8L108 32l-8.8 3.2L96 44l-3.2-8.8L84 32l8.8-3.2L96 20Z" fill="#FFF4C6" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>
+  <circle cx="27" cy="27" r="3" fill="#fff" opacity=".8"/>
+  <path d="M19 101c19 12 70 16 91-2" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round" fill="none"/>
+</svg>
