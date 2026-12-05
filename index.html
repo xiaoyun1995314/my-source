@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>訫云软件源</title>
-<script data-goatcounter="https://450000318.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script data-goatcounter="https://450000318.goatcounter.com/count" data-goatcounter-settings='{"no_onload":true}' async src="https://gc.zgo.at/count.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{color:#000;font-family:-apple-system,"PingFang SC",sans-serif;min-height:100vh;position:relative;background:transparent}
@@ -221,7 +221,7 @@
     <div class="stat-item"><div class="stat-value" id="statDownloads">加载中</div><div class="stat-label">ipazs 累计下载</div></div>
     <div class="stat-item"><div class="stat-value" id="statApps">—</div><div class="stat-label">资源数量</div></div>
     <div class="stat-item"><div class="stat-value" id="statCats">—</div><div class="stat-label">分类数量</div></div>
-    <div class="stat-item"><div class="stat-value" id="statVisits">加载中</div><div class="stat-label">累计访问量</div></div>
+    <div class="stat-item"><div class="stat-value" id="statSiteDownloads">加载中</div><div class="stat-label">全站下载点击</div></div>
   </section>
 
   <div class="announcement" id="announcementBox" style="display:none"></div>
@@ -292,18 +292,27 @@ function renderStats(){
   document.getElementById('statCats').textContent=cats.size.toLocaleString('zh-CN');
 }
 
-async function loadVisitStats(){
-  const el=document.getElementById('statVisits');
+async function loadSiteDownloadStats(){
+  const el=document.getElementById('statSiteDownloads');
   try{
-    const res=await fetch('https://450000318.goatcounter.com/counter/TOTAL.json',{cache:'no-store'});
+    const res=await fetch('https://450000318.goatcounter.com/counter/download-click.json',{cache:'no-store'});
     if(!res.ok) throw new Error('HTTP '+res.status);
     const result=await res.json();
     if(result&&result.count!==undefined){el.textContent=String(result.count);}
     else throw new Error('No count');
   }catch(e){
-    el.textContent='暂不可用';
+    el.textContent='—';
   }
 }
+
+// 统计苹果区和安卓专区的下载按钮点击；仅统计点击，不代表文件已成功下载。
+document.addEventListener('click',function(e){
+  const link=e.target.closest('a.dl');
+  if(!link) return;
+  if(window.goatcounter&&typeof window.goatcounter.count==='function'){
+    window.goatcounter.count({path:'download-click',title:'全站下载点击',event:true,no_session:true});
+  }
+});
 
 async function loadDownloadStats(){
   const el=document.getElementById('statDownloads');
@@ -616,8 +625,8 @@ function addSource(tool){
 
 load();
 loadDownloadStats();
-loadVisitStats();
-setInterval(loadVisitStats,5*60*1000);
+loadSiteDownloadStats();
+setInterval(loadSiteDownloadStats,5*60*1000);
 // 每 30 秒静默检查软件源与安卓专区；仅数据变化时重绘，避免影响当前浏览状态。
 setInterval(()=>{if(!document.hidden) load(true);},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden) load(true);});
