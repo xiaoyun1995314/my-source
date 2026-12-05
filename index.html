@@ -318,7 +318,7 @@ async function loadSiteDownloadStats(){
 // 统计苹果区和安卓专区的下载按钮点击；仅统计点击，不代表文件已成功下载。
 document.addEventListener('click',function(e){
   const link=e.target.closest('a.dl');
-  if(!link) return;
+  if(!link || link.classList.contains('visit')) return;
   if(window.goatcounter&&typeof window.goatcounter.count==='function'){
     window.goatcounter.count({path:'download-click',title:'全站下载点击',event:true,no_session:true});
   }
@@ -409,6 +409,25 @@ function switchZone(z){
   window.scrollTo({top:0});
 }
 
+
+// 网页入口显示「访问」，安装包或文件资源显示「下载」。
+function isWebEntry(a){
+  if((a.category||'').includes('网页入口')) return true;
+  const url=(a.downloadURL||'').trim();
+  if(/^nsk-sign:\/\/web\?/i.test(url)) return true;
+  if(zone==='android'){
+    try{
+      const u=new URL(url);
+      return /^https?:$/.test(u.protocol) && (u.pathname==='/' || u.pathname==='') && !u.search && !u.hash;
+    }catch(e){}
+  }
+  return false;
+}
+function actionLink(a){
+  const visit=isWebEntry(a);
+  return {label:visit?'访问':'下载',className:visit?'dl visit':'dl'};
+}
+
 function renderAndroid(){
   const box=document.getElementById('list');
   const cr=document.getElementById('crumbs');
@@ -416,7 +435,9 @@ function renderAndroid(){
   const kw=(document.getElementById('searchBox').value||'').toLowerCase();
   const apps=(android&&android.apps||[]).filter(a=>!kw||(a.name||'').toLowerCase().includes(kw));
   if(!apps.length){box.innerHTML='<div class="empty">安卓专区暂无资源。</div>';return;}
-  box.innerHTML=apps.map(a=>`
+  box.innerHTML=apps.map(a=>{
+    const action=actionLink(a);
+    return `
     <div class="file">
       ${a.iconURL?`<img class="fthumb" src="${esc(a.iconURL)}" onerror="this.style.visibility='hidden'">`:'<div class="fthumb"></div>'}
       <div class="fbody">
@@ -424,8 +445,9 @@ function renderAndroid(){
         <div class="fmeta">v${esc(a.version||'')} · ${fmtSize(a.size)}</div>
         ${a.description?`<div class="fmeta">${esc(a.description)}</div>`:''}
       </div>
-      <a class="dl" href="${esc(a.downloadURL)}" target="_blank" rel="noopener">下载</a>
-    </div>`).join('');
+      <a class="${action.className}" href="${esc(a.downloadURL)}" target="_blank" rel="noopener">${action.label}</a>
+    </div>`;
+  }).join('');
 }
 
 function appsIn(cat){
@@ -479,15 +501,18 @@ function render(){
   cr.innerHTML='<a href="javascript:goList()">苹果应用</a> / '+esc(currentCat);
   const items=appsIn(currentCat);
   if(!items.length){box.innerHTML='<div class="empty">此分类暂无资源。</div>';return;}
-  box.innerHTML=items.map(a=>`
+  box.innerHTML=items.map(a=>{
+    const action=actionLink(a);
+    return `
     <div class="file">
       ${a.iconURL?`<img class="fthumb" src="${esc(a.iconURL)}" onerror="this.style.visibility='hidden'">`:'<div class="fthumb"></div>'}
       <div class="fbody">
         <div class="fname">${esc(a.name)}</div>
         <div class="fmeta">v${esc(a.version||'')} · ${fmtSize(a.size)}</div>
       </div>
-      <a class="dl" href="${esc(a.downloadURL)}" target="_blank" rel="noopener">下载</a>
-    </div>`).join('');
+      <a class="${action.className}" href="${esc(a.downloadURL)}" target="_blank" rel="noopener">${action.label}</a>
+    </div>`;
+  }).join('');
 }
 
 function openCat(name){currentCat=name;render();window.scrollTo({top:0});}
