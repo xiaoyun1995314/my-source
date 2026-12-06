@@ -14,8 +14,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install XcodeGen
-        run: brew install xcodegen
+      - name: Install build tools
+        run: brew install xcodegen librsvg
+
+      - name: Generate app icon
+        run: |
+          mkdir -p ios-app/Assets.xcassets/AppIcon.appiconset
+          rsvg-convert -w 1024 -h 1024 ios-app/Assets.xcassets/AppIcon.appiconset/AppIcon.svg -o ios-app/Assets.xcassets/AppIcon.appiconset/AppIcon.png
 
       - name: Generate Xcode project
         working-directory: ios-app
