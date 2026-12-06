@@ -28,72 +28,78 @@ struct ContentView: View {
     @State private var reloadID = UUID()
 
     var body: some View {
-        ZStack {
-            // Keep the website underneath the system safe areas and app controls.
-            ForEach(XinyunPage.allCases, id: \.self) { page in
-                WebsiteView(url: page.url, reloadID: reloadID)
-                    .ignoresSafeArea(.container, edges: [.top, .bottom])
-                    .opacity(selectedPage == page ? 1 : 0)
-                    .allowsHitTesting(selectedPage == page)
-                    .accessibilityHidden(selectedPage != page)
-            }
-
-            VStack(spacing: 0) {
-                HStack(spacing: 12) {
-                    Image(systemName: "cloud.fill")
-                        .font(.system(size: 21, weight: .semibold))
-                        .foregroundStyle(.blue)
-                    Text("訫云软件")
-                        .font(.system(size: 19, weight: .bold))
-                    Spacer()
-                    Button {
-                        UIApplication.shared.open(selectedPage.url)
-                    } label: {
-                        Image(systemName: "safari")
-                            .font(.system(size: 18, weight: .medium))
-                            .frame(width: 38, height: 38)
-                            .background(.thinMaterial, in: Circle())
-                    }
-                    .accessibilityLabel("在 Safari 中打开")
-                    Button {
-                        reloadID = UUID()
-                    } label: {
-                        Image(systemName: "arrow.clockwise")
-                            .font(.system(size: 17, weight: .semibold))
-                            .frame(width: 38, height: 38)
-                            .background(.thinMaterial, in: Circle())
-                    }
-                    .accessibilityLabel("刷新页面")
+        GeometryReader { geometry in
+            ZStack {
+                // The web content owns the entire physical screen, including both safe areas.
+                ForEach(XinyunPage.allCases, id: \\.self) { page in
+                    WebsiteView(url: page.url, reloadID: reloadID)
+                        .frame(width: geometry.size.width, height: geometry.size.height)
+                        .opacity(selectedPage == page ? 1 : 0)
+                        .allowsHitTesting(selectedPage == page)
+                        .accessibilityHidden(selectedPage != page)
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 7)
-                .background(.ultraThinMaterial)
 
-                Spacer(minLength: 0)
-
-                HStack(spacing: 0) {
-                    ForEach(XinyunPage.allCases, id: \.self) { page in
+                // Keep controls inside the usable area while the website remains edge-to-edge.
+                VStack(spacing: 0) {
+                    HStack(spacing: 12) {
+                        Image(systemName: "cloud.fill")
+                            .font(.system(size: 21, weight: .semibold))
+                            .foregroundStyle(.blue)
+                        Text("訫云软件")
+                            .font(.system(size: 19, weight: .bold))
+                        Spacer()
                         Button {
-                            selectedPage = page
+                            UIApplication.shared.open(selectedPage.url)
                         } label: {
-                            VStack(spacing: 5) {
-                                Image(systemName: page.symbol)
-                                    .font(.system(size: 19, weight: .semibold))
-                                Text(page.rawValue)
-                                    .font(.system(size: 11, weight: .semibold))
+                            Image(systemName: "safari")
+                                .font(.system(size: 18, weight: .medium))
+                                .frame(width: 38, height: 38)
+                                .background(.thinMaterial, in: Circle())
+                        }
+                        .accessibilityLabel("在 Safari 中打开")
+                        Button {
+                            reloadID = UUID()
+                        } label: {
+                            Image(systemName: "arrow.clockwise")
+                                .font(.system(size: 17, weight: .semibold))
+                                .frame(width: 38, height: 38)
+                                .background(.thinMaterial, in: Circle())
+                        }
+                        .accessibilityLabel("刷新页面")
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 7)
+                    .background(.ultraThinMaterial)
+
+                    Spacer(minLength: 0)
+
+                    HStack(spacing: 0) {
+                        ForEach(XinyunPage.allCases, id: \\.self) { page in
+                            Button {
+                                selectedPage = page
+                            } label: {
+                                VStack(spacing: 5) {
+                                    Image(systemName: page.symbol)
+                                        .font(.system(size: 19, weight: .semibold))
+                                    Text(page.rawValue)
+                                        .font(.system(size: 11, weight: .semibold))
+                                }
+                                .foregroundStyle(selectedPage == page ? Color.blue : Color.secondary)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 7)
+                                .contentShape(Rectangle())
                             }
-                            .foregroundStyle(selectedPage == page ? Color.blue : Color.secondary)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 7)
-                            .contentShape(Rectangle())
                         }
                     }
+                    .background(.ultraThinMaterial)
                 }
-                .background(.ultraThinMaterial)
+                .padding(.top, geometry.safeAreaInsets.top)
+                .padding(.bottom, geometry.safeAreaInsets.bottom)
             }
+            .frame(width: geometry.size.width, height: geometry.size.height)
+            .background(Color.black)
+            .ignoresSafeArea(.container, edges: [.top, .bottom])
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(uiColor: .systemBackground).ignoresSafeArea())
     }
 }
 
