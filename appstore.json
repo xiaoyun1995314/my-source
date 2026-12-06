@@ -665,7 +665,7 @@
       "description": "✅尾插级别虚拟定位，支持企业微信/钉钉打卡，等等！\n\n✅支持系统iOS17.0~iOS27.0+，\n✅全新模式：无需电脑、无需设备配对文件、无需代理、无需回环工具、无需 WiFi，蜂窝网络下即可完成、安装好打开即用",
       "versionDescription": "✅尾插级别虚拟定位，支持企业微信/钉钉打卡，等等！\n\n✅支持系统iOS17.0~iOS27.0+，\n✅全新模式：无需电脑、无需设备配对文件、无需代理、无需回环工具、无需 WiFi，蜂窝网络下即可完成、安装好打开即用",
       "developerName": "",
-      "category": "工具软件-工具",
+      "category": "影视软件-工具",
       "screenshots": [],
       "permissions": [],
       "lock": "1"
@@ -681,7 +681,7 @@
       "description": "✅去除广告｜后台播放｜画中画播放\n✅支持下载视频｜更多功能自测\n✅视频下载设置：uYoun - 右上角设置 - Video Player - 勾选uYou重启",
       "versionDescription": "✅去除广告｜后台播放｜画中画播放\n✅支持下载视频｜更多功能自测\n✅视频下载设置：uYoun - 右上角设置 - Video Player - 勾选uYou重启",
       "developerName": "",
-      "category": "影音软件-工具",
+      "category": "影视软件-工具",
       "screenshots": [],
       "permissions": []
     }
@@ -689,6 +689,10 @@
   "categories": [
     {
       "name": "影视软件-工具",
+      "icon": "https://xiaoyun1995314.github.io/my-source/icons/ios.png"
+    },
+    {
+      "name": "社交软件-工具",
       "icon": "https://xiaoyun1995314.github.io/my-source/icons/ios.png"
     },
     {
