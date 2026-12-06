@@ -31,7 +31,7 @@ struct ContentView: View {
         GeometryReader { geometry in
             ZStack {
                 // The web content owns the entire physical screen, including both safe areas.
-                ForEach(XinyunPage.allCases, id: \\.self) { page in
+                ForEach(XinyunPage.allCases, id: \.self) { page in
                     WebsiteView(url: page.url, reloadID: reloadID)
                         .frame(width: geometry.size.width, height: geometry.size.height)
                         .opacity(selectedPage == page ? 1 : 0)
@@ -74,7 +74,7 @@ struct ContentView: View {
                     Spacer(minLength: 0)
 
                     HStack(spacing: 0) {
-                        ForEach(XinyunPage.allCases, id: \\.self) { page in
+                        ForEach(XinyunPage.allCases, id: \.self) { page in
                             Button {
                                 selectedPage = page
                             } label: {
