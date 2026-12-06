@@ -639,38 +639,6 @@
       "permissions": []
     },
     {
-      "name": "大师兄影视Pro",
-      "bundleID": "",
-      "version": "2.2.1",
-      "versionDate": "2026-11-23T14:49:28+08:00",
-      "size": 39195771,
-      "iconURL": "http://app.ioszc.com/uploads/20261123/1cd66995cdc4ea3f6cacc34cd7d80901.png",
-      "downloadURL": "",
-      "description": "✅全网影视免费看\n✅去广告（变身教程：点击首页左上角图标-输入666，退出后台重新进入即可变身）如不变请切换网络或关闭vpn",
-      "versionDescription": "✅全网影视免费看\n✅去广告（变身教程：点击首页左上角图标-输入666，退出后台重新进入即可变身）如不变请切换网络或关闭vpn",
-      "developerName": "",
-      "category": "影视软件-工具",
-      "screenshots": [],
-      "permissions": [],
-      "lock": "1"
-    },
-    {
-      "name": "Reloc - 虚拟定位",
-      "bundleID": "",
-      "version": "1.0.7",
-      "versionDate": "2026-12-04T12:12:03+08:00",
-      "size": 5096079,
-      "iconURL": "http://app.ioszc.com/uploads/20261129/423ecd8f88b02b96d9e6080cd4619493.png",
-      "downloadURL": "",
-      "description": "✅尾插级别虚拟定位，支持企业微信/钉钉打卡，等等！\n\n✅支持系统iOS17.0~iOS27.0+，\n✅全新模式：无需电脑、无需设备配对文件、无需代理、无需回环工具、无需 WiFi，蜂窝网络下即可完成、安装好打开即用",
-      "versionDescription": "✅尾插级别虚拟定位，支持企业微信/钉钉打卡，等等！\n\n✅支持系统iOS17.0~iOS27.0+，\n✅全新模式：无需电脑、无需设备配对文件、无需代理、无需回环工具、无需 WiFi，蜂窝网络下即可完成、安装好打开即用",
-      "developerName": "",
-      "category": "影视软件-工具",
-      "screenshots": [],
-      "permissions": [],
-      "lock": "1"
-    },
-    {
       "name": "YouTube+",
       "bundleID": "",
       "version": "21.46.3",
