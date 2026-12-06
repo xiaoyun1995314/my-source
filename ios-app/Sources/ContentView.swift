@@ -97,7 +97,7 @@ struct ContentView: View {
                 .padding(.bottom, geometry.safeAreaInsets.bottom)
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
-            .background(Color.black)
+            .background(Color(red: 7.0/255.0, green: 11.0/255.0, blue: 24.0/255.0))
             .ignoresSafeArea(.container, edges: [.top, .bottom])
         }
     }
@@ -116,8 +116,8 @@ private struct WebsiteView: UIViewRepresentable {
         webView.scrollView.contentInsetAdjustmentBehavior = .never
         webView.scrollView.contentInset = .zero
         webView.scrollView.scrollIndicatorInsets = .zero
-        webView.backgroundColor = UIColor.systemBackground
-        webView.scrollView.backgroundColor = UIColor.systemBackground
+        webView.backgroundColor = UIColor(red: 7.0/255.0, green: 11.0/255.0, blue: 24.0/255.0, alpha: 1)
+        webView.scrollView.backgroundColor = UIColor(red: 7.0/255.0, green: 11.0/255.0, blue: 24.0/255.0, alpha: 1)
         webView.load(URLRequest(url: url, cachePolicy: .useProtocolCachePolicy, timeoutInterval: 30))
         return webView
     }
