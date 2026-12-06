@@ -189,6 +189,9 @@
   .site-nav a{flex:1;text-align:center;text-decoration:none;color:#b8c8ee;padding:9px 10px;border-radius:12px;font-size:14px;font-weight:800;background:rgba(255,255,255,.06)}
   .site-nav a.active{color:#fff;background:linear-gradient(135deg,rgba(91,143,255,.48),rgba(132,91,235,.42));border:1px solid rgba(190,210,255,.24)}
   body{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))!important}
+
+  /* 管理面板仅在 PAT 验证并成功读取仓库数据后显示；无需额外账号密码登录。 */
+  body:not(.token-valid) .wrap > :nth-child(n+3){display:none!important}
 </style>
 </head>
 <body>
@@ -491,6 +494,7 @@ async function saveConfig(){
 }
 async function activateConnection(saveAfterVerify){
   const c=cfg();
+  document.body.classList.remove('token-valid');
   try{
     if(!c.owner||!c.repo||!c.branch||!c.path) throw new Error('请完整填写用户名、仓库名、分支和 JSON 路径');
     if(!c.token) throw new Error('必须填写 GitHub PAT 令牌，未填写令牌不能读取或管理数据');
@@ -502,8 +506,10 @@ async function activateConnection(saveAfterVerify){
     if(saveAfterVerify){
       localStorage.setItem('qn_admin',JSON.stringify(c));
     }
-    showStatus('ok','✅ 令牌有效，仓库访问验证通过，正在加载数据 ...','listStatus');
-    await loadApps();
+    showStatus('ok','✅ 令牌有效，正在读取仓库数据 ...','listStatus');
+    const loaded = await loadApps();
+    if(!loaded) throw new Error('令牌无效或缺少 appstore.json 读取权限');
+    document.body.classList.add('token-valid');
     await loadAndroid();
     startAutoSync();
   }catch(e){
@@ -558,7 +564,12 @@ async function loadApps(){
     renderBannerAdmin();
     renderFriendLinksAdmin();
     showStatus('ok',`已读取 ${jsonData.apps.length} 个应用`,'listStatus');
-  }catch(e){ showStatus('err','❌ '+e.message,'listStatus'); }
+    return true;
+  }catch(e){
+    document.body.classList.remove('token-valid');
+    showStatus('err','❌ '+e.message,'listStatus');
+    return false;
+  }
 }
 
 function renderList(){
@@ -1459,6 +1470,7 @@ async function checkRemoteChanges(){
 // 记录用户正在编辑的内容，自动同步期间不覆盖这些表单。
 document.addEventListener('input',e=>{
   const id=e.target&&e.target.id||'';
+  if(['owner','repo','branch','path','token'].includes(id)) document.body.classList.remove('token-valid');
   if(!id || ['owner','repo','branch','path','token','f_search'].includes(id)) return;
   if(id.startsWith('an_')) androidDirty=true;
   else adminDirty=true;
