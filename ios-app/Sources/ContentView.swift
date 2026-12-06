@@ -24,16 +24,12 @@ private enum XinyunPage: String, CaseIterable {
 }
 
 struct ContentView: View {
-    @State private var selectedPage: XinyunPage = .home
-    @State private var reloadID = UUID()
-
     var body: some View {
         ZStack {
             Color(red: 7.0/255.0, green: 11.0/255.0, blue: 24.0/255.0)
                 .ignoresSafeArea()
 
-            WebsiteView(url: selectedPage.url, reloadID: reloadID)
-                .id(selectedPage)
+            WebsiteView(url: URL(string: "https://xiaoyun1995314.github.io/my-source/index.html")!)
                 .ignoresSafeArea(.all)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
@@ -44,8 +40,6 @@ struct ContentView: View {
 
 private struct WebsiteView: UIViewRepresentable {
     let url: URL
-    let reloadID: UUID
-
     func makeUIView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .default()
@@ -55,6 +49,13 @@ private struct WebsiteView: UIViewRepresentable {
         webView.scrollView.contentInsetAdjustmentBehavior = .never
         webView.scrollView.contentInset = .zero
         webView.scrollView.scrollIndicatorInsets = .zero
+        webView.scrollView.alwaysBounceVertical = true
+
+        let refreshControl = UIRefreshControl()
+        refreshControl.tintColor = .white
+        refreshControl.addTarget(context.coordinator, action: #selector(Coordinator.refresh(_:)), for: .valueChanged)
+        webView.scrollView.refreshControl = refreshControl
+        context.coordinator.webView = webView
         webView.backgroundColor = UIColor(red: 7.0/255.0, green: 11.0/255.0, blue: 24.0/255.0, alpha: 1)
         webView.scrollView.backgroundColor = UIColor(red: 7.0/255.0, green: 11.0/255.0, blue: 24.0/255.0, alpha: 1)
         webView.load(URLRequest(url: url, cachePolicy: .useProtocolCachePolicy, timeoutInterval: 30))
@@ -63,10 +64,6 @@ private struct WebsiteView: UIViewRepresentable {
 
     func updateUIView(_ webView: WKWebView, context: Context) {
         context.coordinator.homeHost = url.host
-        if context.coordinator.lastReloadID != reloadID {
-            context.coordinator.lastReloadID = reloadID
-            webView.reload()
-        }
     }
 
     func makeCoordinator() -> Coordinator {
@@ -75,10 +72,18 @@ private struct WebsiteView: UIViewRepresentable {
 
     final class Coordinator: NSObject, WKNavigationDelegate {
         var homeHost: String?
-        var lastReloadID = UUID()
+        weak var webView: WKWebView?
 
         init(homeHost: String?) {
             self.homeHost = homeHost
+        }
+
+        @objc func refresh(_ sender: UIRefreshControl) {
+            guard let webView else {
+                sender.endRefreshing()
+                return
+            }
+            webView.reload()
         }
 
         func webView(_ webView: WKWebView,
@@ -106,6 +111,18 @@ private struct WebsiteView: UIViewRepresentable {
             } else {
                 decisionHandler(.allow)
             }
+        }
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            webView.scrollView.refreshControl?.endRefreshing()
+        }
+
+        func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+            webView.scrollView.refreshControl?.endRefreshing()
+        }
+
+        func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+            webView.scrollView.refreshControl?.endRefreshing()
         }
 
         func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
