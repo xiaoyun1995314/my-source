@@ -210,11 +210,12 @@
     <label>Bundle ID</label>
     <input id="f_bundle" placeholder="com.example.app">
     <div class="row">
-      <div><label>图标 URL（可留空，IPA 直链将自动提取）</label><input id="f_icon" placeholder="留空时自动从 IPA 提取"></div>
+      <div><label>图标直链（手动模式使用）</label><input id="f_icon" placeholder="https://.../icon.png"></div>
       <div><label>大小（MB，可留 0）</label><input id="f_size" type="number" step="0.1" value="0"></div>
     </div>
+    <label style="display:flex;align-items:center;gap:9px;margin:10px 0"><input id="f_autoIcon" type="checkbox" checked style="width:auto;min-height:0"> 自动读取 IPA 图标（不勾选则使用上面的图标直链）</label>
     <label>下载 URL（IPA 直链）*</label>
-    <input id="f_download" placeholder="https://.../xxx.ipa 或蓝奏云直链">
+    <input id="f_download" placeholder="https://.../xxx.ipa 直链">
     <label>应用描述</label>
     <textarea id="f_desc" placeholder="应用简介"></textarea>
     <div class="row">
@@ -420,9 +421,10 @@
       <div><label>版本号</label><input id="an_version" placeholder="1.0"></div>
     </div>
     <div class="row">
-      <div><label>图标 URL</label><input id="an_icon"></div>
+      <div><label>图标直链（手动模式使用）</label><input id="an_icon" placeholder="https://.../icon.png"></div>
       <div><label>大小（MB，可留 0）</label><input id="an_size" type="number" step="0.1" value="0"></div>
     </div>
+    <label style="display:flex;align-items:center;gap:9px;margin:10px 0"><input id="an_autoIcon" type="checkbox" checked style="width:auto;min-height:0"> 自动读取 APK 图标（不勾选则使用上面的图标直链）</label>
     <label>下载 URL（APK 直链）*</label>
     <input id="an_download" placeholder="https://.../xxx.apk">
     <label>应用描述</label>
@@ -556,7 +558,7 @@ function renderList(){
         ${a.iconURL?`<img class="thumb" src="${esc(a.iconURL)}" onerror="this.style.visibility='hidden'">`:'<div class="thumb"></div>'}
         <div class="app-info">
           <b>${esc(a.name)}</b>
-          <span>v${esc(a.version||'')} · ${esc(a.developerName||'')} · ${esc(a.category||'未分类')}</span>
+          <span>v${esc(a.version||'')} · ${esc(a.developerName||'')} · ${esc(a.category||'未分类')} · ${a.iconMode==='auto'?'自动读取图标':'手动图标'}</span>
         </div>
       </div>
       <div class="app-btns">
@@ -578,6 +580,7 @@ function fillForm(a){
   $('f_version').value=a.version||'';
   $('f_bundle').value=a.bundleID||'';
   $('f_icon').value=a.iconURL||'';
+  $('f_autoIcon').checked=a.iconMode==='auto'||(!a.iconMode&&!a.iconURL);
   $('f_size').value=a.size?+(a.size/1048576).toFixed(2):0;
   $('f_download').value=a.downloadURL||'';
   $('f_desc').value=a.versionDescription||a.description||'';
@@ -593,7 +596,8 @@ function readForm(){
     version:$('f_version').value.trim(),
     versionDate:new Date().toISOString().slice(0,10),
     size:Math.round((Number($('f_size').value)||0)*1048576),
-    iconURL:$('f_icon').value.trim(),
+    iconURL:$('f_autoIcon').checked?'':$('f_icon').value.trim(),
+    iconMode:$('f_autoIcon').checked?'auto':'manual',
     downloadURL:$('f_download').value.trim(),
     description:$('f_desc').value.trim()||$('f_name').value.trim(),
     versionDescription:$('f_desc').value.trim(),
@@ -616,6 +620,7 @@ function editApp(i){
 function resetForm(){
   editIndex=-1;
   ['f_name','f_version','f_bundle','f_icon','f_download','f_desc','f_shots','f_perm'].forEach(id=>$(id).value='');
+  $('f_autoIcon').checked=true;
   $('f_size').value=0; $('f_dev').value='訫云科技'; $('f_cat').value='';
   $('modeTip').textContent='当前：添加新应用';
   $('submitBtn').textContent='添加到 appstore.json';
@@ -1240,7 +1245,7 @@ function renderAndroidAdmin(){
         ${a.iconURL?`<img class="thumb" src="${esc(a.iconURL)}" onerror="this.style.visibility='hidden'">`:'<div class="thumb"></div>'}
         <div class="app-info">
           <b>${esc(a.name)}</b>
-          <span>v${esc(a.version||'')} · ${fmtSizeMb(a.size)}</span>
+          <span>v${esc(a.version||'')} · ${fmtSizeMb(a.size)} · ${a.iconMode==='auto'?'自动读取图标':'手动图标'}</span>
         </div>
       </div>
       <div class="app-btns">
@@ -1284,7 +1289,8 @@ function androidReadForm(){
     name:$('an_name').value.trim(),
     version:$('an_version').value.trim(),
     size:Math.round((Number($('an_size').value)||0)*1048576),
-    iconURL:$('an_icon').value.trim(),
+    iconURL:$('an_autoIcon').checked?'':$('an_icon').value.trim(),
+    iconMode:$('an_autoIcon').checked?'auto':'manual',
     downloadURL:$('an_download').value.trim(),
     description:$('an_desc').value.trim()
   };
@@ -1292,6 +1298,7 @@ function androidReadForm(){
 function resetAndroid(){
   androidEdit=-1;
   ['an_name','an_version','an_icon','an_download','an_desc'].forEach(id=>$(id).value='');
+  $('an_autoIcon').checked=true;
   $('an_size').value=0;
   $('anSubmitBtn').textContent='添加到安卓专区';
 }
@@ -1301,6 +1308,7 @@ function androidEditItem(i){
   $('an_name').value=a.name||'';
   $('an_version').value=a.version||'';
   $('an_icon').value=a.iconURL||'';
+  $('an_autoIcon').checked=a.iconMode==='auto'||(!a.iconMode&&!a.iconURL);
   $('an_size').value=a.size?(a.size/1048576).toFixed(2):0;
   $('an_download').value=a.downloadURL||'';
   $('an_desc').value=a.description||'';
