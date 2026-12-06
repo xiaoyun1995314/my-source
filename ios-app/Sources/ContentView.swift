@@ -56,17 +56,20 @@ struct ContentView: View {
                 .accessibilityLabel("刷新页面")
             }
             .padding(.horizontal, 16)
-            .padding(.vertical, 10)
+            .padding(.vertical, 7)
             .background(.ultraThinMaterial)
 
             ZStack {
                 ForEach(XinyunPage.allCases, id: \.self) { page in
                     WebsiteView(url: page.url, reloadID: reloadID)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .opacity(selectedPage == page ? 1 : 0)
                         .allowsHitTesting(selectedPage == page)
                         .accessibilityHidden(selectedPage != page)
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color(uiColor: .systemBackground))
 
             HStack(spacing: 0) {
                 ForEach(XinyunPage.allCases, id: \.self) { page in
@@ -81,14 +84,16 @@ struct ContentView: View {
                         }
                         .foregroundStyle(selectedPage == page ? Color.blue : Color.secondary)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 9)
+                        .padding(.vertical, 7)
                         .contentShape(Rectangle())
                     }
                 }
             }
             .background(.ultraThinMaterial)
+            .background(Color(uiColor: .systemBackground).ignoresSafeArea(edges: .bottom))
         }
-        .background(Color(uiColor: .systemBackground))
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(uiColor: .systemBackground).ignoresSafeArea())
     }
 }
 
@@ -103,6 +108,10 @@ private struct WebsiteView: UIViewRepresentable {
         webView.navigationDelegate = context.coordinator
         webView.allowsBackForwardNavigationGestures = true
         webView.scrollView.contentInsetAdjustmentBehavior = .never
+        webView.scrollView.contentInset = .zero
+        webView.scrollView.scrollIndicatorInsets = .zero
+        webView.backgroundColor = UIColor.systemBackground
+        webView.scrollView.backgroundColor = UIColor.systemBackground
         webView.load(URLRequest(url: url, cachePolicy: .useProtocolCachePolicy, timeoutInterval: 30))
         return webView
     }
