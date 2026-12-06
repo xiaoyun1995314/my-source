@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import WebKit
 
 private enum XinyunPage: String, CaseIterable {
