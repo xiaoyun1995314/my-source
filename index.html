@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>訫云软件源</title>
 <script data-goatcounter="https://450000318.goatcounter.com/count" data-goatcounter-settings='{"no_onload":true}' async src="https://gc.zgo.at/count.js"></script>
 <style>
@@ -246,6 +246,12 @@
   .file .dl{background:linear-gradient(120deg,#2469cf,#5144c5)}
   .btn-submit{background:linear-gradient(120deg,#286bd0,#5942bd)!important}
 
+
+  /* Full-screen WebView canvas: match the existing navy page theme, never expose black/white gaps. */
+  html,body{width:100%;height:100%;min-height:100%;min-height:100dvh;margin:0;padding:0;background-color:#070b18}
+  body{min-height:100dvh;padding-bottom:env(safe-area-inset-bottom,0px);overflow-x:hidden}
+  .bg{position:fixed;inset:0;width:100%;height:100%;height:100dvh;background-color:#070b18}
+  .wrap{min-height:100dvh}
 </style>
 </head>
 <body>
