@@ -722,7 +722,6 @@ function addSource(tool){
 
 
 
-<script>
 (async function initXyPopup(){
  try{
   const r=await fetch('popup.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const d=await r.json();
@@ -740,7 +739,6 @@ function addSource(tool){
   mask.addEventListener('click',e=>{if(e.target===mask)close()});mask.classList.add('show');
  }catch(e){console.warn('popup config unavailable',e)}
 })();
-</script>
 load();
 loadDownloadStats();
 loadSiteDownloadStats();
