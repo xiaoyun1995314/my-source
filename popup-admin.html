@@ -25,12 +25,12 @@ a{color:#cbd8ff}
 <label>主按钮跳转地址（可留空）</label><input id="primaryUrl" placeholder="https://...">
 <label>次按钮文字</label><input id="secondaryText" value="稍后再说">
 <p class="tip">当前版本先支持软件源主页。第三方 IPA 内部弹窗需要对应 APP 单独集成模块，不能由网页插件自动注入。</p>
-<button onclick="save()">保存并发布到开发分支</button><button class="ghost" onclick="load()">重新读取</button><div id="status" class="status"></div>
+<button onclick="save()">保存并发布到主页</button><button class="ghost" onclick="load()">重新读取</button><div id="status" class="status"></div>
 </section>
 <section class="panel"><h2>样式预览</h2><div class="preview"><div class="cloud">☁️</div><h3 id="pvTitle">訫云科技公告</h3><span class="tag" id="pvTag">最新消息</span><h3 id="pvHeading">欢迎使用訫云软件源！</h3><p id="pvBody"></p><div class="chips" id="pvHighlights"></div><button id="pvPrimary">立即查看</button><button class="ghost" id="pvSecondary">稍后再说</button></div></section>
-<p class="tip">保存位置：popup.json；开发分支：feature/popup-plugin。不会修改 appstore.json。</p><p><a href="admin.html">返回软件源后台</a></p></main>
+<p class="tip">保存位置：popup.json；主分支：main。不会修改 appstore.json。</p><p><a href="admin.html">返回软件源后台</a></p></main>
 <script>
-const $=id=>document.getElementById(id), branch='feature/popup-plugin', path='popup.json';
+const $=id=>document.getElementById(id), branch='main', path='popup.json';
 function connection(){try{return JSON.parse(localStorage.getItem('qn_admin')||'{}')}catch(e){return {}}}
 function headers(){const c=connection();if(!c.owner||!c.repo||!c.token)throw Error('请先在原软件源后台验证并保存 GitHub PAT 连接，再打开本页面。');return {Accept:'application/vnd.github+json',Authorization:'Bearer '+c.token}}
 function message(s){$('status').style.display='block';$('status').textContent=s}
@@ -38,7 +38,7 @@ async function request(){const c=connection();const r=await fetch('https://api.g
 function values(){return {enabled:$('enabled').checked,showHome:$('showHome').checked,title:$('title').value.trim(),tag:$('tag').value.trim(),heading:$('heading').value.trim(),body:$('body').value.trim(),highlights:$('highlights').value.split(/[、,，]/).map(x=>x.trim()).filter(Boolean).slice(0,4),imageUrl:$('imageUrl').value.trim(),primaryText:$('primaryText').value.trim()||'立即查看',primaryUrl:$('primaryUrl').value.trim(),secondaryText:$('secondaryText').value.trim()||'稍后再说',updatedAt:new Date().toISOString()}}
 function fill(d){$('enabled').checked=!!d.enabled;$('showHome').checked=d.showHome!==false;for(const k of ['title','tag','heading','body','imageUrl','primaryText','primaryUrl','secondaryText'])$(k).value=d[k]||'';$('highlights').value=(d.highlights||[]).join('、');preview()}
 async function load(){try{const f=await request();window.fileSha=f.sha;fill(f.data);message('配置读取成功。')}catch(e){message(e.message)}}
-async function save(){try{const c=connection(),d=values();const f=await request();const payload={message:'Configure announcement popup',content:btoa(unescape(encodeURIComponent(JSON.stringify(d,null,2)))),branch};if(f.sha)payload.sha=f.sha;const r=await fetch('https://api.github.com/repos/'+c.owner+'/'+c.repo+'/contents/'+path,{method:'PUT',headers:{...headers(),'Content-Type':'application/json'},body:JSON.stringify(payload)});if(!r.ok)throw Error('保存失败 HTTP '+r.status+'：'+(await r.text()).slice(0,300));message('保存成功！配置已写入开发分支，网页发布后即可读取。')}catch(e){message(e.message)}}
+async function save(){try{const c=connection(),d=values();const f=await request();const payload={message:'Configure announcement popup',content:btoa(unescape(encodeURIComponent(JSON.stringify(d,null,2)))),branch};if(f.sha)payload.sha=f.sha;const r=await fetch('https://api.github.com/repos/'+c.owner+'/'+c.repo+'/contents/'+path,{method:'PUT',headers:{...headers(),'Content-Type':'application/json'},body:JSON.stringify(payload)});if(!r.ok)throw Error('保存失败 HTTP '+r.status+'：'+(await r.text()).slice(0,300));message('保存成功！配置已写入主分支，主页重新加载后即可读取最新设置。')}catch(e){message(e.message)}}
 function preview(){const d=values();$('pvTitle').textContent=d.title;$('pvTag').textContent=d.tag;$('pvHeading').textContent=d.heading;$('pvBody').textContent=d.body;$('pvHighlights').replaceChildren(...d.highlights.map(x=>{const s=document.createElement('span');s.textContent=x;return s}));$('pvPrimary').textContent=d.primaryText;$('pvSecondary').textContent=d.secondaryText}
 document.querySelectorAll('input,textarea').forEach(el=>el.addEventListener('input',preview));load();
 </script></body></html>
