@@ -1,10 +1,10 @@
 {
-  "enabled": true,
-  "showHome": true,
+  "enabled": false,
+  "showHome": false,
   "title": "訫云科技公告",
   "tag": "最新消息",
   "heading": "欢迎使用訫云软件源！",
-  "body": "全新版本已上线，新增更多精品软件资源，感谢大家的支持与信任！",
+  "body": "新增更多精品软件资源，感谢大家的支持与信任！",
   "highlights": [
     "资源更全",
     "安全稳定",
@@ -15,5 +15,5 @@
   "primaryText": "立即查看",
   "primaryUrl": "",
   "secondaryText": "稍后再说",
-  "updatedAt": "2026-12-09T20:44:01.325Z"
+  "updatedAt": "2026-12-09T20:45:55.206Z"
 }
