@@ -247,6 +247,25 @@
   .btn-submit{background:linear-gradient(120deg,#286bd0,#5942bd)!important}
 
 </style>
+<style id="xy-popup-style">
+#xy-popup-mask{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(3,8,28,.68);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px)}
+#xy-popup-mask.show{display:flex;animation:xyFade .25s ease}
+#xy-popup{position:relative;width:min(100%,480px);max-height:88vh;overflow:auto;padding:24px 20px 20px;border:1px solid rgba(174,210,255,.72);border-radius:28px;text-align:center;color:#fff;background:linear-gradient(145deg,rgba(0,116,255,.96),rgba(16,47,130,.97) 58%,rgba(91,66,166,.96));box-shadow:0 22px 70px #0009,0 0 35px #239aff55,inset 0 1px 0 #ffffff80}
+#xy-popup .xy-close{position:absolute;right:13px;top:13px;width:36px;height:36px;border-radius:50%;border:1px solid #ffffff55;background:#ffffff20;color:white;font-size:23px;line-height:1}
+#xy-popup .xy-cloud{font-size:48px;filter:drop-shadow(0 0 15px #64dfff);margin:4px 0 8px}
+#xy-popup h2{font-size:25px;margin:6px 30px 10px;font-weight:900}
+#xy-popup .xy-tag{display:inline-block;padding:7px 24px;border-radius:30px;background:linear-gradient(90deg,#04bfff,#245cff);font-weight:800}
+#xy-popup .xy-copy{margin:18px 0;padding:15px;border:1px solid #ffffff35;border-radius:17px;background:#ffffff16;text-align:left;line-height:1.75;color:#edf4ff}
+#xy-popup .xy-image{max-width:100%;max-height:150px;object-fit:contain;border-radius:14px;margin:10px auto}
+#xy-popup .xy-points{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:12px 0 18px;padding:13px 5px;border:1px solid #ffffff30;border-radius:17px;background:#ffffff17}
+#xy-popup .xy-points span{font-size:12px;font-weight:700;overflow-wrap:anywhere}
+#xy-popup .xy-actions{display:flex;gap:10px}
+#xy-popup .xy-actions button{flex:1;min-width:0;padding:13px 8px;border-radius:28px;border:1px solid #ffffff60;font-size:16px;font-weight:850;color:white;background:linear-gradient(110deg,#04baff,#164cff);box-shadow:0 7px 18px #001c6c66}
+#xy-popup .xy-actions button.secondary{background:#ffffff20}
+#xy-popup .xy-noagain{display:inline-flex;align-items:center;gap:8px;margin-top:16px;font-size:13px;color:#e6edff}
+@keyframes xyFade{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:no-preference){#xy-popup{animation:xyPop .32s cubic-bezier(.2,.8,.2,1)}@keyframes xyPop{from{transform:translateY(15px) scale(.96)}to{transform:none}}}
+</style>
 </head>
 <body>
 <div class="bg"></div>
@@ -314,6 +333,7 @@
 <div class="toast" id="toast"></div>
 
 
+<div id="xy-popup-mask" role="dialog" aria-modal="true" aria-label="訫云科技公告"><div id="xy-popup"><button class="xy-close" id="xy-popup-close" aria-label="关闭">×</button><div class="xy-cloud">☁️</div><h2 id="xy-popup-title"></h2><div class="xy-tag" id="xy-popup-tag"></div><div class="xy-copy"><img class="xy-image" id="xy-popup-image" hidden><h3 id="xy-popup-heading"></h3><p id="xy-popup-body"></p></div><div class="xy-points" id="xy-popup-points"></div><div class="xy-actions"><button id="xy-popup-primary"></button><button class="secondary" id="xy-popup-secondary"></button></div><label class="xy-noagain"><input id="xy-popup-noagain" type="checkbox"> 今天不再显示</label></div></div>
 <script>
 const SRC_URL = 'https://xiaoyun1995314.github.io/my-source/appstore.json';
 const ANDROID_URL = 'https://xiaoyun1995314.github.io/my-source/android.json';
@@ -702,6 +722,25 @@ function addSource(tool){
 
 
 
+<script>
+(async function initXyPopup(){
+ try{
+  const r=await fetch('popup.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const d=await r.json();
+  if(!d.enabled||!d.showHome)return;
+  const today=new Date().toISOString().slice(0,10);if(localStorage.getItem('xy_popup_hide')===today)return;
+  const $=id=>document.getElementById(id),mask=$('xy-popup-mask');if(!mask)return;
+  const set=(id,v)=>$(id).textContent=v||'';
+  set('xy-popup-title',d.title||'訫云科技公告');set('xy-popup-tag',d.tag||'最新消息');set('xy-popup-heading',d.heading||'欢迎使用訫云软件源！');set('xy-popup-body',d.body||'');
+  const img=$('xy-popup-image');if(d.imageUrl){img.src=d.imageUrl;img.hidden=false}
+  const points=$('xy-popup-points');(Array.isArray(d.highlights)?d.highlights:[]).slice(0,4).forEach((v,i)=>{const s=document.createElement('span');s.textContent=['🚀 ','🛡️ ','⚡ ','👑 '][i]+v;points.appendChild(s)});
+  set('xy-popup-primary',d.primaryText||'立即查看');set('xy-popup-secondary',d.secondaryText||'稍后再说');
+  const close=()=>{if($('xy-popup-noagain').checked)localStorage.setItem('xy_popup_hide',today);mask.classList.remove('show')};
+  $('xy-popup-close').onclick=close;$('xy-popup-secondary').onclick=close;
+  $('xy-popup-primary').onclick=()=>{close();if(d.primaryUrl)location.href=d.primaryUrl};
+  mask.addEventListener('click',e=>{if(e.target===mask)close()});mask.classList.add('show');
+ }catch(e){console.warn('popup config unavailable',e)}
+})();
+</script>
 load();
 loadDownloadStats();
 loadSiteDownloadStats();
