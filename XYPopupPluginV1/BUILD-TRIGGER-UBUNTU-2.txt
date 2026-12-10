@@ -1,0 +1,1 @@
+Trigger build after installing ldid from source.
