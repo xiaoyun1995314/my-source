@@ -1,0 +1,42 @@
+name: XYPopup iOS Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - build/xy-popup-v1.3
+    paths:
+      - "XYPopupPluginV1/**"
+      - ".github/workflows/xy-popup-build.yml"
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: brew install ldid
+
+      - name: Install Theos and iOS SDK
+        run: |
+          git clone --recursive https://github.com/theos/theos.git "$GITHUB_WORKSPACE/theos"
+          git clone https://github.com/theos/sdks.git "$GITHUB_WORKSPACE/theos/sdks"
+          echo "THEOS=$GITHUB_WORKSPACE/theos" >> "$GITHUB_ENV"
+
+      - name: Build tweak
+        working-directory: XYPopupPluginV1
+        run: |
+          make package FINALPACKAGE=1
+          find . -name "XYPopup.dylib" -o -name "*.deb"
+
+      - name: Upload build output
+        uses: actions/upload-artifact@v4
+        with:
+          name: XYPopup-iOS-build
+          path: |
+            XYPopupPluginV1/.theos/obj/**/XYPopup.dylib
+            XYPopupPluginV1/packages/*.deb
+          if-no-files-found: error
+          retention-days: 14
