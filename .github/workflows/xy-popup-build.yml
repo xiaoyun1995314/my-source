@@ -25,6 +25,11 @@ jobs:
           git clone https://github.com/theos/sdks.git "$GITHUB_WORKSPACE/theos/sdks"
           echo "THEOS=$GITHUB_WORKSPACE/theos" >> "$GITHUB_ENV"
 
+      - name: Restore bundled logo asset
+        run: |
+          mkdir -p "XYPopupPluginV1/layout/Library/Application Support/XYPopup"
+          base64 --decode XYPopupPluginV1/logo.jpg.b64 > "XYPopupPluginV1/layout/Library/Application Support/XYPopup/logo.jpg"
+
       - name: Build tweak
         working-directory: XYPopupPluginV1
         run: |
