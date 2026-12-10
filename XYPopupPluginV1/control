@@ -1,0 +1,9 @@
+Package: com.xinyun.xypopup
+Name: XYPopup
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: Xinyun remote popup tweak for compatible iOS apps
+Maintainer: Xinyun
+Author: Xinyun
+Section: Tweaks
+Depends: mobilesubstrate
