@@ -23,7 +23,7 @@ jobs:
           git clone --depth 1 https://github.com/ProcursusTeam/ldid.git /tmp/ldid
           make -C /tmp/ldid -j2
           sudo make -C /tmp/ldid install
-          ldid --version
+          command -v ldid
 
       - name: Install Theos and iOS SDK
         run: |
