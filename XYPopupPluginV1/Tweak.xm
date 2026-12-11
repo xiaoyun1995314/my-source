@@ -12,13 +12,6 @@ static NSString *XYString(id value, NSString *fallback) {
     NSString *s = [(NSString *)value stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
     return s.length ? s : (fallback ?: @"");
 }
-static NSString *XYTodayKey(void) {
-    NSDateFormatter *f = [NSDateFormatter new];
-    f.locale = [NSLocale localeWithLocaleIdentifier:@"en_US_POSIX"];
-    f.timeZone = NSTimeZone.localTimeZone;
-    f.dateFormat = @"yyyy-MM-dd";
-    return [f stringFromDate:NSDate.date];
-}
 static UIViewController *XYTopController(void) {
     UIApplication *app = UIApplication.sharedApplication;
     UIWindow *keyWindow = nil;
