@@ -1,0 +1,1 @@
+Trigger native macOS Clang build after switching away from incompatible Linux toolchain.
