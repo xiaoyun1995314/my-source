@@ -1,1 +1,1 @@
-Trigger build using installed Linux iOS toolchain and SDK.
+Retry after installing libtinfo5 for Linux clang.
