@@ -1,23 +1,23 @@
 {
   "enabled": true,
   "showHome": false,
-  "title": "訫云科技公告",
+  "displayMode": "interval",
+  "intervalDays": 1,
+  "brandTitle": "訫云资源",
+  "brandSubtitle": "系统公告",
+  "title": "訫云资源",
   "tag": "最新消息",
   "heading": "欢迎使用訫云软件源！",
-  "body": "新增更多精品软件资源，感谢大家的支持与信任！牛逼",
+  "body": "① 软件源提供各种去除广告及破解会员权限资源\n本软件仅供学习交流使用\n请勿用于非法用途\n② 欢迎关注微信QQ同号：450000318\n\n感谢你的关注，如有软件更新失效修复，请联系我",
   "highlights": [
     "资源更全",
     "安全稳定",
     "极速下载",
     "优质推荐"
   ],
-  "imageUrl": "",
-  "primaryText": "立即查看",
+  "imageUrl": "https://id5x6hjjd52bk0.1yunpan.com/%E8%A8%AB%E4%BA%91/xyzy.png",
+  "primaryText": "进入网站",
   "primaryUrl": "",
-  "secondaryText": "稍后再说",
-  "updatedAt": "2026-12-11T01:47:26.087Z",
-  "displayMode": "interval",
-  "intervalDays": 1,
-  "brandTitle": "訫云资源",
-  "brandSubtitle": "系统公告"
+  "secondaryText": "进入应用",
+  "updatedAt": "2026-12-11T05:58:57.885Z"
 }
