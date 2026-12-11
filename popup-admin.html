@@ -1,6 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>訫云弹窗管理</title><style>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>訫云弹窗插件管理</title>
+<style>
 *{box-sizing:border-box}body{margin:0;padding:22px 14px 40px;background:radial-gradient(ellipse at 15% 0%,#243d86,#090f25 58%,#160e31);color:#f4f7ff;font-family:-apple-system,"PingFang SC",sans-serif}
 main{max-width:620px;margin:auto}.panel{padding:20px;margin:14px 0;border:1px solid #ffffff2b;border-radius:20px;background:linear-gradient(145deg,#ffffff20,#ffffff0b);box-shadow:0 14px 36px #0005;backdrop-filter:blur(20px)}
 h1{text-align:center;font-size:24px}h2{font-size:17px;margin:0 0 14px}label{display:block;margin:13px 0 6px;font-size:13px;color:#dce5ff}
@@ -11,34 +15,46 @@ button.ghost{background:#ffffff18;border:1px solid #ffffff35}.switch{display:fle
 .preview{padding:18px;border:1px solid #9ccaff88;border-radius:22px;background:linear-gradient(145deg,#0753c9,#102b76 60%,#5b48a5);box-shadow:0 0 30px #178aff44;text-align:center}
 .preview .cloud{font-size:42px}.preview h3{font-size:23px;margin:8px}.preview .tag{display:inline-block;padding:7px 22px;border-radius:30px;background:#087fff;font-weight:800}.preview p{line-height:1.7;color:#e4edff}.chips{display:flex;justify-content:space-around;gap:5px;padding:12px;background:#ffffff1b;border-radius:15px;margin:14px 0}.chips span{font-size:12px}
 a{color:#cbd8ff}
-</style></head><body><main><h1>☁️ 訫云弹窗管理</h1>
-<section class="panel"><h2>弹窗设置</h2>
-<div class="switch"><input id="enabled" type="checkbox"><label for="enabled">启用弹窗</label></div>
-<div class="switch"><input id="showHome" type="checkbox" checked><label for="showHome">在訫云软件源主页显示</label></div>
+</style>
+</head>
+<body><main>
+<h1>☁️ 訫云弹窗插件管理</h1>
+<section class="panel">
+<h2>插件弹窗设置</h2>
+<div class="switch"><input id="enabled" type="checkbox"><label for="enabled">启用 APP 弹窗插件</label></div>
+<p class="tip">这里只控制注入了訫云弹窗插件的 APP；不会在訫云软件源主页弹窗。关闭开关后，插件下次读取配置时停止显示。</p>
 <label>弹窗标题</label><input id="title" value="訫云科技公告">
 <label>消息标签</label><input id="tag" value="最新消息">
 <label>主标题</label><input id="heading" value="欢迎使用訫云软件源！">
 <label>公告内容</label><textarea id="body">全新版本已上线，新增更多精品软件资源，感谢大家的支持与信任！</textarea>
-<label>功能亮点（用顿号分隔）</label><input id="highlights" value="资源更全、安全稳定、极速下载、优质推荐">
+<label>功能亮点（用顿号分隔，最多 4 项）</label><input id="highlights" value="资源更全、安全稳定、极速下载、优质推荐">
 <label>顶部图片 URL（可留空）</label><input id="imageUrl" placeholder="https://...">
-<label>主按钮文字</label><input id="primaryText" value="立即查看">
+<label>主按钮文字</label><input id="primaryText" value="立即前往">
 <label>主按钮跳转地址（可留空）</label><input id="primaryUrl" placeholder="https://...">
-<label>次按钮文字</label><input id="secondaryText" value="稍后再说">
-<p class="tip">当前版本先支持软件源主页。第三方 IPA 内部弹窗需要对应 APP 单独集成模块，不能由网页插件自动注入。</p>
-<button onclick="save()">保存并发布到主页</button><button class="ghost" onclick="load()">重新读取</button><div id="status" class="status"></div>
+<label>次按钮文字</label><input id="secondaryText" value="以后再说">
+<button onclick="save()">保存插件配置</button><button class="ghost" onclick="load()">重新读取</button>
+<div id="status" class="status"></div>
 </section>
-<section class="panel"><h2>样式预览</h2><div class="preview"><div class="cloud">☁️</div><h3 id="pvTitle">訫云科技公告</h3><span class="tag" id="pvTag">最新消息</span><h3 id="pvHeading">欢迎使用訫云软件源！</h3><p id="pvBody"></p><div class="chips" id="pvHighlights"></div><button id="pvPrimary">立即查看</button><button class="ghost" id="pvSecondary">稍后再说</button></div></section>
-<p class="tip">保存位置：popup.json；主分支：main。不会修改 appstore.json。</p><p><a href="admin.html">返回软件源后台</a></p></main>
+<section class="panel">
+<h2>弹窗样式预览</h2>
+<div class="preview"><div class="cloud">☁️</div><h3 id="pvTitle">訫云科技公告</h3><span class="tag" id="pvTag">最新消息</span><h3 id="pvHeading">欢迎使用訫云软件源！</h3><p id="pvBody"></p><div class="chips" id="pvHighlights"></div><button id="pvPrimary" type="button">立即前往</button><button class="ghost" id="pvSecondary" type="button">以后再说</button></div>
+</section>
+<p class="tip">配置文件：popup.json。只更新弹窗配置，不修改 appstore.json、主页内容或软件源数据。</p>
+<p><a href="admin.html">返回訫云软件源后台</a></p>
+</main>
 <script>
-const $=id=>document.getElementById(id), branch='main', path='popup.json';
+const $=id=>document.getElementById(id), path='popup.json';
 function connection(){try{return JSON.parse(localStorage.getItem('qn_admin')||'{}')}catch(e){return {}}}
-function headers(){const c=connection();if(!c.owner||!c.repo||!c.token)throw Error('请先在原软件源后台验证并保存 GitHub PAT 连接，再打开本页面。');return {Accept:'application/vnd.github+json',Authorization:'Bearer '+c.token}}
-function message(s){$('status').style.display='block';$('status').textContent=s}
-async function request(){const c=connection();const r=await fetch('https://api.github.com/repos/'+c.owner+'/'+c.repo+'/contents/'+path+'?ref='+branch,{headers:headers(),cache:'no-store'});if(r.status===404)return {sha:null,data:{}};if(!r.ok)throw Error('读取失败 HTTP '+r.status);const f=await r.json();return {sha:f.sha,data:JSON.parse(decodeURIComponent(escape(atob(f.content))))}}
-function values(){return {enabled:$('enabled').checked,showHome:$('showHome').checked,title:$('title').value.trim(),tag:$('tag').value.trim(),heading:$('heading').value.trim(),body:$('body').value.trim(),highlights:$('highlights').value.split(/[、,，]/).map(x=>x.trim()).filter(Boolean).slice(0,4),imageUrl:$('imageUrl').value.trim(),primaryText:$('primaryText').value.trim()||'立即查看',primaryUrl:$('primaryUrl').value.trim(),secondaryText:$('secondaryText').value.trim()||'稍后再说',updatedAt:new Date().toISOString()}}
-function fill(d){$('enabled').checked=!!d.enabled;$('showHome').checked=d.showHome!==false;for(const k of ['title','tag','heading','body','imageUrl','primaryText','primaryUrl','secondaryText'])$(k).value=d[k]||'';$('highlights').value=(d.highlights||[]).join('、');preview()}
-async function load(){try{const f=await request();window.fileSha=f.sha;fill(f.data);message('配置读取成功。')}catch(e){message(e.message)}}
-async function save(){try{const c=connection(),d=values();const f=await request();const payload={message:'Configure announcement popup',content:btoa(unescape(encodeURIComponent(JSON.stringify(d,null,2)))),branch};if(f.sha)payload.sha=f.sha;const r=await fetch('https://api.github.com/repos/'+c.owner+'/'+c.repo+'/contents/'+path,{method:'PUT',headers:{...headers(),'Content-Type':'application/json'},body:JSON.stringify(payload)});if(!r.ok)throw Error('保存失败 HTTP '+r.status+'：'+(await r.text()).slice(0,300));message('保存成功！配置已写入主分支，主页重新加载后即可读取最新设置。')}catch(e){message(e.message)}}
+function branchName(){const c=connection();return (c.branch||'main').trim()||'main'}
+function headers(){const c=connection();if(!c.owner||!c.repo||!c.token)throw Error('请先在软件源后台验证并保存 GitHub PAT 连接，再打开本页面。');return {Accept:'application/vnd.github+json',Authorization:'Bearer '+c.token}}
+function message(s,ok=true){$('status').style.display='block';$('status').style.background=ok?'#14694b55':'#962b3d55';$('status').textContent=s}
+function encodeBase64(s){return btoa(unescape(encodeURIComponent(s)))}
+function decodeBase64(s){return decodeURIComponent(escape(atob(s.replace(/\s/g,''))))}
+async function request(){const c=connection(),branch=branchName();const r=await fetch('https://api.github.com/repos/'+encodeURIComponent(c.owner)+'/'+encodeURIComponent(c.repo)+'/contents/'+encodeURIComponent(path)+'?ref='+encodeURIComponent(branch)+'&_='+Date.now(),{headers:headers(),cache:'no-store'});if(r.status===404)return {sha:null,data:{}};if(!r.ok)throw Error('读取 '+branch+'/'+path+' 失败，HTTP '+r.status);const f=await r.json();return {sha:f.sha,data:JSON.parse(decodeBase64(f.content))}}
+function values(){return {enabled:$('enabled').checked,showHome:false,title:$('title').value.trim(),tag:$('tag').value.trim(),heading:$('heading').value.trim(),body:$('body').value.trim(),highlights:$('highlights').value.split(/[、,，]/).map(x=>x.trim()).filter(Boolean).slice(0,4),imageUrl:$('imageUrl').value.trim(),primaryText:$('primaryText').value.trim()||'立即前往',primaryUrl:$('primaryUrl').value.trim(),secondaryText:$('secondaryText').value.trim()||'以后再说',updatedAt:new Date().toISOString()}}
+function fill(d){$('enabled').checked=!!d.enabled;for(const k of ['title','tag','heading','body','imageUrl','primaryText','primaryUrl','secondaryText'])$(k).value=d[k]||'';$('highlights').value=(d.highlights||[]).join('、');preview()}
+async function load(){try{const f=await request();window.fileSha=f.sha;fill(f.data);message('已读取 '+branchName()+'/'+path+' 配置。')}catch(e){message(e.message,false)}}
+async function save(){try{const c=connection(),branch=branchName(),d=values(),f=await request();const payload={message:'Update XYPopup plugin remote config',content:encodeBase64(JSON.stringify(d,null,2)),branch};if(f.sha)payload.sha=f.sha;const r=await fetch('https://api.github.com/repos/'+encodeURIComponent(c.owner)+'/'+encodeURIComponent(c.repo)+'/contents/'+encodeURIComponent(path),{method:'PUT',headers:{...headers(),'Content-Type':'application/json'},body:JSON.stringify(payload)});if(!r.ok)throw Error('保存失败 HTTP '+r.status+'：'+(await r.text()).slice(0,260));message('保存成功！已写入 '+branch+'/'+path+'。插件读取该配置后会按新设置显示。')}catch(e){message(e.message,false)}}
 function preview(){const d=values();$('pvTitle').textContent=d.title;$('pvTag').textContent=d.tag;$('pvHeading').textContent=d.heading;$('pvBody').textContent=d.body;$('pvHighlights').replaceChildren(...d.highlights.map(x=>{const s=document.createElement('span');s.textContent=x;return s}));$('pvPrimary').textContent=d.primaryText;$('pvSecondary').textContent=d.secondaryText}
 document.querySelectorAll('input,textarea').forEach(el=>el.addEventListener('input',preview));load();
 </script></body></html>
