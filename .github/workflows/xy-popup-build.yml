@@ -28,7 +28,6 @@ jobs:
       - name: Install Theos and iOS SDK
         run: |
           git clone --recursive https://github.com/theos/theos.git "$GITHUB_WORKSPACE/theos"
-          git clone https://github.com/theos/sdks.git "$GITHUB_WORKSPACE/theos/sdks"
           echo "THEOS=$GITHUB_WORKSPACE/theos" >> "$GITHUB_ENV"
 
       - name: Restore bundled logo asset
