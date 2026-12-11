@@ -58,8 +58,8 @@ static UIViewController *XYTopController(void) {
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.modalPresentationStyle = UIModalPresentationOverFullScreen;
-    self.view.backgroundColor = UIColor.clearColor;
-    UIScrollView *scroll = [UIScrollView new]; scroll.translatesAutoresizingMaskIntoConstraints = NO; scroll.alwaysBounceVertical = YES; [self.view addSubview:scroll];
+    self.view.backgroundColor = UIColor.clearColor; self.view.opaque = NO;
+    UIScrollView *scroll = [UIScrollView new]; scroll.translatesAutoresizingMaskIntoConstraints = NO; scroll.backgroundColor = UIColor.clearColor; scroll.opaque = NO; scroll.alwaysBounceVertical = YES; [self.view addSubview:scroll];
     [NSLayoutConstraint activateConstraints:@[[scroll.topAnchor constraintEqualToAnchor:self.view.topAnchor],[scroll.bottomAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.bottomAnchor],[scroll.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor],[scroll.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor],[scroll.contentLayoutGuide.heightAnchor constraintGreaterThanOrEqualToAnchor:scroll.frameLayoutGuide.heightAnchor]]];
     UIView *card = [UIView new]; card.translatesAutoresizingMaskIntoConstraints = NO; card.backgroundColor = UIColor.whiteColor; card.layer.cornerRadius = 20; card.layer.borderWidth = 1; card.layer.borderColor = [UIColor colorWithWhite:0.92 alpha:1].CGColor; card.clipsToBounds = YES; [scroll addSubview:card]; ((XYPassthroughView *)self.view).popupCard = card;
     [NSLayoutConstraint activateConstraints:@[[card.topAnchor constraintGreaterThanOrEqualToAnchor:scroll.contentLayoutGuide.topAnchor constant:12],[card.bottomAnchor constraintEqualToAnchor:scroll.contentLayoutGuide.bottomAnchor constant:-8],[card.centerXAnchor constraintEqualToAnchor:scroll.frameLayoutGuide.centerXAnchor],[card.widthAnchor constraintEqualToAnchor:scroll.frameLayoutGuide.widthAnchor constant:-28],[card.widthAnchor constraintLessThanOrEqualToConstant:440]]];
@@ -103,6 +103,7 @@ static void XYShowConfig(NSDictionary *config) {
     else if (![mode isEqualToString:@"every"]) { NSDate *last = [defaults objectForKey:XYLastShownKey]; NSInteger days = MAX(1,[config[@"intervalDays"] respondsToSelector:@selector(integerValue)] ? [config[@"intervalDays"] integerValue] : 1); if ([last isKindOfClass:NSDate.class] && [[NSDate date] timeIntervalSinceDate:last] < days * 86400.0) return; }
     UIViewController *top = XYTopController(); if (!top || top.isBeingPresented || top.isBeingDismissed || top.presentedViewController || XYPopupPresented) return;
     XYPopupController *popup = [XYPopupController new]; popup.brandTitle = XYString(config[@"brandTitle"],@"訫云资源"); popup.brandSubtitle = XYString(config[@"brandSubtitle"],@"系统公告"); popup.displayMode = mode; popup.intervalDays = MAX(1,[config[@"intervalDays"] integerValue]); popup.headingText = XYString(config[@"heading"],XYString(config[@"title"],@"訫云科技公告")); popup.bodyText = XYString(config[@"body"],@""); popup.primaryText = XYString(config[@"primaryText"],@"立即查看"); popup.secondaryText = XYString(config[@"secondaryText"],@"稍后再说"); popup.primaryURL = XYString(config[@"primaryUrl"],@""); popup.imageURL = XYString(config[@"imageUrl"],@""); popup.popupTag = XYString(config[@"tag"],@"最新消息"); popup.highlights = [config[@"highlights"] isKindOfClass:NSArray.class] ? config[@"highlights"] : @[];
+    popup.modalPresentationStyle = UIModalPresentationOverFullScreen;
     XYPopupPresented = YES; [top presentViewController:popup animated:NO completion:^{ XYPopupPresented = NO; }];
 }
 static void XYFetchConfig(void) {
