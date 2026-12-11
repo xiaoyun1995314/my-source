@@ -52,6 +52,9 @@ static UIViewController *XYTopController(void) {
 @property(nonatomic, copy) NSArray<NSString *> *highlights;
 @end
 @implementation XYPopupController
+- (void)loadView {
+    self.view = [[XYPassthroughView alloc] initWithFrame:UIScreen.mainScreen.bounds];
+}
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.modalPresentationStyle = UIModalPresentationOverFullScreen;
