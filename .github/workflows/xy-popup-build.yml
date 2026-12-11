@@ -39,7 +39,7 @@ jobs:
       - name: Restore bundled logo asset
         run: |
           mkdir -p "XYPopupPluginV1/layout/Library/Application Support/XYPopup"
-          base64 --decode XYPopupPluginV1/logo.jpg.b64 > "XYPopupPluginV1/layout/Library/Application Support/XYPopup/logo.jpg"
+          base64 -D -i XYPopupPluginV1/logo.jpg.b64 -o "XYPopupPluginV1/layout/Library/Application Support/XYPopup/logo.jpg"
 
       - name: Build tweak
         working-directory: XYPopupPluginV1
