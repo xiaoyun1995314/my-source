@@ -1,7 +1,7 @@
 {
   "enabled": true,
   "showHome": false,
-  "displayMode": "interval",
+  "displayMode": "every",
   "intervalDays": 1,
   "brandTitle": "訫云资源",
   "brandSubtitle": "系统公告",
@@ -19,5 +19,5 @@
   "primaryText": "进入网站",
   "primaryUrl": "https://xiaoyun1995314.github.io/my-source/index.html",
   "secondaryText": "进入应用",
-  "updatedAt": "2026-12-11T05:59:32.065Z"
+  "updatedAt": "2026-12-11T06:23:08.739Z"
 }
