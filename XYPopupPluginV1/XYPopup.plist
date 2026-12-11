@@ -1,7 +1,7 @@
 {
     Filter = {
         Bundles = (
-            "com.example.targetapp"
+            "com.apple.UIKit"
         );
     };
 }
