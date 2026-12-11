@@ -100,6 +100,8 @@ static void XYShowConfig(NSDictionary *config) {
     XYPopupPresented = YES; [top presentViewController:popup animated:NO completion:^{ XYPopupPresented = NO; }];
 }
 static void XYFetchConfig(void) {
+    NSString *bundleID = NSBundle.mainBundle.bundleIdentifier;
+    if (!bundleID.length || [bundleID hasPrefix:@"com.apple."]) return;
     if (XYRequestInFlight || UIApplication.sharedApplication.applicationState != UIApplicationStateActive) return; XYRequestInFlight = YES;
     NSURL *url = [NSURL URLWithString:XYConfigURL]; if (!url) { XYRequestInFlight = NO; return; }
     NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url cachePolicy:NSURLRequestReloadIgnoringLocalCacheData timeoutInterval:8.0]; [request setValue:@"no-cache" forHTTPHeaderField:@"Cache-Control"];
