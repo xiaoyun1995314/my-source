@@ -45,7 +45,7 @@ a{color:#cbd8ff}
 <script>
 const $=id=>document.getElementById(id), path='popup.json';
 function connection(){try{return JSON.parse(localStorage.getItem('qn_admin')||'{}')}catch(e){return {}}}
-function branchName(){const c=connection();return (c.branch||'main').trim()||'main'}
+function branchName(){return 'main'}
 function headers(){const c=connection();if(!c.owner||!c.repo||!c.token)throw Error('请先在软件源后台验证并保存 GitHub PAT 连接，再打开本页面。');return {Accept:'application/vnd.github+json',Authorization:'Bearer '+c.token}}
 function message(s,ok=true){$('status').style.display='block';$('status').style.background=ok?'#14694b55':'#962b3d55';$('status').textContent=s}
 function encodeBase64(s){return btoa(unescape(encodeURIComponent(s)))}
