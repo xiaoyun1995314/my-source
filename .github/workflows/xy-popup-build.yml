@@ -18,8 +18,9 @@ jobs:
 
       - name: Install Linux build dependencies
         run: |
+          echo 'deb http://archive.ubuntu.com/ubuntu jammy universe' | sudo tee /etc/apt/sources.list.d/jammy-universe.list
           sudo apt-get update
-          sudo apt-get install -y clang make perl python3 git curl libz3-dev dpkg-dev fakeroot libplist-dev libssl-dev pkg-config xz-utils
+          sudo apt-get install -y clang make perl python3 git curl libz3-dev dpkg-dev fakeroot libplist-dev libssl-dev pkg-config xz-utils libtinfo5
           git clone --depth 1 https://github.com/ProcursusTeam/ldid.git /tmp/ldid
           make -C /tmp/ldid -j2
           sudo make -C /tmp/ldid install
