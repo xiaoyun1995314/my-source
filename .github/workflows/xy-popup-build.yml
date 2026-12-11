@@ -50,6 +50,11 @@ jobs:
           find /tmp/theos-sdks -maxdepth 1 -type d -name '*.sdk' -exec cp -a {} "$GITHUB_WORKSPACE/theos/sdks/" \;
           test -n "$(find "$GITHUB_WORKSPACE/theos/sdks" -maxdepth 1 -type d -name '*.sdk' -print -quit)"
 
+          # Avoid duplicate libc++ module maps: use the toolchain libc++ headers,
+          # not the copies bundled inside each iOS SDK.
+          find "$GITHUB_WORKSPACE/theos/sdks" -path "*/usr/include/c++/v1" -type d -prune -exec rm -rf {} +
+          find "$GITHUB_WORKSPACE/theos/sdks" -path "*/usr/include/c++/v1" -type d -print
+
       - name: Restore bundled logo asset
         run: |
           mkdir -p "XYPopupPluginV1/layout/Library/Application Support/XYPopup"
