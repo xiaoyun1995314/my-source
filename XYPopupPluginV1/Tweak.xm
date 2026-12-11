@@ -47,7 +47,7 @@ static UIViewController *XYTopController(void) {
 @end
 
 @interface XYPopupController : UIViewController
-@property(nonatomic, copy) NSString *headingText, *bodyText, *primaryText, *secondaryText, *primaryURL, *imageURL, *popupTag, *brandTitle, *brandSubtitle, *displayMode;
+@property(nonatomic, copy) NSString *headingText, *bodyText, *primaryText, *secondaryText, *primaryURL, *imageURL, *popupTag, *brandTitle, *displayMode;
 @property(nonatomic, assign) NSInteger intervalDays;
 @property(nonatomic, copy) NSArray<NSString *> *highlights;
 @end
@@ -59,10 +59,8 @@ static UIViewController *XYTopController(void) {
     [super viewDidLoad];
     self.modalPresentationStyle = UIModalPresentationOverFullScreen;
     self.view.backgroundColor = UIColor.clearColor; self.view.opaque = NO;
-    UIScrollView *scroll = [UIScrollView new]; scroll.translatesAutoresizingMaskIntoConstraints = NO; scroll.backgroundColor = UIColor.clearColor; scroll.opaque = NO; scroll.alwaysBounceVertical = YES; [self.view addSubview:scroll];
-    [NSLayoutConstraint activateConstraints:@[[scroll.topAnchor constraintEqualToAnchor:self.view.topAnchor],[scroll.bottomAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.bottomAnchor],[scroll.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor],[scroll.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor],[scroll.contentLayoutGuide.heightAnchor constraintGreaterThanOrEqualToAnchor:scroll.frameLayoutGuide.heightAnchor]]];
-    UIView *card = [UIView new]; card.translatesAutoresizingMaskIntoConstraints = NO; card.backgroundColor = UIColor.whiteColor; card.layer.cornerRadius = 20; card.layer.borderWidth = 1; card.layer.borderColor = [UIColor colorWithWhite:0.92 alpha:1].CGColor; card.clipsToBounds = YES; [scroll addSubview:card]; ((XYPassthroughView *)self.view).popupCard = card;
-    [NSLayoutConstraint activateConstraints:@[[card.topAnchor constraintGreaterThanOrEqualToAnchor:scroll.contentLayoutGuide.topAnchor constant:12],[card.bottomAnchor constraintEqualToAnchor:scroll.contentLayoutGuide.bottomAnchor constant:-8],[card.centerXAnchor constraintEqualToAnchor:scroll.frameLayoutGuide.centerXAnchor],[card.widthAnchor constraintEqualToAnchor:scroll.frameLayoutGuide.widthAnchor constant:-28],[card.widthAnchor constraintLessThanOrEqualToConstant:440]]];
+    UIView *card = [UIView new]; card.translatesAutoresizingMaskIntoConstraints = NO; card.backgroundColor = UIColor.whiteColor; card.layer.cornerRadius = 20; card.layer.borderWidth = 1; card.layer.borderColor = [UIColor colorWithWhite:0.92 alpha:1].CGColor; card.clipsToBounds = YES; [self.view addSubview:card]; ((XYPassthroughView *)self.view).popupCard = card;
+    [NSLayoutConstraint activateConstraints:@[[card.topAnchor constraintGreaterThanOrEqualToAnchor:self.view.safeAreaLayoutGuide.topAnchor constant:12],[card.bottomAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.bottomAnchor constant:-8],[card.centerXAnchor constraintEqualToAnchor:self.view.centerXAnchor],[card.widthAnchor constraintEqualToAnchor:self.view.widthAnchor constant:-28],[card.widthAnchor constraintLessThanOrEqualToConstant:440]]];
     UIStackView *stack = [UIStackView new]; stack.axis = UILayoutConstraintAxisVertical; stack.spacing = 13; stack.translatesAutoresizingMaskIntoConstraints = NO; [card addSubview:stack];
     [NSLayoutConstraint activateConstraints:@[[stack.topAnchor constraintEqualToAnchor:card.topAnchor constant:24],[stack.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:20],[stack.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-20],[stack.bottomAnchor constraintEqualToAnchor:card.bottomAnchor constant:-20]]];
     UILabel *(^makeLabel)(NSString *, CGFloat, UIFontWeight, NSTextAlignment) = ^UILabel *(NSString *text, CGFloat size, UIFontWeight weight, NSTextAlignment align) {
@@ -79,8 +77,7 @@ static UIViewController *XYTopController(void) {
     }
     UIStackView *brandTexts = [UIStackView new]; brandTexts.axis = UILayoutConstraintAxisHorizontal; brandTexts.alignment = UIStackViewAlignmentCenter; brandTexts.spacing = 12; brandTexts.translatesAutoresizingMaskIntoConstraints = NO; [brandHeader addSubview:brandTexts];
     UILabel *brand = makeLabel(XYString(self.brandTitle,@"訫云资源"),17,UIFontWeightBold,NSTextAlignmentLeft); brand.textColor = [UIColor colorWithRed:0.02 green:0.36 blue:0.82 alpha:1];
-    UILabel *brandSub = makeLabel(XYString(self.brandSubtitle,@"系统公告"),17,UIFontWeightBold,NSTextAlignmentLeft); brandSub.textColor = [UIColor colorWithRed:0.20 green:0.32 blue:0.52 alpha:1];
-    [brandTexts addArrangedSubview:brand]; [brandTexts addArrangedSubview:brandSub];
+    [brandTexts addArrangedSubview:brand];
     [NSLayoutConstraint activateConstraints:@[[brandHeader.heightAnchor constraintGreaterThanOrEqualToConstant:86],[brandLogo.leadingAnchor constraintEqualToAnchor:brandHeader.leadingAnchor constant:12],[brandLogo.centerYAnchor constraintEqualToAnchor:brandHeader.centerYAnchor],[brandLogo.widthAnchor constraintEqualToConstant:68],[brandLogo.heightAnchor constraintEqualToConstant:68],[brandTexts.trailingAnchor constraintEqualToAnchor:brandHeader.trailingAnchor constant:-12],[brandTexts.leadingAnchor constraintEqualToAnchor:brandLogo.trailingAnchor constant:12],[brandTexts.centerYAnchor constraintEqualToAnchor:brandHeader.centerYAnchor]]];
     [stack addArrangedSubview:brandHeader];
     UILabel *tag = makeLabel(self.popupTag ?: @"最新消息",13,UIFontWeightBold,NSTextAlignmentCenter); tag.backgroundColor = [UIColor colorWithRed:1 green:0.60 blue:0.08 alpha:1]; tag.layer.cornerRadius = 13; tag.clipsToBounds = YES; [stack addArrangedSubview:tag];
@@ -102,7 +99,7 @@ static void XYShowConfig(NSDictionary *config) {
     if ([mode isEqualToString:@"once"]) { if ([defaults boolForKey:XYShownOnceKey]) return; }
     else if (![mode isEqualToString:@"every"]) { NSDate *last = [defaults objectForKey:XYLastShownKey]; NSInteger days = MAX(1,[config[@"intervalDays"] respondsToSelector:@selector(integerValue)] ? [config[@"intervalDays"] integerValue] : 1); if ([last isKindOfClass:NSDate.class] && [[NSDate date] timeIntervalSinceDate:last] < days * 86400.0) return; }
     UIViewController *top = XYTopController(); if (!top || top.isBeingPresented || top.isBeingDismissed || top.presentedViewController || XYPopupPresented) return;
-    XYPopupController *popup = [XYPopupController new]; popup.brandTitle = XYString(config[@"brandTitle"],@"訫云资源"); popup.brandSubtitle = XYString(config[@"brandSubtitle"],@"系统公告"); popup.displayMode = mode; popup.intervalDays = MAX(1,[config[@"intervalDays"] integerValue]); popup.headingText = XYString(config[@"heading"],XYString(config[@"title"],@"訫云科技公告")); popup.bodyText = XYString(config[@"body"],@""); popup.primaryText = XYString(config[@"primaryText"],@"立即查看"); popup.secondaryText = XYString(config[@"secondaryText"],@"稍后再说"); popup.primaryURL = XYString(config[@"primaryUrl"],@""); popup.imageURL = XYString(config[@"imageUrl"],@""); popup.popupTag = XYString(config[@"tag"],@"最新消息"); popup.highlights = [config[@"highlights"] isKindOfClass:NSArray.class] ? config[@"highlights"] : @[];
+    XYPopupController *popup = [XYPopupController new]; popup.brandTitle = XYString(config[@"brandTitle"],@"訫云资源"); popup.displayMode = mode; popup.intervalDays = MAX(1,[config[@"intervalDays"] integerValue]); popup.headingText = XYString(config[@"heading"],XYString(config[@"title"],@"訫云科技公告")); popup.bodyText = XYString(config[@"body"],@""); popup.primaryText = XYString(config[@"primaryText"],@"立即查看"); popup.secondaryText = XYString(config[@"secondaryText"],@"稍后再说"); popup.primaryURL = XYString(config[@"primaryUrl"],@""); popup.imageURL = XYString(config[@"imageUrl"],@""); popup.popupTag = XYString(config[@"tag"],@"最新消息"); popup.highlights = [config[@"highlights"] isKindOfClass:NSArray.class] ? config[@"highlights"] : @[];
     popup.modalPresentationStyle = UIModalPresentationOverFullScreen;
     XYPopupPresented = YES; [top presentViewController:popup animated:NO completion:^{ XYPopupPresented = NO; }];
 }
