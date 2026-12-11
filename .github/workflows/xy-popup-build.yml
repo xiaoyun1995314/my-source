@@ -19,16 +19,35 @@ jobs:
       - name: Install Linux build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang make perl python3 git curl libz3-dev dpkg-dev fakeroot libplist-dev libssl-dev pkg-config
+          sudo apt-get install -y clang make perl python3 git curl libz3-dev dpkg-dev fakeroot libplist-dev libssl-dev pkg-config xz-utils
           git clone --depth 1 https://github.com/ProcursusTeam/ldid.git /tmp/ldid
           make -C /tmp/ldid -j2
           sudo make -C /tmp/ldid install
           command -v ldid
 
-      - name: Install Theos and iOS SDK
+      - name: Install Theos, Linux iOS toolchain and SDK
         run: |
           git clone --recursive https://github.com/theos/theos.git "$GITHUB_WORKSPACE/theos"
           echo "THEOS=$GITHUB_WORKSPACE/theos" >> "$GITHUB_ENV"
+
+          # Install the Linux iOS clang toolchain required by Theos.
+          curl -fL https://github.com/sbingner/llvm-project/releases/latest/download/linux-ios-arm64e-clang-toolchain.tar.lzma -o /tmp/ios-toolchain.tar.lzma
+          mkdir -p "$GITHUB_WORKSPACE/theos/toolchain/linux/iphone"
+          TMP_TOOLCHAIN="$(mktemp -d)"
+          tar --lzma -xf /tmp/ios-toolchain.tar.lzma -C "$TMP_TOOLCHAIN"
+          if [ -d "$TMP_TOOLCHAIN/ios-arm64e-clang-toolchain" ]; then
+            cp -a "$TMP_TOOLCHAIN/ios-arm64e-clang-toolchain/." "$GITHUB_WORKSPACE/theos/toolchain/linux/iphone/"
+          else
+            cp -a "$TMP_TOOLCHAIN/." "$GITHUB_WORKSPACE/theos/toolchain/linux/iphone/"
+          fi
+          rm -rf "$TMP_TOOLCHAIN" /tmp/ios-toolchain.tar.lzma
+          test -x "$GITHUB_WORKSPACE/theos/toolchain/linux/iphone/bin/clang"
+
+          # The Theos checkout has an empty sdks directory; populate it with SDKs.
+          git clone --depth 1 https://github.com/theos/sdks.git /tmp/theos-sdks
+          mkdir -p "$GITHUB_WORKSPACE/theos/sdks"
+          find /tmp/theos-sdks -maxdepth 1 -type d -name '*.sdk' -exec cp -a {} "$GITHUB_WORKSPACE/theos/sdks/" \;
+          test -n "$(find "$GITHUB_WORKSPACE/theos/sdks" -maxdepth 1 -type d -name '*.sdk' -print -quit)"
 
       - name: Restore bundled logo asset
         run: |
