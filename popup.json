@@ -15,5 +15,9 @@
   "primaryText": "立即查看",
   "primaryUrl": "",
   "secondaryText": "稍后再说",
-  "updatedAt": "2026-12-11T01:47:26.087Z"
+  "updatedAt": "2026-12-11T01:47:26.087Z",
+  "displayMode": "interval",
+  "intervalDays": 1,
+  "brandTitle": "訫云资源",
+  "brandSubtitle": "系统公告"
 }
