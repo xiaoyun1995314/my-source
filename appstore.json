@@ -71,19 +71,21 @@
       "name": "红果短剧-漫剧-广告净化",
       "bundleID": "",
       "version": "版本更新",
-      "versionDate": "2026-11-23",
+      "versionDate": "2026-12-14",
       "size": 0,
       "iconURL": "https://xiaoyun1995314.github.io/my-source/icons/web-entry.png",
+      "iconMode": "manual",
       "downloadURL": "nsk-sign://web?url=https://hongguo.goforit.si",
       "description": "✅红果短剧-漫剧通用-注入可解锁VIP\n✅分享下载地址\n✅我的-设置-红果净化\n✅进去下载签名插件注入版\n✅注：软件不是本人开发、地址是开发者的",
       "versionDescription": "✅红果短剧-漫剧通用-注入可解锁VIP\n✅分享下载地址\n✅我的-设置-红果净化\n✅进去下载签名插件注入版\n✅注：软件不是本人开发、地址是开发者的",
       "developerName": "訫云资源",
       "category": "网页入口-网站",
-      "screenshots": [],
-      "permissions": [],
       "categories": [
-        "网页入口-网站"
-      ]
+        "网页入口-网站",
+        "ipa插件-iOS"
+      ],
+      "screenshots": [],
+      "permissions": []
     },
     {
       "name": "凡尔赛插件包",
