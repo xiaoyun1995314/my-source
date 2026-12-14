@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""从 IPA / APK 安装包提取图标；只处理 iconMode=auto 或尚无图标的条目。"""
+"""从 IPA / APK 安装包提取图标；支持 PNG 图标和 iOS Assets.car。"""
 import hashlib
 import io
 import json
@@ -20,19 +20,28 @@ OWNER, REPO = os.environ.get("GITHUB_REPOSITORY", "/").split("/", 1)
 BRANCH = os.environ.get("GITHUB_REF_NAME", "main")
 ICON_DIR = os.path.join(ROOT, "icons")
 MAX_PACKAGE_BYTES = 800 * 1024 * 1024
+DOWNLOAD_TIMEOUT = 120
 
 
 def is_direct_package_url(value, suffix):
+    """允许 .ipa/.apk 后带查询参数；下载时由 HTTP 客户端跟随跳转。"""
     try:
         parsed = urllib.parse.urlparse(str(value or "").strip())
-        return parsed.scheme in ("http", "https") and parsed.path.lower().endswith(suffix)
+        path = urllib.parse.unquote(parsed.path).lower()
+        return parsed.scheme in ("http", "https") and path.endswith(suffix)
     except Exception:
         return False
 
 
 def download_package(url, destination):
-    request = urllib.request.Request(url, headers={"User-Agent": "Xinyun-App-Icon-Bot/1.0"})
-    with urllib.request.urlopen(request, timeout=60) as response, open(destination, "wb") as output:
+    request = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (compatible; Xinyun-App-Icon-Bot/2.0)",
+            "Accept": "*/*",
+        },
+    )
+    with urllib.request.urlopen(request, timeout=DOWNLOAD_TIMEOUT) as response, open(destination, "wb") as output:
         length = response.headers.get("Content-Length")
         if length and int(length) > MAX_PACKAGE_BYTES:
             raise ValueError("安装包超过 800 MB 限制")
@@ -45,6 +54,8 @@ def download_package(url, destination):
             if total > MAX_PACKAGE_BYTES:
                 raise ValueError("安装包超过 800 MB 限制")
             output.write(chunk)
+    if os.path.getsize(destination) < 1024:
+        raise ValueError("下载结果太小，可能是网盘提示页而不是安装包")
 
 
 def png_bytes(raw):
@@ -57,6 +68,144 @@ def png_bytes(raw):
         output = io.BytesIO()
         image.save(output, format="PNG", optimize=True)
         return output.getvalue(), image.width * image.height
+
+
+def collect_icon_names(info):
+    names = []
+
+    def add(value):
+        if isinstance(value, str) and value.strip():
+            value = os.path.basename(value.strip())
+            value = re.sub(r"\.(png|jpg|jpeg)$", "", value, flags=re.I)
+            if value and value.lower() not in [x.lower() for x in names]:
+                names.append(value)
+
+    add(info.get("CFBundleIconName"))
+    for section_key in ("CFBundleIcons", "CFBundleIcons~ipad"):
+        section = info.get(section_key) or {}
+        primary = section.get("CFBundlePrimaryIcon") or {}
+        add(primary.get("CFBundleIconName"))
+        files = primary.get("CFBundleIconFiles") or []
+        if isinstance(files, list):
+            for item in files:
+                add(item)
+    files = info.get("CFBundleIconFiles") or []
+    if isinstance(files, list):
+        for item in files:
+            add(item)
+    return names
+
+
+def image_candidate(raw, label):
+    try:
+        data, area = png_bytes(raw)
+        return area, len(data), data, label
+    except Exception:
+        return None
+
+
+def candidate_score(label, icon_names, width, height):
+    lower = label.lower()
+    score = 0
+    for icon_name in icon_names:
+        key = icon_name.lower()
+        if lower == key or lower.startswith(key + ".") or (key and key in lower):
+            score = max(score, 100)
+    base = os.path.basename(lower)
+    if "appicon" in base or "app_icon" in base or "app-icon" in base:
+        score = max(score, 90)
+    elif re.search(r"(^|[/_.-])icon([@_.-]|\.)", base):
+        score = max(score, 70)
+    # 没有可识别名称时，方形大图作为最后兜底，避免随便选中横幅/截图。
+    square = 1 if 0.88 <= width / max(height, 1) <= 1.12 else 0
+    if score == 0 and square and min(width, height) >= 256:
+        score = 10
+    return score, square, width * height
+
+
+def best_image_from_paths(paths, icon_names, allow_square_fallback=True):
+    candidates = []
+    for path in paths:
+        try:
+            with Image.open(path) as image:
+                width, height = image.size
+            score, square, area = candidate_score(path, icon_names, width, height)
+            if score <= 0 or (not allow_square_fallback and score < 70):
+                continue
+            with open(path, "rb") as source:
+                converted = image_candidate(source.read(), path)
+            if converted:
+                candidates.append((score, square, area, converted[1], converted[2]))
+        except Exception:
+            continue
+    if not candidates:
+        return None
+    candidates.sort(key=lambda item: (item[0], item[1], item[2], item[3]), reverse=True)
+    return candidates[0][4]
+
+
+def extract_assets_car_icon(zf, app_dir, icon_names):
+    car_paths = [
+        name for name in zf.namelist()
+        if name.startswith(app_dir + "/") and os.path.basename(name).lower() == "assets.car"
+    ]
+    if not car_paths:
+        raise ValueError("IPA 内没有找到 Assets.car，且没有可用的独立 PNG 图标")
+    if not shutil_which("carfile"):
+        raise ValueError("缺少 Assets.car 解码工具 carfile，自动提取未完成")
+
+    with tempfile.TemporaryDirectory(prefix="xinyun-car-") as temp_dir:
+        car_path = os.path.join(temp_dir, "Assets.car")
+        output_dir = os.path.join(temp_dir, "extracted")
+        os.makedirs(output_dir, exist_ok=True)
+        with open(car_path, "wb") as output:
+            output.write(zf.read(car_paths[0]))
+
+        command = ["carfile", "-o", output_dir]
+        # 先按 Info.plist 声明的图标名筛选，减少大型资源目录的解析量。
+        for icon_name in icon_names:
+            command.extend(["-i", icon_name, "-i", icon_name + "*", "-i", "*" + icon_name + "*"])
+        command.append(car_path)
+        result = subprocess.run(command, capture_output=True, text=True, timeout=240)
+        paths = []
+        for root, _, files in os.walk(output_dir):
+            for filename in files:
+                if filename.lower().endswith((".png", ".jpg", ".jpeg", ".webp")):
+                    paths.append(os.path.join(root, filename))
+
+        # 某些 App 的 Info.plist 没有图标名称，或名称与资源名不一致，再完整扫描一次。
+        if not paths or not best_image_from_paths(paths, icon_names, allow_square_fallback=False):
+            if icon_names:
+                fallback_dir = os.path.join(temp_dir, "all-assets")
+                os.makedirs(fallback_dir, exist_ok=True)
+                fallback = subprocess.run(
+                    ["carfile", "-o", fallback_dir, car_path],
+                    capture_output=True, text=True, timeout=240
+                )
+                if fallback.returncode == 0:
+                    paths = []
+                    for root, _, files in os.walk(fallback_dir):
+                        for filename in files:
+                            if filename.lower().endswith((".png", ".jpg", ".jpeg", ".webp")):
+                                paths.append(os.path.join(root, filename))
+
+        selected = best_image_from_paths(paths, icon_names, allow_square_fallback=True)
+        if selected:
+            return selected
+
+        details = (result.stderr or result.stdout or "").strip()
+        if result.returncode != 0:
+            details = details or f"carfile 退出码 {result.returncode}"
+        raise ValueError("Assets.car 中未能识别应用图标" + (f"：{details[-500:]}" if details else ""))
+
+
+def shutil_which(command):
+    """避免额外依赖 shutil 的全局导入，仅检查 PATH 中的可执行文件。"""
+    for folder in os.environ.get("PATH", "").split(os.pathsep):
+        candidate = os.path.join(folder, command)
+        if os.path.isfile(candidate) and os.access(candidate, os.X_OK):
+            return candidate
+    return None
 
 
 def extract_ipa_icon(package_path):
@@ -75,31 +224,30 @@ def extract_ipa_icon(package_path):
         if not app_dir:
             raise ValueError("IPA 中没有找到 Payload/*.app/Info.plist")
 
-        icon_names = []
-        primary = (info.get("CFBundleIcons") or {}).get("CFBundlePrimaryIcon") or {}
-        icon_names += primary.get("CFBundleIconFiles", []) or []
-        ipad = (info.get("CFBundleIcons~ipad") or {}).get("CFBundlePrimaryIcon") or {}
-        icon_names += ipad.get("CFBundleIconFiles", []) or []
-        icon_names += info.get("CFBundleIconFiles", []) or []
-        icon_names = [str(x).lower() for x in icon_names if x]
-
+        icon_names = collect_icon_names(info)
+        icon_names_lower = [name.lower() for name in icon_names]
         candidates = []
         for name in names:
-            if not name.startswith(app_dir + "/") or not name.lower().endswith(".png"):
+            if not name.startswith(app_dir + "/") or not name.lower().endswith((".png", ".jpg", ".jpeg", ".webp")):
                 continue
             base = os.path.basename(name).lower()
-            matched = any(base.startswith(icon_name) for icon_name in icon_names)
-            fallback = "appicon" in base or re.search(r"(^|[/_-])icon([@_-]|\.)", base) is not None
+            matched = any(base.startswith(icon_name) or icon_name in base for icon_name in icon_names_lower)
+            fallback = "appicon" in base or "app_icon" in base or re.search(r"(^|[/_.-])icon([@_.-]|\.)", base) is not None
             if matched or fallback:
-                try:
-                    raw, area = png_bytes(zf.read(name))
-                    candidates.append((area, len(raw), raw))
-                except Exception:
-                    pass
-        if not candidates:
-            raise ValueError("未找到 IPA 内可直接读取的 PNG 图标（可能仅存于 Assets.car）")
-        candidates.sort(reverse=True)
-        return candidates[0][2]
+                item = image_candidate(zf.read(name), name)
+                if item:
+                    try:
+                        with Image.open(io.BytesIO(item[2])) as image:
+                            score, square, area = candidate_score(name, icon_names, image.width, image.height)
+                        candidates.append((score, square, area, item[1], item[2]))
+                    except Exception:
+                        pass
+        if candidates:
+            candidates.sort(key=lambda item: (item[0], item[1], item[2], item[3]), reverse=True)
+            return candidates[0][4]
+
+        # 现代 iOS 应用通常把主图标编译进 Assets.car；旧脚本只找 PNG 会漏掉这类 IPA。
+        return extract_assets_car_icon(zf, app_dir, icon_names)
 
 
 def extract_apk_icon(package_path):
@@ -119,7 +267,7 @@ def extract_apk_icon(package_path):
                     continue
         fallback = [
             name for name in available
-            if name.lower().endswith(".png")
+            if name.lower().endswith((".png", ".webp"))
             and name.startswith(("res/mipmap", "res/drawable"))
             and any(key in os.path.basename(name).lower() for key in ("ic_launcher", "launcher", "app_icon", "icon"))
         ]
@@ -135,11 +283,12 @@ def extract_apk_icon(package_path):
 def process_json(json_path, platform):
     if not os.path.exists(json_path):
         print(f"{platform}: 文件不存在，跳过")
-        return False
+        return False, []
     with open(json_path, "r", encoding="utf-8") as file:
         data = json.load(file)
     apps = data.get("apps", []) if isinstance(data, dict) else []
     changed = False
+    failures = []
 
     for index, app in enumerate(apps):
         mode = str(app.get("iconMode") or "").lower()
@@ -148,10 +297,13 @@ def process_json(json_path, platform):
             continue
         package_url = str(app.get("downloadURL") or "").strip()
         suffix = ".ipa" if platform == "iOS" else ".apk"
+        label = app.get("name") or f"{platform} 应用 {index + 1}"
         if not is_direct_package_url(package_url, suffix):
+            message = f"{platform} [{index + 1}] {label}：下载链接不是以 {suffix} 结尾的直链，跳过"
+            print("  提取失败：" + message)
+            failures.append(message)
             continue
 
-        label = app.get("name") or f"{platform} 应用 {index + 1}"
         temp_path = None
         print(f"{platform} [{index + 1}] 尝试提取：{label}")
         try:
@@ -170,7 +322,9 @@ def process_json(json_path, platform):
             changed = True
             print(f"  已提取：{filename}")
         except Exception as error:
-            print(f"  提取失败：{error}")
+            message = f"{platform} [{index + 1}] {label}：{error}"
+            print("  提取失败：" + message)
+            failures.append(message)
         finally:
             if temp_path and os.path.exists(temp_path):
                 os.remove(temp_path)
@@ -179,15 +333,25 @@ def process_json(json_path, platform):
         with open(json_path, "w", encoding="utf-8") as file:
             json.dump(data, file, ensure_ascii=False, indent=2)
             file.write("\n")
-    return changed
+    return changed, failures
 
 
 def main():
     if not OWNER or not REPO:
         raise RuntimeError("无法识别 GitHub 仓库")
-    ios_changed = process_json(os.path.join(ROOT, "appstore.json"), "iOS")
-    android_changed = process_json(os.path.join(ROOT, "android.json"), "Android")
-    print(f"处理完成：iOS={'有更新' if ios_changed else '无更新'}，Android={'有更新' if android_changed else '无更新'}")
+    ios_changed, ios_failures = process_json(os.path.join(ROOT, "appstore.json"), "iOS")
+    android_changed, android_failures = process_json(os.path.join(ROOT, "android.json"), "Android")
+    failures = ios_failures + android_failures
+    print(
+        f"处理完成：iOS={'有更新' if ios_changed else '无更新'}，"
+        f"Android={'有更新' if android_changed else '无更新'}，"
+        f"失败={len(failures)}"
+    )
+    if failures:
+        print("自动提取失败清单：")
+        for failure in failures:
+            print(" - " + failure)
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
