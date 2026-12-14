@@ -208,6 +208,18 @@ def shutil_which(command):
     return None
 
 
+def extract_ipa_metadata(package_path):
+    """读取 IPA 的主应用 Info.plist 元数据。"""
+    with zipfile.ZipFile(package_path, "r") as zf:
+        for name in zf.namelist():
+            if re.match(r"Payload/[^/]+\\.app/Info\\.plist$", name):
+                info = plistlib.loads(zf.read(name))
+                return {
+                    "bundleID": str(info.get("CFBundleIdentifier") or "").strip(),
+                    "version": str(info.get("CFBundleShortVersionString") or "").strip(),
+                }
+    raise ValueError("IPA 中没有找到 Payload/*.app/Info.plist")
+
 def extract_ipa_icon(package_path):
     with zipfile.ZipFile(package_path, "r") as zf:
         names = zf.namelist()
@@ -293,14 +305,23 @@ def process_json(json_path, platform):
     for index, app in enumerate(apps):
         mode = str(app.get("iconMode") or "").lower()
         icon_url = str(app.get("iconURL") or "").strip()
-        # 已经生成过自动图标的条目无需每次 push 都重新下载大型 IPA。
-        if mode != "auto" and icon_url:
-            continue
-        if mode == "auto" and "/icons/auto-" in icon_url:
-            continue
         package_url = str(app.get("downloadURL") or "").strip()
         suffix = ".ipa" if platform == "iOS" else ".apk"
         label = app.get("name") or f"{platform} 应用 {index + 1}"
+
+        if platform == "iOS":
+            icon_done = mode == "auto" and "/icons/auto-" in icon_url
+            metadata_missing = not str(app.get("bundleID") or "").strip() or not str(app.get("version") or "").strip() or not app.get("size")
+            need_icon = mode == "auto" and not icon_done
+            if not metadata_missing and not need_icon:
+                continue
+        else:
+            if mode != "auto" and icon_url:
+                continue
+            if mode == "auto" and "/icons/auto-" in icon_url:
+                continue
+            need_icon = True
+
         if not is_direct_package_url(package_url, suffix):
             message = f"{platform} [{index + 1}] {label}：下载链接不是以 {suffix} 结尾的直链，跳过"
             print("  提取失败：" + message)
@@ -308,25 +329,41 @@ def process_json(json_path, platform):
             continue
 
         temp_path = None
-        print(f"{platform} [{index + 1}] 尝试提取：{label}")
+        print(f"{platform} [{index + 1}] 处理：{label}")
         try:
             with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as temp:
                 temp_path = temp.name
             download_package(package_url, temp_path)
-            icon = extract_ipa_icon(temp_path) if platform == "iOS" else extract_apk_icon(temp_path)
-            identity = str(app.get("bundleID") or app.get("packageName") or label) + "|" + package_url
-            digest = hashlib.sha256(identity.encode("utf-8")).hexdigest()[:16]
-            filename = f"auto-{digest}.png"
-            os.makedirs(ICON_DIR, exist_ok=True)
-            with open(os.path.join(ICON_DIR, filename), "wb") as output:
-                output.write(icon)
-            app["iconURL"] = f"https://cdn.jsdelivr.net/gh/{OWNER}/{REPO}@{BRANCH}/icons/{filename}"
-            app["iconMode"] = "auto"
-            changed = True
-            print(f"  已提取：{filename}")
+
+            if platform == "iOS":
+                metadata = extract_ipa_metadata(temp_path)
+                actual_size = os.path.getsize(temp_path)
+                if metadata["bundleID"] and app.get("bundleID") != metadata["bundleID"]:
+                    app["bundleID"] = metadata["bundleID"]
+                    changed = True
+                if metadata["version"] and app.get("version") != metadata["version"]:
+                    app["version"] = metadata["version"]
+                    changed = True
+                if app.get("size") != actual_size:
+                    app["size"] = actual_size
+                    changed = True
+                print(f"  IPA 信息：版本={metadata['version'] or '未读取'}，Bundle ID={metadata['bundleID'] or '未读取'}，大小={actual_size} bytes")
+
+            if need_icon:
+                icon = extract_ipa_icon(temp_path) if platform == "iOS" else extract_apk_icon(temp_path)
+                identity = str(app.get("bundleID") or app.get("packageName") or label) + "|" + package_url
+                digest = hashlib.sha256(identity.encode("utf-8")).hexdigest()[:16]
+                filename = f"auto-{digest}.png"
+                os.makedirs(ICON_DIR, exist_ok=True)
+                with open(os.path.join(ICON_DIR, filename), "wb") as output:
+                    output.write(icon)
+                app["iconURL"] = f"https://cdn.jsdelivr.net/gh/{OWNER}/{REPO}@{BRANCH}/icons/{filename}"
+                app["iconMode"] = "auto"
+                changed = True
+                print(f"  已提取：{filename}")
         except Exception as error:
             message = f"{platform} [{index + 1}] {label}：{error}"
-            print("  提取失败：" + message)
+            print("  处理失败：" + message)
             failures.append(message)
         finally:
             if temp_path and os.path.exists(temp_path):
@@ -337,7 +374,6 @@ def process_json(json_path, platform):
             json.dump(data, file, ensure_ascii=False, indent=2)
             file.write("\n")
     return changed, failures
-
 
 def main():
     if not OWNER or not REPO:
@@ -351,10 +387,9 @@ def main():
         f"失败={len(failures)}"
     )
     if failures:
-        print("自动提取失败清单：")
+        print("以下条目未能完整处理（已成功读取的元数据仍会保存）：")
         for failure in failures:
             print(" - " + failure)
-        raise SystemExit(1)
 
 
 if __name__ == "__main__":
