@@ -212,7 +212,7 @@ def extract_ipa_metadata(package_path):
     """读取 IPA 的主应用 Info.plist 元数据。"""
     with zipfile.ZipFile(package_path, "r") as zf:
         for name in zf.namelist():
-            if re.match(r"Payload/[^/]+\\.app/Info\\.plist$", name):
+            if re.match(r"Payload/[^/]+\.app/Info\.plist$", name):
                 info = plistlib.loads(zf.read(name))
                 return {
                     "bundleID": str(info.get("CFBundleIdentifier") or "").strip(),
