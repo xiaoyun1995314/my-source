@@ -33,7 +33,7 @@
       "description": "ipazs 是一款面向 iOS / iPadOS 的应用管理与侧载工具，集成 App Store 应用搜索、购买记录同步与下架应用找回、TestFlight 测试应用管理、第三方软件源、下载任务管理、IPA 解密、签名与安装等功能。支持 iOS / iPadOS 16 及以上系统。",
       "versionDescription": "ipazs 2.5.0 更新内容（Build 49）\n\n本次版本重点升级签名中心与 IPA / 插件管理，并优化第三方软件源浏览体验。\n\n【签名中心】\n• 完善证书与描述文件管理、多应用包签名处理。\n• 优化签名流程及应用扩展处理。\n\n【IPA 与插件管理】\n• 完善 IPA 导入覆盖策略，不覆盖时保留原文件并自动区分文件名。\n• APP 列表展示真实名称、图标、版本、大小、Bundle ID、原始 IPA 文件名及加密状态。\n• 完善插件提取、默认插件库、文件夹分类及 ZIP 插件解压管理；同名插件和 ZIP 不覆盖。\n• 优化 APP 包内文件管理，正确识别图片并支持图片预览。\n\n【软件源体验】\n• 软件源主页默认展开，主页显示软件源列表，进入具体软件源后浏览 APP。\n• 软件源详情中的 APP 平铺显示，并展示版本、大小、Bundle ID、开发者及软件源名称。\n• 修复软件源同步竞态与应用列表行标识问题。\n\n版本：2.5.0（Build 49）\n系统要求：iOS / iPadOS 16 或更高版本。\nIPA 为未签名安装包，请自行签名后安装。",
       "developerName": "訫云科技",
-      "category": "訫云助手-工具",
+      "category": "訫云助手-iOS",
       "screenshots": [],
       "permissions": []
     },
@@ -396,7 +396,7 @@
       "description": "github管理",
       "versionDescription": "github管理",
       "developerName": "訫云资源",
-      "category": "訫云助手-工具",
+      "category": "訫云助手-iOS",
       "screenshots": [],
       "permissions": []
     },
@@ -426,7 +426,7 @@
       "description": "✅证书可用ipa下载-降级\n✅APP砸壳-解密-安装",
       "versionDescription": "✅证书可用ipa下载-降级\n✅APP砸壳-解密-安装",
       "developerName": "訫云科技",
-      "category": "訫云助手-工具",
+      "category": "訫云助手-iOS",
       "screenshots": [],
       "permissions": []
     },
@@ -517,7 +517,7 @@
       "description": "✅官方客户端\n✅解锁pro-需登陆-无需购买\n✅仅限iOS16以上使用",
       "versionDescription": "✅官方客户端\n✅解锁pro-需登陆-无需购买\n✅仅限iOS16以上使用",
       "developerName": "訫云资源",
-      "category": "訫云助手-工具",
+      "category": "訫云助手-iOS",
       "screenshots": [],
       "permissions": []
     },
@@ -655,7 +655,7 @@
       "description": "• 通过扫描当前 Wi-Fi 局域网内的设备，识别疑似联网摄像头，帮助排查酒店、民宿等场所的偷拍设备。\n• 主要功能\n• 一键扫描：检测局域网设备，筛选疑似摄像头。\n• 品牌识别：内置 52 家厂商、121 条规则，识别常见摄像头品牌。\n• 设备管理：查看 IP、端口、设备详情及历史扫描记录。\n• 画面预览：尝试预览可疑设备的视频流。\n• 报告导出：保存扫描结果，方便后续核查。\n• 使用方法\n• 连接酒店或民宿 Wi-Fi，关闭 VPN。\n• 打开 App，进入「防偷拍」页面。\n• 点击「开始检查」，等待扫描完成。\n• 查看",
       "versionDescription": "• 通过扫描当前 Wi-Fi 局域网内的设备，识别疑似联网摄像头，帮助排查酒店、民宿等场所的偷拍设备。\n• 主要功能\n• 一键扫描：检测局域网设备，筛选疑似摄像头。\n• 品牌识别：内置 52 家厂商、121 条规则，识别常见摄像头品牌。\n• 设备管理：查看 IP、端口、设备详情及历史扫描记录。\n• 画面预览：尝试预览可疑设备的视频流。\n• 报告导出：保存扫描结果，方便后续核查。\n• 使用方法\n• 连接酒店或民宿 Wi-Fi，关闭 VPN。\n• 打开 App，进入「防偷拍」页面。\n• 点击「开始检查」，等待扫描完成。\n• 查看",
       "developerName": "訫云科技",
-      "category": "訫云助手-工具",
+      "category": "訫云助手-iOS",
       "screenshots": [],
       "permissions": []
     },
@@ -671,7 +671,7 @@
       "description": "❇️ 解锁永久会员\n❇️拦截猫是一款专注于 AI 离线垃圾短信和骚扰电话过滤的工具类应用",
       "versionDescription": "❇️ 解锁永久会员\n❇️拦截猫是一款专注于 AI 离线垃圾短信和骚扰电话过滤的工具类应用",
       "developerName": "訫云资源",
-      "category": "訫云助手-工具",
+      "category": "訫云助手-iOS",
       "screenshots": [],
       "permissions": []
     }
@@ -690,7 +690,7 @@
       "icon": "https://xiaoyun1995314.github.io/my-source/icons/ios.png"
     },
     {
-      "name": "訫云助手-工具",
+      "name": "訫云助手-iOS",
       "icon": "https://xiaoyun1995314.github.io/my-source/icons/ios.png"
     },
     {
