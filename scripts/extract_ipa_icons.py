@@ -310,7 +310,15 @@ def process_json(json_path, platform):
         label = app.get("name") or f"{platform} 应用 {index + 1}"
 
         if platform == "iOS":
-            icon_done = mode == "auto" and "/icons/auto-" in icon_url
+            auto_match = re.search(r"/icons/(auto-[^/?#]+\.png)", icon_url)
+            local_icon = os.path.join(ICON_DIR, auto_match.group(1)) if auto_match else ""
+            icon_done = mode == "auto" and bool(local_icon and os.path.isfile(local_icon) and os.path.getsize(local_icon) > 0)
+            # 已有自动提取图标统一使用 GitHub Pages 地址，减少 CDN 缓存/网络波动影响。
+            if icon_done:
+                stable_url = f"https://{OWNER}.github.io/{REPO}/icons/{os.path.basename(local_icon)}"
+                if icon_url != stable_url:
+                    app["iconURL"] = stable_url
+                    changed = True
             metadata_missing = not str(app.get("bundleID") or "").strip() or not str(app.get("version") or "").strip() or not app.get("size")
             need_icon = mode == "auto" and not icon_done
             if not metadata_missing and not need_icon:
@@ -355,9 +363,15 @@ def process_json(json_path, platform):
                 digest = hashlib.sha256(identity.encode("utf-8")).hexdigest()[:16]
                 filename = f"auto-{digest}.png"
                 os.makedirs(ICON_DIR, exist_ok=True)
-                with open(os.path.join(ICON_DIR, filename), "wb") as output:
+                icon_path = os.path.join(ICON_DIR, filename)
+                with open(icon_path, "wb") as output:
                     output.write(icon)
-                app["iconURL"] = f"https://cdn.jsdelivr.net/gh/{OWNER}/{REPO}@{BRANCH}/icons/{filename}"
+                # 写入前再次验证图像文件，避免 appstore.json 指向不完整/损坏的图标。
+                with Image.open(icon_path) as saved_icon:
+                    saved_icon.verify()
+                if os.path.getsize(icon_path) == 0:
+                    raise ValueError("提取后的图标文件为空")
+                app["iconURL"] = f"https://{OWNER}.github.io/{REPO}/icons/{filename}"
                 app["iconMode"] = "auto"
                 changed = True
                 print(f"  已提取：{filename}")
