@@ -343,7 +343,7 @@ def process_json(json_path, platform):
         is_new_or_url_changed = old_app is None or str(old_app.get("downloadURL") or "").strip() != package_url
         if not is_new_or_url_changed:
             if platform == "iOS":
-                old_icon_match = re.search(r"/icons/(auto-[^/?#]+\\.png)", icon_url)
+                old_icon_match = re.search(r"/icons/(auto-[^/?#]+\.png)", icon_url)
                 old_icon_path = os.path.join(ICON_DIR, old_icon_match.group(1)) if old_icon_match else ""
                 icon_missing = mode == "auto" and not (
                     old_icon_path and os.path.isfile(old_icon_path) and os.path.getsize(old_icon_path) > 0
@@ -364,15 +364,18 @@ def process_json(json_path, platform):
                     app["iconURL"] = stable_url
                     changed = True
             metadata_missing = not str(app.get("bundleID") or "").strip() or not str(app.get("version") or "").strip() or not app.get("size")
-            need_icon = mode == "auto" and not icon_done
+            need_icon = mode == "auto" and (not icon_done or is_new_or_url_changed)
             if not metadata_missing and not need_icon:
                 continue
         else:
             if mode != "auto" and icon_url:
                 continue
-            if mode == "auto" and "/icons/auto-" in icon_url:
+            auto_match = re.search(r"/icons/(auto-[^/?#]+\.png)", icon_url)
+            local_icon = os.path.join(ICON_DIR, auto_match.group(1)) if auto_match else ""
+            icon_done = bool(local_icon and os.path.isfile(local_icon) and os.path.getsize(local_icon) > 0)
+            need_icon = mode == "auto" and (not icon_done or is_new_or_url_changed)
+            if not need_icon:
                 continue
-            need_icon = True
 
         if not is_direct_package_url(package_url, suffix):
             message = f"{platform} [{index + 1}] {label}：下载链接不是以 {suffix} 结尾的直链，跳过"
@@ -446,7 +449,7 @@ def remove_orphan_auto_icons():
                 data = json.load(file)
             apps = data.get("apps", []) if isinstance(data, dict) else []
             for app in apps:
-                match = re.search(r"/icons/(auto-[^/?#]+\\.png)", str(app.get("iconURL") or ""))
+                match = re.search(r"/icons/(auto-[^/?#]+\.png)", str(app.get("iconURL") or ""))
                 if match:
                     referenced.add(match.group(1))
         except Exception as error:
