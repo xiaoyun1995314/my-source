@@ -343,14 +343,21 @@ def process_json(json_path, platform):
         is_new_or_url_changed = old_app is None or str(old_app.get("downloadURL") or "").strip() != package_url
         if not is_new_or_url_changed:
             if platform == "iOS":
-                old_icon_match = re.search(r"/icons/(auto-[^/?#]+\.png)", icon_url)
+                old_icon_match = re.search(r"/icons/(auto-[^/?#]+\\.png)", icon_url)
                 old_icon_path = os.path.join(ICON_DIR, old_icon_match.group(1)) if old_icon_match else ""
                 icon_missing = mode == "auto" and not (
                     old_icon_path and os.path.isfile(old_icon_path) and os.path.getsize(old_icon_path) > 0
                 )
+                # 旧 APP 即使使用手动图标，只要元数据缺失，也要重新读取 IPA 补齐。
+                metadata_missing = (
+                    not str(app.get("bundleID") or "").strip()
+                    or not str(app.get("version") or "").strip()
+                    or not app.get("size")
+                )
             else:
                 icon_missing = mode == "auto" and not icon_url
-            if not icon_missing:
+                metadata_missing = False
+            if not icon_missing and not metadata_missing:
                 continue
 
         if platform == "iOS":
