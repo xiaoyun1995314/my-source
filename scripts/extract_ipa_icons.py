@@ -293,7 +293,10 @@ def process_json(json_path, platform):
     for index, app in enumerate(apps):
         mode = str(app.get("iconMode") or "").lower()
         icon_url = str(app.get("iconURL") or "").strip()
+        # 已经生成过自动图标的条目无需每次 push 都重新下载大型 IPA。
         if mode != "auto" and icon_url:
+            continue
+        if mode == "auto" and "/icons/auto-" in icon_url:
             continue
         package_url = str(app.get("downloadURL") or "").strip()
         suffix = ".ipa" if platform == "iOS" else ".apk"
