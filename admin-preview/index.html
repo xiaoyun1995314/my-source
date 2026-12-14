@@ -217,7 +217,7 @@
     <label>应用描述</label>
     <textarea id="f_desc" placeholder="应用简介"></textarea>
     <div class="row">
-      <div><label>开发者</label><input id="f_dev" value="訫云科技"></div>
+      <div><label>APP来源</label><input id="f_dev" value="訫云科技"></div>
       <div><label>分类（可输入新分类，或从下面已有分类选）</label>
         <input id="f_cat" oninput="renderCats()" placeholder="如：工具杂项">
         <div class="catsel" style="margin-top:8px">
@@ -492,7 +492,7 @@ function renderList(){
         ${a.iconURL?`<img class="thumb" src="${esc(a.iconURL)}" onerror="this.style.visibility='hidden'">`:'<div class="thumb"></div>'}
         <div class="app-info">
           <b>${esc(a.name)}</b>
-          <span>v${esc(a.version||'')} · ${esc(a.developerName||'')} · ${esc(a.category||'未分类')}</span>
+          <span>v${esc(a.version||'')} · 来源：${esc(a.developerName||'')} · ${esc(a.category||'未分类')}</span>
         </div>
       </div>
       <div class="app-btns">
