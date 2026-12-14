@@ -548,7 +548,7 @@
       "description": "✅官替版，登录方式：找回账号，刷人脸登录\n注入插件：抖音助手、dyyy、Yuki\n增强功能：无水印下载视频图片、消息防撤回、屏蔽在线状态、屏蔽聊天已读、阻止仅看一次、隐藏好友聊天、显示进度条、作品显示时间和归属地、猜拳骰子作弊、秒过广告、等等",
       "versionDescription": "✅官替版，登录方式：找回账号，刷人脸登录\n注入插件：抖音助手、dyyy、Yuki\n增强功能：无水印下载视频图片、消息防撤回、屏蔽在线状态、屏蔽聊天已读、阻止仅看一次、隐藏好友聊天、显示进度条、作品显示时间和归属地、猜拳骰子作弊、秒过广告、等等",
       "developerName": "",
-      "category": "社交软件-工具",
+      "category": "工具软件-iOS",
       "screenshots": [],
       "permissions": []
     },
@@ -563,7 +563,7 @@
       "description": "✅多开版（修复登录）\n登录方式：找回账号，刷人脸登录\n注入抖音助手和抖音豆包\n无水印下载视频和图片，长按文案复制，去除广告，自动播放下一个视频，保存评论区图片，等等",
       "versionDescription": "✅多开版（修复登录）\n登录方式：找回账号，刷人脸登录\n注入抖音助手和抖音豆包\n无水印下载视频和图片，长按文案复制，去除广告，自动播放下一个视频，保存评论区图片，等等",
       "developerName": "",
-      "category": "社交软件-工具",
+      "category": "工具软件-iOS",
       "screenshots": [],
       "permissions": []
     },
@@ -594,7 +594,7 @@
       "description": "✅注入BH插件，功能在设置中打开\n✅正常登陆/点赞/收藏/关注/观看直播｜下载视频/图片无水印\n\n✅说明：首次进入如果没网，打开设置，在第一个BHTikTok Plus选择国家区域，设置地区即可恢复",
       "versionDescription": "✅注入BH插件，功能在设置中打开\n✅正常登陆/点赞/收藏/关注/观看直播｜下载视频/图片无水印\n\n✅说明：首次进入如果没网，打开设置，在第一个BHTikTok Plus选择国家区域，设置地区即可恢复",
       "developerName": "",
-      "category": "社交软件-工具",
+      "category": "工具软件-iOS",
       "screenshots": [],
       "permissions": []
     },
@@ -609,7 +609,7 @@
       "description": "双指长按打开功能菜单\n\n✅去广告/真后台、多开自行修改Bundle Identifier",
       "versionDescription": "双指长按打开功能菜单\n\n✅去广告/真后台、多开自行修改Bundle Identifier",
       "developerName": "",
-      "category": "社交软件-工具",
+      "category": "工具软件-iOS",
       "screenshots": [],
       "permissions": []
     },
@@ -624,7 +624,7 @@
       "description": "✅修改机型 | 消息防撤回 | 语音包/闪照 | 更多功能自测\n\n✅要求系统iOS15或更高版本，插件设置在辅助功能界面的右上角",
       "versionDescription": "✅修改机型 | 消息防撤回 | 语音包/闪照 | 更多功能自测\n\n✅要求系统iOS15或更高版本，插件设置在辅助功能界面的右上角",
       "developerName": "",
-      "category": "社交软件-工具",
+      "category": "工具软件-iOS",
       "screenshots": [],
       "permissions": []
     },
@@ -682,7 +682,7 @@
       "icon": "https://xiaoyun1995314.github.io/my-source/icons/ios.png"
     },
     {
-      "name": "社交软件-工具",
+      "name": "工具软件-iOS",
       "icon": "https://xiaoyun1995314.github.io/my-source/icons/ios.png"
     },
     {
