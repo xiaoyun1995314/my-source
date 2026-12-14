@@ -672,7 +672,7 @@ async function commitFile(message){
 
 async function submitApp(){
   const entry=readForm();
-  if(!entry.name||!entry.downloadURL||!entry.version){ showStatus('err','名称、版本、下载链接为必填','listStatus'); return; }
+  if(!entry.name||!entry.downloadURL){ showStatus('err','名称和下载链接为必填；版本号、Bundle ID 和大小可由 IPA 自动读取','listStatus'); return; }
   try{
     showStatus('ok','正在提交 ...','listStatus');
     if(!jsonData) await fetchFile();
