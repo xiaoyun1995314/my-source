@@ -230,14 +230,15 @@
     <textarea id="f_desc" placeholder="应用简介"></textarea>
     <div class="row">
       <div><label>开发者</label><input id="f_dev" value="訫云科技"></div>
-      <div><label>分类（可输入新分类，或从下面已有分类选）</label>
-        <input id="f_cat" oninput="renderCats()" placeholder="如：工具杂项">
+      <div><label>所属分类（支持多选，也可输入新分类）</label>
+        <input id="f_cat" oninput="renderCats()" placeholder="输入分类名称，多个分类用逗号分隔">
         <div class="catsel" style="margin-top:8px">
           <button type="button" class="catsel-btn" onclick="toggleCatPick()">
-            <span id="catSelLabel">从已有分类选择</span><span class="catsel-arrow">▾</span>
+            <span id="catSelLabel">选择一个或多个分类</span><span class="catsel-arrow">▾</span>
           </button>
           <div id="catPick" class="catpick" style="display:none"></div>
         </div>
+        <p class="tip">一个 APP 可以同时出现在多个分类文件夹；数据只保存一份。</p>
       </div>
     </div>
     <label>截图 URL（每行一个，可选）</label>
@@ -569,7 +570,7 @@ function updateBulkSelectedCount(){const el=$('bulkSelectedCount');if(el)el.text
 function renderBulkCategoryOptions(){const sel=$('bulkCategory');if(!sel||!jsonData)return;const current=sel.value;const names=catNames();sel.innerHTML='<option value="">选择目标分类</option>'+names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');if(names.includes(current))sel.value=current;}
 function toggleAppSelection(i,checked){if(checked)selectedAppIndices.add(i);else selectedAppIndices.delete(i);updateBulkSelectedCount();}
 function toggleSelectVisible(checked){if(!jsonData)return;const kw=($('f_search').value||'').toLowerCase();jsonData.apps.forEach((a,i)=>{const match=!kw||(a.name||'').toLowerCase().includes(kw)||(a.bundleID||'').toLowerCase().includes(kw);if(match){if(checked)selectedAppIndices.add(i);else selectedAppIndices.delete(i);}});renderList();}
-async function bulkAssignCategory(){const indices=[...selectedAppIndices].filter(i=>Number.isInteger(i)&&jsonData&&jsonData.apps[i]);const target=$('bulkCategory').value;if(!indices.length){showStatus('err','请先勾选要归类的 APP','listStatus');return;}if(!target){showStatus('err','请先选择目标分类','listStatus');return;}if(!confirm('确定将选中的 '+indices.length+' 个 APP 归类到「'+target+'」？'))return;try{showStatus('ok','正在批量归类 ...','listStatus');indices.forEach(i=>{jsonData.apps[i].category=target;});ensureCategories();if(!jsonData.categories.some(c=>(typeof c==='string'?c:c.name)===target))jsonData.categories.push({name:target,icon:'📁'});await commitFile('批量归类 '+indices.length+' 个应用到：'+target);selectedAppIndices.clear();await fetchFile();renderList();renderCats();renderBulkCategoryOptions();updateBulkSelectedCount();showStatus('ok','✅ 已将 '+indices.length+' 个 APP 归类到「'+target+'」','listStatus');}catch(e){showStatus('err','❌ '+e.message,'listStatus');}}
+async function bulkAssignCategory(){const indices=[...selectedAppIndices].filter(i=>Number.isInteger(i)&&jsonData&&jsonData.apps[i]);const target=$('bulkCategory').value;if(!indices.length){showStatus('err','请先勾选要归类的 APP','listStatus');return;}if(!target){showStatus('err','请先选择目标分类','listStatus');return;}if(!confirm('确定将选中的 '+indices.length+' 个 APP 归类到「'+target+'」？'))return;try{showStatus('ok','正在批量归类 ...','listStatus');indices.forEach(i=>{const a=jsonData.apps[i];const names=appCategories(a);if(!names.includes(target))names.push(target);a.categories=names;a.category=names[0]||target;});ensureCategories();if(!jsonData.categories.some(c=>(typeof c==='string'?c:c.name)===target))jsonData.categories.push({name:target,icon:'📁'});await commitFile('批量归类 '+indices.length+' 个应用到：'+target);selectedAppIndices.clear();await fetchFile();renderList();renderCats();renderBulkCategoryOptions();updateBulkSelectedCount();showStatus('ok','✅ 已将 '+indices.length+' 个 APP 归类到「'+target+'」','listStatus');}catch(e){showStatus('err','❌ '+e.message,'listStatus');}}
 async function bulkAssignDeveloper(){const indices=[...selectedAppIndices].filter(i=>Number.isInteger(i)&&jsonData&&jsonData.apps[i]);const developer=$('bulkDeveloper').value.trim();if(!indices.length){showStatus('err','请先勾选要修改的 APP','listStatus');return;}if(!developer){showStatus('err','请输入开发者名称','listStatus');return;}if(!confirm('确定将选中的 '+indices.length+' 个 APP 的开发者统一修改为「'+developer+'」？'))return;try{showStatus('ok','正在批量修改开发者 ...','listStatus');indices.forEach(i=>{jsonData.apps[i].developerName=developer;});await commitFile('批量修改 '+indices.length+' 个应用的开发者：'+developer);selectedAppIndices.clear();$('bulkDeveloper').value='';await fetchFile();renderList();updateBulkSelectedCount();showStatus('ok','✅ 已将 '+indices.length+' 个 APP 的开发者修改为「'+developer+'」','listStatus');}catch(e){showStatus('err','❌ '+e.message,'listStatus');}}
 function renderList(){
   const box=$('appList');
@@ -586,7 +587,7 @@ function renderList(){
         ${a.iconURL?`<img class="thumb" src="${esc(a.iconURL)}" onerror="this.style.visibility='hidden'">`:'<div class="thumb"></div>'}
         <div class="app-info">
           <b>${esc(a.name)}</b>
-          <span>v${esc(a.version||'')} · ${esc(a.developerName||'')} · ${esc(a.category||'未分类')} · ${a.iconMode==='auto'?'自动读取图标':'手动图标'}</span>
+          <span>v${esc(a.version||'')} · ${esc(a.developerName||'')} · ${esc(appCategories(a).join('、')||'未分类')} · ${a.iconMode==='auto'?'自动读取图标':'手动图标'}</span>
         </div>
       </div>
       <div class="app-btns">
@@ -614,7 +615,7 @@ function fillForm(a){
   $('f_download').value=a.downloadURL||'';
   $('f_desc').value=a.versionDescription||a.description||'';
   $('f_dev').value=a.developerName||'';
-  $('f_cat').value=a.category||'';
+  $('f_cat').value=appCategories(a).join('，');
   $('f_shots').value=(a.screenshots||[]).join('\n');
   $('f_perm').value=(a.permissions||[]).join(',');
 }
@@ -631,7 +632,8 @@ function readForm(){
     description:$('f_desc').value.trim()||$('f_name').value.trim(),
     versionDescription:$('f_desc').value.trim(),
     developerName:$('f_dev').value.trim(),
-    category:$('f_cat').value.trim()||'未分类',
+    category:(selectedFormCategories()[0]||'未分类'),
+    categories:(selectedFormCategories().length?selectedFormCategories():[$('f_cat').value.trim()||'未分类']),
     screenshots:$('f_shots').value.split('\n').map(s=>s.trim()).filter(Boolean),
     permissions:$('f_perm').value.split(/[,，]/).map(s=>s.trim()).filter(Boolean)
   };
@@ -769,7 +771,8 @@ async function bulkImport(){
         description:raw.description||raw.name,
         versionDescription:raw.versionDescription||raw.description||'',
         developerName:raw.developerName||'訫云科技',
-        category:raw.category||'Utilities',
+        category:(Array.isArray(raw.categories)&&raw.categories.length?raw.categories[0]:raw.category)||'Utilities',
+        categories:(Array.isArray(raw.categories)&&raw.categories.length?raw.categories:[raw.category||'Utilities']),
         screenshots:Array.isArray(raw.screenshots)?raw.screenshots:[],
         permissions:Array.isArray(raw.permissions)?raw.permissions:[]
       });
@@ -806,14 +809,22 @@ function ensureCategories(){
 const hiddenCats=new Set(JSON.parse(localStorage.getItem('hiddenCats')||'[]'));
 function saveHiddenCats(){localStorage.setItem('hiddenCats',JSON.stringify([...hiddenCats]));}
 // 汇总所有出现过的分类名：优先 categories 配置顺序，再追加应用里出现的新分类
+function appCategories(a){
+  const names=(Array.isArray(a.categories)?a.categories:[]).map(v=>String(v||'').trim()).filter(Boolean);
+  const legacy=String(a.category||'').trim();
+  if(!names.length&&legacy)names.push(legacy);else if(legacy&&!names.includes(legacy))names.unshift(legacy);
+  return [...new Set(names)];
+}
 function catNames(){
   ensureCategories();
-  const ordered=jsonData.categories.map(c=>typeof c==='string'?c:c.name);
+  const ordered=jsonData.categories.map(c=>typeof c==='string'?c:c.name).filter(Boolean);
   const extra=[];
   jsonData.apps.forEach(a=>{
-    const n=(a.category||'未分类').trim()||'未分类';
-    if(hiddenCats.has(n)) return;
-    if(!ordered.includes(n)&&!extra.includes(n)) extra.push(n);
+    const names=appCategories(a);
+    (names.length?names:['未分类']).forEach(n=>{
+      if(hiddenCats.has(n))return;
+      if(!ordered.includes(n)&&!extra.includes(n))extra.push(n);
+    });
   });
   return ordered.concat(extra);
 }
@@ -854,7 +865,7 @@ async function catIconEdit(name){
   }catch(e){showStatus('err','❌ '+e.message,'listStatus');}
 }
 function countInCat(name){
-  return jsonData.apps.filter(a=>(a.category||'未分类').trim()===name.trim()).length;
+  return jsonData.apps.filter(a=>appCategories(a).includes(name.trim())||(!appCategories(a).length&&name.trim()==='未分类')).length;
 }
 function renderCats(){
   const box=$('catList');
@@ -862,13 +873,12 @@ function renderCats(){
   const names=catNames();
   // 同步表单里的「已有分类点选按钮组」
   const pick=$('catPick');
-  const cur=($('f_cat').value||'').trim();
-  // 更新折叠按钮上显示的当前分类
+  const cur=selectedFormCategories();
   const lbl=$('catSelLabel');
-  if(lbl) lbl.textContent=cur||'从已有分类选择';
+  if(lbl)lbl.textContent=cur.length?'已选 '+cur.length+' 个分类：'+cur.join('、'):'选择一个或多个分类';
   if(pick){
     pick.innerHTML=names.length
-      ? names.map(n=>`<span class="chip ${n===cur?'sel':''}" onclick="pickCat('${esc(n)}')">${esc(n)}</span>`).join('')
+      ? names.map(n=>`<span class="chip ${cur.includes(n)?'sel':''}" onclick="pickCat('${esc(n)}')">${esc(n)}</span>`).join('')
       : '<span class="none">暂无已有分类，可在下方输入新分类名。</span>';
   }
   if(!names.length){box.innerHTML='<p class="tip">还没有应用，先在 ② 添加应用并填写「所属分类」，这里会自动生成文件夹。</p>';return;}
@@ -932,7 +942,11 @@ async function catRename(oldName){
     showStatus('ok','正在改名 ...','listStatus');
     if(!jsonData) await fetchFile();
     ensureCategories();
-    jsonData.apps.forEach(a=>{if((a.category||'未分类')===oldName)a.category=name;});
+    jsonData.apps.forEach(a=>{
+      const names=appCategories(a).map(v=>v===oldName?name:v);
+      if(names.length){a.categories=[...new Set(names)];a.category=a.categories[0];}
+      else if((a.category||'未分类')===oldName)a.category=name;
+    });
     // 同步 categories 配置里的名字（保留图标）
     jsonData.categories=jsonData.categories.map(c=>{
       if((typeof c==='string'?c:c.name)===oldName){
@@ -961,7 +975,9 @@ async function catClear(name){
     hiddenCats.add(nm); saveHiddenCats();
     // 把该类下文件全部归到「未分类」（trim 匹配，避免空格/全角删不掉）
     jsonData.apps.forEach(a=>{
-      if((a.category||'').trim()===nm) a.category='未分类';
+      const names=appCategories(a).filter(v=>v!==nm);
+      if(names.length){a.categories=names;a.category=names[0];}
+      else {a.categories=['未分类'];a.category='未分类';}
     });
     jsonData.categories=jsonData.categories.filter(c=>(typeof c==='string'?c:c.name).trim()!==nm);
     await commitFile(`清空分类：${nm}`);
@@ -1410,13 +1426,13 @@ function toggleCatPick(){
   if(sel) sel.classList.toggle('open',!open);
 }
 // 点选已有分类填入表单并收起
+function selectedFormCategories(){
+  return [...new Set(($('f_cat').value||'').split(/[,，、]/).map(v=>v.trim()).filter(Boolean))];
+}
 function pickCat(name){
-  $('f_cat').value=name;
+  const chosen=selectedFormCategories();
+  $('f_cat').value=(chosen.includes(name)?chosen.filter(v=>v!==name):chosen.concat(name)).join('，');
   renderCats();
-  const panel=$('catPick');
-  const sel=panel.closest('.catsel');
-  panel.style.display='none';
-  if(sel) sel.classList.remove('open');
 }
 
 // 手动新增分类文件夹，写入 categories
