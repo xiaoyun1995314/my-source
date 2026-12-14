@@ -489,6 +489,28 @@ function actionLink(a){
   return {label:visit?'访问':'下载',className:visit?'dl visit':'dl'};
 }
 
+// APP 图标加载失败时，先切换到 GitHub 原始文件地址；仍失败则显示默认图标。
+function appIconFallback(img){
+  if(!img.dataset.rawFallbackTried){
+    img.dataset.rawFallbackTried='1';
+    const src=img.getAttribute('src')||'';
+    const pagesPrefix='https://xiaoyun1995314.github.io/my-source/';
+    if(src.startsWith(pagesPrefix)){
+      img.src='https://raw.githubusercontent.com/xiaoyun1995314/my-source/refs/heads/main/'+src.slice(pagesPrefix.length);
+      return;
+    }
+    const cdnMatch=src.match(/^https:\/\/cdn\.jsdelivr\.net\/gh\/xiaoyun1995314\/my-source@[^/]+\/(.+)$/);
+    if(cdnMatch){
+      img.src='https://raw.githubusercontent.com/xiaoyun1995314/my-source/refs/heads/main/'+cdnMatch[1];
+      return;
+    }
+  }
+  const fallback=document.createElement('div');
+  fallback.className='fthumb fthumb-fallback';
+  fallback.textContent='📱';
+  img.replaceWith(fallback);
+}
+
 function renderAndroid(){
   const box=document.getElementById('list');
   const cr=document.getElementById('crumbs');
@@ -500,7 +522,7 @@ function renderAndroid(){
     const action=actionLink(a);
     return `
     <div class="file">
-      ${a.iconURL?`<img class="fthumb" src="${esc(a.iconURL)}" onerror="this.style.visibility='hidden'">`:'<div class="fthumb"></div>'}
+      ${a.iconURL?`<img class="fthumb" src="${esc(a.iconURL)}" onerror="appIconFallback(this)">`:'<div class="fthumb"></div>'}
       <div class="fbody">
         <div class="fname">${esc(a.name)}</div>
         <div class="fmeta">v${esc(a.version||'')} · ${fmtSize(a.size)}</div>
@@ -575,7 +597,7 @@ function render(){
     const action=actionLink(a);
     return `
     <div class="file">
-      ${a.iconURL?`<img class="fthumb" src="${esc(a.iconURL)}" onerror="this.style.visibility='hidden'">`:'<div class="fthumb"></div>'}
+      ${a.iconURL?`<img class="fthumb" src="${esc(a.iconURL)}" onerror="appIconFallback(this)">`:'<div class="fthumb"></div>'}
       <div class="fbody">
         <div class="fname">${esc(a.name)}</div>
         <div class="fmeta">v${esc(a.version||'')} · ${fmtSize(a.size)}</div>
