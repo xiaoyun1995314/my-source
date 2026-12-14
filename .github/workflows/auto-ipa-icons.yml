@@ -46,17 +46,38 @@ jobs:
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
           "$(go env GOPATH)/bin/carfile" --version
 
-      - name: Extract icons from IPA and APK files
+      - name: Extract and safely commit icons and metadata
         env:
           GITHUB_REPOSITORY: ${{ github.repository }}
-          GITHUB_REF_NAME: ${{ github.ref_name }}
-        run: python scripts/extract_ipa_icons.py
-
-      - name: Commit extracted icons
+          GITHUB_REF_NAME: main
         run: |
+          set -e
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add appstore.json android.json icons/
-          git diff --cached --quiet && exit 0
-          git commit -m "chore: 自动提取 IPA APK 图标 [skip ci]"
-          git push
+
+          # main 可能在 IPA 下载/解析期间有新提交。每次推送失败后，
+          # 都从最新 main 重新运行提取，避免旧数据覆盖后台刚保存的内容。
+          for attempt in 1 2 3; do
+            echo "第 ${attempt} 次尝试：同步最新 main 并提取"
+            git fetch origin main
+            git reset --hard origin/main
+
+            python scripts/extract_ipa_icons.py
+
+            git add appstore.json android.json icons/
+            if git diff --cached --quiet; then
+              echo "图标和元数据均已是最新，无需提交"
+              exit 0
+            fi
+
+            git commit -m "chore: 自动提取 IPA APK 图标和元数据 [skip ci]"
+            if git push origin HEAD:main; then
+              echo "自动提取结果已成功写回 main"
+              exit 0
+            fi
+
+            echo "推送时 main 再次更新，准备重新同步后重试"
+          done
+
+          echo "::error::连续 3 次无法写回 main，请检查并发提交"
+          exit 1
