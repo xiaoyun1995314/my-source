@@ -358,7 +358,7 @@ function renderStats(){
     const name=(typeof item==='string'?item:item&&item.name)||'未分类';
     if(String(name).trim()) cats.add(String(name).trim());
   });
-  apps.forEach(item=>{const name=String(item.category||'未分类').trim()||'未分类';cats.add(name);});
+  apps.forEach(item=>{const names=Array.isArray(item.categories)?item.categories:[];const valid=names.map(v=>String(v||'').trim()).filter(Boolean);const legacy=String(item.category||'').trim();if(!valid.length&&legacy)valid.push(legacy);else if(legacy&&!valid.includes(legacy))valid.unshift(legacy);(valid.length?valid:['未分类']).forEach(name=>cats.add(name));});
   document.getElementById('statApps').textContent=apps.length.toLocaleString('zh-CN');
   document.getElementById('statCats').textContent=cats.size.toLocaleString('zh-CN');
 }
@@ -473,7 +473,7 @@ function switchZone(z){
 
 // 网页入口显示「访问」，安装包或文件资源显示「下载」。
 function isWebEntry(a){
-  if((a.category||'').includes('网页入口')) return true;
+  if(appCategories(a).some(name=>name.includes('网页入口'))) return true;
   const url=(a.downloadURL||'').trim();
   if(/^nsk-sign:\/\/web\?/i.test(url)) return true;
   if(zone==='android'){
@@ -511,11 +511,18 @@ function renderAndroid(){
   }).join('');
 }
 
+function appCategories(a){
+  const names=(Array.isArray(a.categories)?a.categories:[]).map(v=>String(v||'').trim()).filter(Boolean);
+  const legacy=String(a.category||'').trim();
+  if(!names.length&&legacy)names.push(legacy);else if(legacy&&!names.includes(legacy))names.unshift(legacy);
+  return [...new Set(names)];
+}
 function appsIn(cat){
   const kw=(document.getElementById('searchBox').value||'').toLowerCase();
   return data.apps.filter(a=>{
-    if(cat && (a.category||'')!==cat) return false;
-    if(kw && !(a.name||'').toLowerCase().includes(kw) && !(a.category||'').toLowerCase().includes(kw)) return false;
+    const cats=appCategories(a);
+    if(cat&&!cats.includes(cat))return false;
+    if(kw&&!(a.name||'').toLowerCase().includes(kw)&&!cats.join(' ').toLowerCase().includes(kw))return false;
     return true;
   });
 }
@@ -536,8 +543,10 @@ function render(){
       if(!seen.has(name)){seen.add(name);folders.push({name,icon,cnt:appsIn(name).length});}
     });
     data.apps.forEach(a=>{
-      const name=(a.category||'未分类').trim()||'未分类';
-      if(!seen.has(name)){seen.add(name);folders.push({name,icon:'📁',cnt:appsIn(name).length});}
+      const names=appCategories(a);
+      (names.length?names:['未分类']).forEach(name=>{
+        if(!seen.has(name)){seen.add(name);folders.push({name,icon:'📁',cnt:appsIn(name).length});}
+      });
     });
     if(!folders.length){box.innerHTML='<div class="empty">暂无资源，请到后台添加。</div>';return;}
     const ficonHtml=ic=>{
