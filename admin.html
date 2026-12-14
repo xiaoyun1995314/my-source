@@ -587,7 +587,7 @@ function renderList(){
         ${a.iconURL?`<img class="thumb" src="${esc(a.iconURL)}" onerror="this.style.visibility='hidden'">`:'<div class="thumb"></div>'}
         <div class="app-info">
           <b>${esc(a.name)}</b>
-          <span>v${esc(a.version||'')} · 来源：${esc(a.developerName||'')} · ${esc(appCategories(a).join('、')||'未分类')} · ${a.iconMode==='auto'?'自动读取图标':'手动图标'}</span>
+          <span>v${esc(a.version||'')} · APP来源：${esc(a.developerName||'')} · ${esc(appCategories(a).join('、')||'未分类')} · ${a.iconMode==='auto'?'自动读取图标':'手动图标'}</span>
         </div>
       </div>
       <div class="app-btns">
