@@ -50,6 +50,10 @@
   .file .fname{font-size:17.5px;font-weight:900;overflow-wrap:anywhere}
   .file .fmeta{font-size:14.5px;font-weight:700;color:#333;margin-top:2px}
   .file .fdesc{white-space:pre-line;overflow-wrap:anywhere;line-height:1.55;margin-top:5px}
+  .file .fdesc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden;white-space:pre-line;overflow-wrap:anywhere;line-height:1.55;margin-top:5px}
+  .file .fdesc-wrap.expanded .fdesc{-webkit-line-clamp:unset;display:block;overflow:visible}
+  .file .desc-toggle{display:none;margin-top:5px;padding:2px 0;border:0;background:none;color:#8fc3ff;font-size:13px;font-weight:800;cursor:pointer}
+  .file .fdesc-wrap.has-more .desc-toggle{display:inline-block}
   .file .dl{flex-shrink:0;border:0;border-radius:10px;background:#34a06a;color:#fff;font-size:15px;font-weight:800;padding:10px 16px;cursor:pointer;text-decoration:none;white-space:nowrap}
   .empty{padding:24px;text-align:center;font-size:16px;font-weight:700;color:#333}
   .search{width:100%;background:rgba(255,255,255,.55);border:1px solid rgba(0,0,0,.2);border-radius:12px;padding:12px 14px;font-size:16px;font-weight:700;color:#000;margin-bottom:12px}
@@ -526,11 +530,28 @@ function renderAndroid(){
       <div class="fbody">
         <div class="fname">${esc(a.name)}</div>
         <div class="fmeta">v${esc(a.version||'')} · ${fmtSize(a.size)}</div>
-        ${a.description?`<div class="fmeta">${esc(a.description)}</div>`:''}
+        ${a.description?`<div class="fdesc-wrap"><div class="fdesc">${esc(a.description)}</div><button class="desc-toggle" type="button" onclick="toggleDescription(this)">展开</button></div>`:''}
       </div>
       <a class="${action.className}" href="${esc(a.downloadURL)}" target="_blank" rel="noopener">${action.label}</a>
     </div>`;
   }).join('');
+  initDescriptionExpand(box);
+}
+
+function initDescriptionExpand(root){
+  if(!root)return;
+  root.querySelectorAll('.fdesc-wrap').forEach(wrap=>{
+    const desc=wrap.querySelector('.fdesc');
+    const button=wrap.querySelector('.desc-toggle');
+    if(!desc||!button)return;
+    wrap.classList.toggle('has-more',desc.scrollHeight>desc.clientHeight+1);
+  });
+}
+function toggleDescription(button){
+  const wrap=button&&button.parentElement;
+  if(!wrap)return;
+  const expanded=wrap.classList.toggle('expanded');
+  button.textContent=expanded?'收起':'展开';
 }
 
 function appCategories(a){
@@ -601,11 +622,12 @@ function render(){
       <div class="fbody">
         <div class="fname">${esc(a.name)}</div>
         <div class="fmeta">v${esc(a.version||'')} · ${fmtSize(a.size)}</div>
-        ${a.description?'<div class="fmeta fdesc">'+esc(a.description)+'</div>':''}
+        ${a.description?'<div class="fdesc-wrap"><div class="fdesc">'+esc(a.description)+'</div><button class="desc-toggle" type="button" onclick="toggleDescription(this)">展开</button></div>':''}
       </div>
       <a class="${action.className}" href="${esc(a.downloadURL)}" target="_blank" rel="noopener">${action.label}</a>
     </div>`;
   }).join('');
+  initDescriptionExpand(box);
 }
 
 function openCat(name){currentCat=name;render();window.scrollTo({top:0});}
