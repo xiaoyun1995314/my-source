@@ -504,20 +504,20 @@
       "name": "訫云助手-APP降级",
       "bundleID": "com.xinyun.app",
       "version": "2.8.1",
-      "versionDate": "2026-11-27",
+      "versionDate": "2026-12-14",
       "size": 55469670,
       "iconURL": "https://cdn.jsdelivr.net/gh/xiaoyun1995314/my-source@main/icons/ios.png",
+      "iconMode": "manual",
       "downloadURL": "https://github.com/xiaoyun1995314/APP/releases/download/v2.8.1/xinyun-v2.8.1.ipa",
       "description": "✅证书可用ipa下载-降级\n✅APP砸壳-解密-安装",
       "versionDescription": "✅证书可用ipa下载-降级\n✅APP砸壳-解密-安装",
       "developerName": "訫云资源",
-      "category": "ipa插件-iOS",
-      "screenshots": [],
-      "permissions": [],
+      "category": "工具软件-iOS",
       "categories": [
-        "ipa插件-iOS",
         "工具软件-iOS"
-      ]
+      ],
+      "screenshots": [],
+      "permissions": []
     },
     {
       "name": "红果漫剧-7.4.7净化广告",
