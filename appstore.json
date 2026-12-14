@@ -642,6 +642,22 @@
       "category": "影视软件-工具",
       "screenshots": [],
       "permissions": []
+    },
+    {
+      "name": "防窥",
+      "bundleID": "",
+      "version": "2.0.0",
+      "versionDate": "2026-12-14",
+      "size": 20866662,
+      "iconURL": "",
+      "iconMode": "auto",
+      "downloadURL": "https://id5x6hjjd52bk0.1yunpan.com/%E9%98%B2%E7%AA%A5_2.0.0_%E8%A8%AB%E4%BA%91%E8%B5%84%E6%BA%90.ipa",
+      "description": "防窥",
+      "versionDescription": "",
+      "developerName": "訫云科技",
+      "category": "社交软件-工具",
+      "screenshots": [],
+      "permissions": []
     }
   ],
   "categories": [
