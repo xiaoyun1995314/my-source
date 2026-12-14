@@ -292,6 +292,34 @@ def extract_apk_icon(package_path):
     raise ValueError("未找到 APK 图标资源；部分自适应图标或特殊资源暂不支持")
 
 
+def previous_apps(json_path):
+    """读取触发本次工作流前的 JSON，用于识别新增 APP 或 IPA 地址变更。"""
+    try:
+        old_path = "HEAD^:" + os.path.relpath(json_path, ROOT)
+        result = subprocess.run(
+            ["git", "show", old_path],
+            cwd=ROOT, capture_output=True, text=True, check=True
+        )
+        old_data = json.loads(result.stdout)
+        return old_data.get("apps", []) if isinstance(old_data, dict) else []
+    except Exception:
+        return []
+
+
+def find_previous_app(app, old_apps):
+    """优先按 Bundle ID，其次按名称匹配旧 APP。"""
+    bundle_id = str(app.get("bundleID") or "").strip().lower()
+    name = str(app.get("name") or "").strip().lower()
+    for old in old_apps:
+        old_bundle = str(old.get("bundleID") or "").strip().lower()
+        old_name = str(old.get("name") or "").strip().lower()
+        if bundle_id and old_bundle and bundle_id == old_bundle:
+            return old
+        if name and old_name and name == old_name:
+            return old
+    return None
+
+
 def process_json(json_path, platform):
     if not os.path.exists(json_path):
         print(f"{platform}: 文件不存在，跳过")
@@ -301,6 +329,7 @@ def process_json(json_path, platform):
     apps = data.get("apps", []) if isinstance(data, dict) else []
     changed = False
     failures = []
+    old_apps = previous_apps(json_path)
 
     for index, app in enumerate(apps):
         mode = str(app.get("iconMode") or "").lower()
@@ -308,6 +337,21 @@ def process_json(json_path, platform):
         package_url = str(app.get("downloadURL") or "").strip()
         suffix = ".ipa" if platform == "iOS" else ".apk"
         label = app.get("name") or f"{platform} 应用 {index + 1}"
+
+        # 已存在的 APP 只有安装包下载地址改变，才重新下载解析；新增 APP 自动解析。
+        old_app = find_previous_app(app, old_apps)
+        is_new_or_url_changed = old_app is None or str(old_app.get("downloadURL") or "").strip() != package_url
+        if not is_new_or_url_changed:
+            if platform == "iOS":
+                old_icon_match = re.search(r"/icons/(auto-[^/?#]+\\.png)", icon_url)
+                old_icon_path = os.path.join(ICON_DIR, old_icon_match.group(1)) if old_icon_match else ""
+                icon_missing = mode == "auto" and not (
+                    old_icon_path and os.path.isfile(old_icon_path) and os.path.getsize(old_icon_path) > 0
+                )
+            else:
+                icon_missing = mode == "auto" and not icon_url
+            if not icon_missing:
+                continue
 
         if platform == "iOS":
             auto_match = re.search(r"/icons/(auto-[^/?#]+\.png)", icon_url)
@@ -346,13 +390,14 @@ def process_json(json_path, platform):
             if platform == "iOS":
                 metadata = extract_ipa_metadata(temp_path)
                 actual_size = os.path.getsize(temp_path)
-                if metadata["bundleID"] and app.get("bundleID") != metadata["bundleID"]:
+                # 自动读取只补齐空字段；用户手动填写的值始终优先保留。
+                if metadata["bundleID"] and not str(app.get("bundleID") or "").strip():
                     app["bundleID"] = metadata["bundleID"]
                     changed = True
-                if metadata["version"] and app.get("version") != metadata["version"]:
+                if metadata["version"] and not str(app.get("version") or "").strip():
                     app["version"] = metadata["version"]
                     changed = True
-                if app.get("size") != actual_size:
+                if not app.get("size"):
                     app["size"] = actual_size
                     changed = True
                 print(f"  IPA 信息：版本={metadata['version'] or '未读取'}，Bundle ID={metadata['bundleID'] or '未读取'}，大小={actual_size} bytes")
@@ -389,16 +434,49 @@ def process_json(json_path, platform):
             file.write("\n")
     return changed, failures
 
+def remove_orphan_auto_icons():
+    """只清理不再被任何 APP 引用的自动提取图标，不碰手动上传图标。"""
+    referenced = set()
+    for json_name in ("appstore.json", "android.json"):
+        path = os.path.join(ROOT, json_name)
+        if not os.path.exists(path):
+            continue
+        try:
+            with open(path, "r", encoding="utf-8") as file:
+                data = json.load(file)
+            apps = data.get("apps", []) if isinstance(data, dict) else []
+            for app in apps:
+                match = re.search(r"/icons/(auto-[^/?#]+\\.png)", str(app.get("iconURL") or ""))
+                if match:
+                    referenced.add(match.group(1))
+        except Exception as error:
+            print(f"无法读取 {json_name}，为安全起见跳过图标清理：{error}")
+            return False
+
+    removed = 0
+    if os.path.isdir(ICON_DIR):
+        for filename in os.listdir(ICON_DIR):
+            if filename.startswith("auto-") and filename.endswith(".png") and filename not in referenced:
+                try:
+                    os.remove(os.path.join(ICON_DIR, filename))
+                    removed += 1
+                except OSError as error:
+                    print(f"清理旧图标失败 {filename}：{error}")
+    print(f"旧自动图标清理：删除 {removed} 个未被引用的文件")
+    return removed > 0
+
+
 def main():
     if not OWNER or not REPO:
         raise RuntimeError("无法识别 GitHub 仓库")
     ios_changed, ios_failures = process_json(os.path.join(ROOT, "appstore.json"), "iOS")
     android_changed, android_failures = process_json(os.path.join(ROOT, "android.json"), "Android")
+    icons_cleaned = remove_orphan_auto_icons()
     failures = ios_failures + android_failures
     print(
         f"处理完成：iOS={'有更新' if ios_changed else '无更新'}，"
         f"Android={'有更新' if android_changed else '无更新'}，"
-        f"失败={len(failures)}"
+        f"旧图标清理={'有' if icons_cleaned else '无'}，失败={len(failures)}"
     )
     if failures:
         print("以下条目未能完整处理（已成功读取的元数据仍会保存）：")
