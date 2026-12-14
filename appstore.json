@@ -672,6 +672,9 @@
       "versionDescription": "❇️ 解锁永久会员\n❇️拦截猫是一款专注于 AI 离线垃圾短信和骚扰电话过滤的工具类应用",
       "developerName": "訫云资源",
       "category": "工具软件-iOS",
+      "categories": [
+        "工具软件-iOS"
+      ],
       "screenshots": [],
       "permissions": []
     }
