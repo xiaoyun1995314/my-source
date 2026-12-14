@@ -658,6 +658,22 @@
       "category": "社交软件-工具",
       "screenshots": [],
       "permissions": []
+    },
+    {
+      "name": "拦截猫",
+      "bundleID": "",
+      "version": "",
+      "versionDate": "2026-12-14",
+      "size": 0,
+      "iconURL": "",
+      "iconMode": "auto",
+      "downloadURL": "https://id5x6hjjd52bk0.1yunpan.com/%E6%8B%A6%E6%88%AA%E7%8C%AB_1.6.27_%E8%A8%AB%E4%BA%91%E8%B5%84%E6%BA%90.ipa",
+      "description": "❇️ 解锁永久会员\n❇️拦截猫是一款专注于 AI 离线垃圾短信和骚扰电话过滤的工具类应用",
+      "versionDescription": "❇️ 解锁永久会员\n❇️拦截猫是一款专注于 AI 离线垃圾短信和骚扰电话过滤的工具类应用",
+      "developerName": "訫云资源",
+      "category": "未分类",
+      "screenshots": [],
+      "permissions": []
     }
   ],
   "categories": [
