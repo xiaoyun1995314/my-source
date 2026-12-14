@@ -229,7 +229,7 @@
     <label>应用描述</label>
     <textarea id="f_desc" placeholder="应用简介"></textarea>
     <div class="row">
-      <div><label>开发者</label><input id="f_dev" value="訫云科技"></div>
+      <div><label>APP来源</label><input id="f_dev" value="訫云科技"></div>
       <div><label>所属分类（支持多选，也可输入新分类）</label>
         <input id="f_cat" oninput="renderCats()" placeholder="输入分类名称，多个分类用逗号分隔">
         <div class="catsel" style="margin-top:8px">
@@ -263,7 +263,7 @@
     <label>搜索（名称 / 包名）</label>
     <input id="f_search" oninput="renderList()" placeholder="输入关键词过滤">
     <button class="ghost" onclick="exportBackup()">导出备份 appstore.json</button>
-    <div class="bulk-category-tools"><div class="bulk-category-actions"><button type="button" class="sm ghost" onclick="toggleSelectVisible(true)">全选当前筛选结果</button><button type="button" class="sm ghost" onclick="toggleSelectVisible(false)">取消全选</button><span id="bulkSelectedCount">已选 0 个</span></div><div class="bulk-category-actions"><select id="bulkCategory" aria-label="批量归类目标分类"><option value="">选择目标分类</option></select><button type="button" class="sm" onclick="bulkAssignCategory()">批量归类</button></div><div class="bulk-category-actions" style="margin-top:10px"><input id="bulkDeveloper" type="text" placeholder="输入统一的开发者名称" aria-label="批量修改开发者名称"><button type="button" class="sm" onclick="bulkAssignDeveloper()">批量修改开发者</button></div><p class="tip" style="margin:4px 0 0">勾选多个 APP 后可统一修改分类或开发者；批量修改开发者只改所选 APP 的开发者名称，不影响其他信息。</p></div>
+    <div class="bulk-category-tools"><div class="bulk-category-actions"><button type="button" class="sm ghost" onclick="toggleSelectVisible(true)">全选当前筛选结果</button><button type="button" class="sm ghost" onclick="toggleSelectVisible(false)">取消全选</button><span id="bulkSelectedCount">已选 0 个</span></div><div class="bulk-category-actions"><select id="bulkCategory" aria-label="批量归类目标分类"><option value="">选择目标分类</option></select><button type="button" class="sm" onclick="bulkAssignCategory()">批量归类</button></div><div class="bulk-category-actions" style="margin-top:10px"><input id="bulkDeveloper" type="text" placeholder="输入统一的APP来源" aria-label="批量修改APP来源"><button type="button" class="sm" onclick="bulkAssignDeveloper()">批量修改APP来源</button></div><p class="tip" style="margin:4px 0 0">勾选多个 APP 后可统一修改分类或APP来源；批量修改APP来源只修改所选 APP 的来源信息，不影响其他信息。</p></div>
     <p class="tip" style="line-height:1.8;margin-bottom:8px">可直接填写每个 APP 的排序位置（从 1 开始），数字越小越靠前；点击「设置」后自动保存。后台统一使用数字排序，不再提供上下移动或置顶排序。</p>
     <div id="appList" style="margin-top:10px"><p class="tip">点上方「读取现有应用列表」加载。</p></div>
   </details>
@@ -571,7 +571,7 @@ function renderBulkCategoryOptions(){const sel=$('bulkCategory');if(!sel||!jsonD
 function toggleAppSelection(i,checked){if(checked)selectedAppIndices.add(i);else selectedAppIndices.delete(i);updateBulkSelectedCount();}
 function toggleSelectVisible(checked){if(!jsonData)return;const kw=($('f_search').value||'').toLowerCase();jsonData.apps.forEach((a,i)=>{const match=!kw||(a.name||'').toLowerCase().includes(kw)||(a.bundleID||'').toLowerCase().includes(kw);if(match){if(checked)selectedAppIndices.add(i);else selectedAppIndices.delete(i);}});renderList();}
 async function bulkAssignCategory(){const indices=[...selectedAppIndices].filter(i=>Number.isInteger(i)&&jsonData&&jsonData.apps[i]);const target=$('bulkCategory').value;if(!indices.length){showStatus('err','请先勾选要归类的 APP','listStatus');return;}if(!target){showStatus('err','请先选择目标分类','listStatus');return;}if(!confirm('确定将选中的 '+indices.length+' 个 APP 归类到「'+target+'」？'))return;try{showStatus('ok','正在批量归类 ...','listStatus');indices.forEach(i=>{const a=jsonData.apps[i];const names=appCategories(a);if(!names.includes(target))names.push(target);a.categories=names;a.category=names[0]||target;});ensureCategories();if(!jsonData.categories.some(c=>(typeof c==='string'?c:c.name)===target))jsonData.categories.push({name:target,icon:'📁'});await commitFile('批量归类 '+indices.length+' 个应用到：'+target);selectedAppIndices.clear();await fetchFile();renderList();renderCats();renderBulkCategoryOptions();updateBulkSelectedCount();showStatus('ok','✅ 已将 '+indices.length+' 个 APP 归类到「'+target+'」','listStatus');}catch(e){showStatus('err','❌ '+e.message,'listStatus');}}
-async function bulkAssignDeveloper(){const indices=[...selectedAppIndices].filter(i=>Number.isInteger(i)&&jsonData&&jsonData.apps[i]);const developer=$('bulkDeveloper').value.trim();if(!indices.length){showStatus('err','请先勾选要修改的 APP','listStatus');return;}if(!developer){showStatus('err','请输入开发者名称','listStatus');return;}if(!confirm('确定将选中的 '+indices.length+' 个 APP 的开发者统一修改为「'+developer+'」？'))return;try{showStatus('ok','正在批量修改开发者 ...','listStatus');indices.forEach(i=>{jsonData.apps[i].developerName=developer;});await commitFile('批量修改 '+indices.length+' 个应用的开发者：'+developer);selectedAppIndices.clear();$('bulkDeveloper').value='';await fetchFile();renderList();updateBulkSelectedCount();showStatus('ok','✅ 已将 '+indices.length+' 个 APP 的开发者修改为「'+developer+'」','listStatus');}catch(e){showStatus('err','❌ '+e.message,'listStatus');}}
+async function bulkAssignDeveloper(){const indices=[...selectedAppIndices].filter(i=>Number.isInteger(i)&&jsonData&&jsonData.apps[i]);const developer=$('bulkDeveloper').value.trim();if(!indices.length){showStatus('err','请先勾选要修改的 APP','listStatus');return;}if(!developer){showStatus('err','请输入开发者名称','listStatus');return;}if(!confirm('确定将选中的 '+indices.length+' 个 APP 的APP来源统一修改为「'+developer+'」？'))return;try{showStatus('ok','正在批量修改APP来源 ...','listStatus');indices.forEach(i=>{jsonData.apps[i].developerName=developer;});await commitFile('批量修改 '+indices.length+' 个应用的APP来源：'+developer);selectedAppIndices.clear();$('bulkDeveloper').value='';await fetchFile();renderList();updateBulkSelectedCount();showStatus('ok','✅ 已将 '+indices.length+' 个 APP 的APP来源修改为「'+developer+'」','listStatus');}catch(e){showStatus('err','❌ '+e.message,'listStatus');}}
 function renderList(){
   const box=$('appList');
   renderBulkCategoryOptions();
@@ -587,7 +587,7 @@ function renderList(){
         ${a.iconURL?`<img class="thumb" src="${esc(a.iconURL)}" onerror="this.style.visibility='hidden'">`:'<div class="thumb"></div>'}
         <div class="app-info">
           <b>${esc(a.name)}</b>
-          <span>v${esc(a.version||'')} · ${esc(a.developerName||'')} · ${esc(appCategories(a).join('、')||'未分类')} · ${a.iconMode==='auto'?'自动读取图标':'手动图标'}</span>
+          <span>v${esc(a.version||'')} · 来源：${esc(a.developerName||'')} · ${esc(appCategories(a).join('、')||'未分类')} · ${a.iconMode==='auto'?'自动读取图标':'手动图标'}</span>
         </div>
       </div>
       <div class="app-btns">
