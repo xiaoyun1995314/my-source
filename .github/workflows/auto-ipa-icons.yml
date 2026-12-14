@@ -2,7 +2,7 @@ name: 自动读取 IPA 和 APK 应用图标
 
 on:
   push:
-    branches: [main]
+    branches: [main, fix/auto-ipa-icon-extraction]
     paths:
       - "appstore.json"
       - "android.json"
