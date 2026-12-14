@@ -80,7 +80,10 @@
       "developerName": "訫云资源",
       "category": "微信系列-插件",
       "screenshots": [],
-      "permissions": []
+      "permissions": [],
+      "categories": [
+        "微信系列-插件"
+      ]
     },
     {
       "name": "主题版凡尔赛授权码购买",
@@ -509,7 +512,10 @@
       "developerName": "訫云资源",
       "category": "微信系列-插件",
       "screenshots": [],
-      "permissions": []
+      "permissions": [],
+      "categories": [
+        "微信系列-插件"
+      ]
     },
     {
       "name": "GitHub",
