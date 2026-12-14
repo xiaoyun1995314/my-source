@@ -229,7 +229,7 @@
     <label>应用描述</label>
     <textarea id="f_desc" placeholder="应用简介"></textarea>
     <div class="row">
-      <div><label>APP来源</label><input id="f_dev" value="訫云科技"></div>
+      <div><label>APP来源</label><input id="f_dev" value="訫云资源"></div>
       <div><label>所属分类（支持多选，也可输入新分类）</label>
         <input id="f_cat" oninput="renderCats()" placeholder="输入分类名称，多个分类用逗号分隔">
         <div class="catsel" style="margin-top:8px">
@@ -770,7 +770,7 @@ async function bulkImport(){
         downloadURL:raw.downloadURL,
         description:raw.description||raw.name,
         versionDescription:raw.versionDescription||raw.description||'',
-        developerName:raw.developerName||'訫云科技',
+        developerName:raw.developerName||'訫云资源',
         category:(Array.isArray(raw.categories)&&raw.categories.length?raw.categories[0]:raw.category)||'Utilities',
         categories:(Array.isArray(raw.categories)&&raw.categories.length?raw.categories:[raw.category||'Utilities']),
         screenshots:Array.isArray(raw.screenshots)?raw.screenshots:[],
