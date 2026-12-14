@@ -30,20 +30,20 @@
       "name": "ipazs",
       "bundleID": "app.local.ipazs",
       "version": "2.5.1",
-      "versionDate": "2026-12-14T23:37:20.211Z",
-      "size": 53166462,
+      "versionDate": "2026-12-14",
+      "size": 53162803,
       "iconURL": "https://id5x6hjjd52bk0.1yunpan.com/iOS.png",
+      "iconMode": "manual",
       "downloadURL": "https://github.com/xiaoyun1995314/ipazs/releases/download/v2.5.1/ipazs-2.5.1.ipa",
-      "description": "ipazs 是一款面向 iOS / iPadOS 的应用管理与侧载工具，集成 App Store 应用搜索、购买记录同步与下架应用找回、TestFlight 测试应用管理、第三方软件源、下载任务管理、IPA 解密、签名与安装等功能。支持 iOS / iPadOS 16 及以上系统。",
+      "description": "ipazs 2.5.1 更新内容（Build 50）\n\n本次版本继续完善软件源展示、地区信息与签名中心稳定性。软件源 APP 介绍默认显示五行并支持展开；商店地区显示本地化名称与地区旗帜；移除导致签名高级设置闪退的液态玻璃强制修改逻辑；同时优化 IPA 导入、插件提取、ZIP 管理及包内图片预览。\n\n系统要求：iOS / iPadOS 16.0 或更高版本。\n安装说明：IPA 为未签名安装包，请使用自己的签名工具签名后安装。",
       "versionDescription": "ipazs 2.5.1 更新内容（Build 50）\n\n本次版本继续完善软件源展示、地区信息与签名中心稳定性。软件源 APP 介绍默认显示五行并支持展开；商店地区显示本地化名称与地区旗帜；移除导致签名高级设置闪退的液态玻璃强制修改逻辑；同时优化 IPA 导入、插件提取、ZIP 管理及包内图片预览。\n\n系统要求：iOS / iPadOS 16.0 或更高版本。\n安装说明：IPA 为未签名安装包，请使用自己的签名工具签名后安装。",
       "developerName": "訫云资源",
-      "category": "ipa插件-iOS",
-      "screenshots": [],
-      "permissions": [],
+      "category": "工具软件-iOS",
       "categories": [
-        "ipa插件-iOS",
         "工具软件-iOS"
-      ]
+      ],
+      "screenshots": [],
+      "permissions": []
     },
     {
       "name": "红果短剧-7.4.7净化广告",
