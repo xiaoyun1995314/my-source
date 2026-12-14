@@ -29,6 +29,11 @@
   .err{background:rgba(58,29,29,.85);color:#f08a8a;display:block}
   .row{display:flex;gap:10px;min-width:0;flex-wrap:nowrap}
   .row>div{flex:1;min-width:0}
+  .bulk-category-tools{margin:12px 0;padding:12px;border:1px solid rgba(255,255,255,.18);border-radius:14px;background:rgba(255,255,255,.055)}
+  .bulk-category-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .bulk-category-actions select{flex:1;min-width:150px}
+  .bulk-category-actions span{font-size:12px;color:#dce4ff;white-space:nowrap}
+  .app-select{width:19px;height:19px;flex:0 0 19px;margin:0;accent-color:#8298ff}
   .app-item{display:flex;flex-direction:column;gap:10px;padding:12px 0;border-bottom:1px solid rgba(0,0,0,.15);min-width:0}
   .thumb{width:44px;height:44px;border-radius:10px;object-fit:cover;background:rgba(255,255,255,.4);flex-shrink:0}
   .app-item:last-child{border-bottom:0}
@@ -257,6 +262,7 @@
     <label>搜索（名称 / 包名）</label>
     <input id="f_search" oninput="renderList()" placeholder="输入关键词过滤">
     <button class="ghost" onclick="exportBackup()">导出备份 appstore.json</button>
+    <div class="bulk-category-tools"><div class="bulk-category-actions"><button type="button" class="sm ghost" onclick="toggleSelectVisible(true)">全选当前筛选结果</button><button type="button" class="sm ghost" onclick="toggleSelectVisible(false)">取消全选</button><span id="bulkSelectedCount">已选 0 个</span></div><div class="bulk-category-actions"><select id="bulkCategory" aria-label="批量归类目标分类"><option value="">选择目标分类</option></select><button type="button" class="sm" onclick="bulkAssignCategory()">批量归类</button></div><p class="tip" style="margin:4px 0 0">勾选多个 APP 后选择分类；只修改所选 APP 的分类，不会改动图标、版本、下载链接等信息。</p></div>
     <p class="tip" style="line-height:1.8;margin-bottom:8px">可直接填写每个 APP 的排序位置（从 1 开始），数字越小越靠前；点击「设置」后自动保存。后台统一使用数字排序，不再提供上下移动或置顶排序。</p>
     <div id="appList" style="margin-top:10px"><p class="tip">点上方「读取现有应用列表」加载。</p></div>
   </details>
@@ -558,16 +564,24 @@ async function loadApps(){
   }
 }
 
+let selectedAppIndices=new Set();
+function updateBulkSelectedCount(){const el=$('bulkSelectedCount');if(el)el.textContent='已选 '+selectedAppIndices.size+' 个';}
+function renderBulkCategoryOptions(){const sel=$('bulkCategory');if(!sel)return;const current=sel.value;const names=catNames();sel.innerHTML='<option value="">选择目标分类</option>'+names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');if(names.includes(current))sel.value=current;}
+function toggleAppSelection(i,checked){if(checked)selectedAppIndices.add(i);else selectedAppIndices.delete(i);updateBulkSelectedCount();}
+function toggleSelectVisible(checked){if(!jsonData)return;const kw=($('f_search').value||'').toLowerCase();jsonData.apps.forEach((a,i)=>{const match=!kw||(a.name||'').toLowerCase().includes(kw)||(a.bundleID||'').toLowerCase().includes(kw);if(match){if(checked)selectedAppIndices.add(i);else selectedAppIndices.delete(i);}});renderList();}
+async function bulkAssignCategory(){const indices=[...selectedAppIndices].filter(i=>Number.isInteger(i)&&jsonData&&jsonData.apps[i]);const target=$('bulkCategory').value;if(!indices.length){showStatus('err','请先勾选要归类的 APP','listStatus');return;}if(!target){showStatus('err','请先选择目标分类','listStatus');return;}if(!confirm('确定将选中的 '+indices.length+' 个 APP 归类到「'+target+'」？'))return;try{showStatus('ok','正在批量归类 ...','listStatus');indices.forEach(i=>{jsonData.apps[i].category=target;});ensureCategories();if(!jsonData.categories.some(c=>(typeof c==='string'?c:c.name)===target))jsonData.categories.push({name:target,icon:'📁'});await commitFile('批量归类 '+indices.length+' 个应用到：'+target);selectedAppIndices.clear();await fetchFile();renderList();renderCats();renderBulkCategoryOptions();updateBulkSelectedCount();showStatus('ok','✅ 已将 '+indices.length+' 个 APP 归类到「'+target+'」','listStatus');}catch(e){showStatus('err','❌ '+e.message,'listStatus');}}
 function renderList(){
   const box=$('appList');
+  renderBulkCategoryOptions();
   if(!jsonData||!jsonData.apps.length){ box.innerHTML='<p class="tip">暂无应用。</p>'; return; }
   const kw=($('f_search').value||'').toLowerCase();
   const rows=jsonData.apps.map((a,i)=>({a,i})).filter(({a})=>
     !kw||(a.name||'').toLowerCase().includes(kw)||(a.bundleID||'').toLowerCase().includes(kw));
-  if(!rows.length){ box.innerHTML='<p class="tip">没有匹配的应用。</p>'; return; }
+  if(!rows.length){ box.innerHTML='<p class="tip">没有匹配的应用。</p>'; updateBulkSelectedCount(); return; }
   box.innerHTML=rows.map(({a,i})=>`
     <div class="app-item">
       <div class="app-top">
+        <input class="app-select" type="checkbox" aria-label="选择应用 ${esc(a.name)}" ${selectedAppIndices.has(i)?'checked':''} onchange="toggleAppSelection(${i},this.checked)">
         ${a.iconURL?`<img class="thumb" src="${esc(a.iconURL)}" onerror="this.style.visibility='hidden'">`:'<div class="thumb"></div>'}
         <div class="app-info">
           <b>${esc(a.name)}</b>
@@ -584,7 +598,8 @@ function renderList(){
         <button class="sm" onclick="editApp(${i})">编辑</button>
         <button class="sm del" onclick="delApp(${i})">删除</button>
       </div>
-    </div>`).join('');
+    </div>`).join('')
+  updateBulkSelectedCount();
 }
 function esc(s){ return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
@@ -686,6 +701,7 @@ async function submitApp(){
       showStatus('ok',`✅ 已添加「${entry.name}」`,'listStatus');
     }
     resetForm();
+    selectedAppIndices.clear();
     await fetchFile(); renderList(); renderCats();
   }catch(e){ showStatus('err','❌ '+e.message,'listStatus'); }
 }
@@ -696,6 +712,7 @@ async function delApp(i){
   try{
     showStatus('ok','正在删除 ...','listStatus');
     jsonData.apps.splice(i,1);
+    selectedAppIndices.clear();
     await commitFile(`删除应用：${name}`);
     showStatus('ok','✅ 已删除','listStatus');
     await fetchFile(); renderList(); renderCats();
@@ -724,6 +741,7 @@ function setAppOrder(i,input){
   if(target===i+1)return;
   const [item]=jsonData.apps.splice(i,1);
   jsonData.apps.splice(target-1,0,item);
+  selectedAppIndices.clear();
   scheduleReorder(`设置应用排序：${item.name} → 第${target}位`);
 }
 
@@ -757,6 +775,7 @@ async function bulkImport(){
     }
     if(!added.length){ showStatus('err','没有可导入的有效条目（需要 name + downloadURL）','listStatus'); return; }
     jsonData.apps.push(...added);
+    selectedAppIndices.clear();
     await commitFile(`批量导入 ${added.length} 个应用`);
     showStatus('ok',`✅ 已批量追加 ${added.length} 个应用`,'listStatus');
     $('f_bulk').value='';
