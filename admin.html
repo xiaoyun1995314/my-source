@@ -524,10 +524,22 @@ function showStatus(type,msg,slot){
   if(el._statusToastTimer){clearTimeout(el._statusToastTimer);el._statusToastTimer=null;}
   el.className='status '+type; el.textContent=msg; el.style.display='block';
   if(type==='ok'){
+    // 将成功提示临时移到 body，避免卡片的 backdrop-filter/overflow
+    // 建立 fixed containing block，导致提示框随卡片滚动。
+    if(!el._statusPlaceholder){
+      el._statusPlaceholder=document.createComment('status-toast-placeholder');
+      el.parentNode.insertBefore(el._statusPlaceholder,el);
+    }
+    document.body.appendChild(el);
     el.classList.add('floating-status');
     el._statusToastTimer=setTimeout(()=>{
       el.style.display='none';
       el.classList.remove('floating-status');
+      if(el._statusPlaceholder && el._statusPlaceholder.parentNode){
+        el._statusPlaceholder.parentNode.insertBefore(el,el._statusPlaceholder);
+        el._statusPlaceholder.remove();
+      }
+      el._statusPlaceholder=null;
       el._statusToastTimer=null;
     },3500);
   }
