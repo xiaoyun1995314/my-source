@@ -25,9 +25,11 @@
   button.del{background:#b33939}
   .tip{font-size:13.5px;color:#000;font-weight:600;line-height:3.5;margin-top:10px;margin-bottom:10px;text-shadow:0 0 6px rgba(255,255,255,.8)}
   .status{margin-top:14px;font-size:14.5px;font-weight:600;padding:10px 12px;border-radius:10px;display:none}
-  /* 成功提示悬浮显示，不随页面滚动；3.5 秒后自动消失 */
-  .status.floating-status{position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 82px)!important;left:50%!important;transform:translateX(-50%)!important;width:calc(100% - 28px)!important;max-width:520px!important;z-index:99999!important;margin:0!important;box-sizing:border-box!important;text-align:center!important;box-shadow:0 8px 28px rgba(0,0,0,.24)!important;pointer-events:none!important;animation:status-toast-in .18s ease-out}
-  @keyframes status-toast-in{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+  /* 标题下方预留提示区：提示出现时不遮挡后台内容 */
+  #toastRegion{min-height:54px;width:100%;max-width:520px;margin:0 auto 12px;display:flex;flex-direction:column;gap:6px;justify-content:flex-start}
+  #toastRegion:empty{visibility:hidden}
+  .status.floating-status{display:block!important;width:100%;margin:0!important;box-sizing:border-box!important;text-align:center!important;box-shadow:0 5px 18px rgba(0,0,0,.18)!important;animation:status-toast-in .18s ease-out}
+  @keyframes status-toast-in{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
 
   .ok{background:rgba(29,58,42,.85);color:#5fd69a;display:block}
   .err{background:rgba(58,29,29,.85);color:#f08a8a;display:block}
@@ -191,6 +193,7 @@
 <div class="bg"></div>
 <div class="wrap">
   <h1>訫云软件源 · 后台管理</h1>
+  <div id="toastRegion" aria-live="polite"></div>
 
   <div class="card">
     <details class="coll">
@@ -210,7 +213,7 @@
     <button class="ghost" onclick="saveConfig()">验证令牌并保存连接</button>
     <button class="ghost" onclick="loadApps()">读取现有应用列表</button>
     <div id="listStatus" class="status"></div>
-  <a href="popup-admin.html" style="display:block;text-align:center;margin:-8px 0 16px;padding:13px;border-radius:14px;background:linear-gradient(120deg,#087fff,#624de5);color:#fff;text-decoration:none;font-weight:800;border:1px solid #ffffff55">☁️ 弹窗管理插件</a>
+  <a href="popup-admin.html" style="display:block;text-align:center;margin:14px 0 16px;padding:13px;border-radius:14px;background:linear-gradient(120deg,#087fff,#624de5);color:#fff;text-decoration:none;font-weight:800;border:1px solid #ffffff55">☁️ 弹窗管理插件</a>
   </div>
 
   <details class="card coll" id="appInfoBox">
@@ -524,13 +527,13 @@ function showStatus(type,msg,slot){
   if(el._statusToastTimer){clearTimeout(el._statusToastTimer);el._statusToastTimer=null;}
   el.className='status '+type; el.textContent=msg; el.style.display='block';
   if(type==='ok'){
-    // 将成功提示临时移到 body，避免卡片的 backdrop-filter/overflow
-    // 建立 fixed containing block，导致提示框随卡片滚动。
+    // 将成功提示放入标题下方预留区域，不覆盖任何操作控件。
     if(!el._statusPlaceholder){
       el._statusPlaceholder=document.createComment('status-toast-placeholder');
       el.parentNode.insertBefore(el._statusPlaceholder,el);
     }
-    document.body.appendChild(el);
+    const region=$('toastRegion');
+    if(region) region.appendChild(el);
     el.classList.add('floating-status');
     el._statusToastTimer=setTimeout(()=>{
       el.style.display='none';
