@@ -859,17 +859,6 @@
       "color": "",
       "url": "https://github.com/xiaoyun1995314/ipazs/releases/download/v2.4.7/ipazs-2.4.7.ipa",
       "external": false
-    },
-    {
-      "type": "link",
-      "icon": "https://id5x6hjjd52bk0.1yunpan.com/gx.png",
-      "text": "果星玩机社",
-      "copy": false,
-      "scroll": false,
-      "speed": "normal",
-      "color": "",
-      "url": "https://guoxing.icu/",
-      "external": true
     }
   ],
   "popup": {
