@@ -126,7 +126,7 @@
     },
     {
       "name": "微信-官替 稳定不封号",
-      "bundleID": "",
+      "bundleID": "com.tencent.xin",
       "version": "8.0.81",
       "versionDate": "2026-12-04T10:20:06+08:00",
       "size": 561785078,
@@ -144,7 +144,7 @@
     },
     {
       "name": "微信plus-多开 防封版",
-      "bundleID": "",
+      "bundleID": "com.tencent.qy.xin",
       "version": "8.0.81",
       "versionDate": "2026-12-06",
       "size": 562823168,
@@ -163,7 +163,7 @@
     },
     {
       "name": "微信Max-多开 防封版",
-      "bundleID": "",
+      "bundleID": "com.tencent.wx",
       "version": "8.0.81",
       "versionDate": "2026-12-06",
       "size": 562823168,
@@ -182,7 +182,7 @@
     },
     {
       "name": "东京热",
-      "bundleID": "",
+      "bundleID": "com.mitchell.engineering.splitbill",
       "version": "1.0",
       "versionDate": "2026-11-24",
       "size": 81673585,
@@ -200,7 +200,7 @@
     },
     {
       "name": "黄果短剧",
-      "bundleID": "",
+      "bundleID": "com.hghubx.app",
       "version": "2.1.1",
       "versionDate": "2026-11-23",
       "size": 5138022,
@@ -218,7 +218,7 @@
     },
     {
       "name": "香蕉视频",
-      "bundleID": "",
+      "bundleID": "com.vectraform.sx",
       "version": "1.2.2",
       "versionDate": "2026-11-24",
       "size": 13421773,
@@ -292,7 +292,7 @@
     },
     {
       "name": "闪电水印",
-      "bundleID": "",
+      "bundleID": "com.shandian.water",
       "version": "4.9.9",
       "versionDate": "2026-12-14",
       "size": 20814234,
@@ -311,7 +311,7 @@
     },
     {
       "name": "瓜子影视",
-      "bundleID": "",
+      "bundleID": "com.zitcn.maDaoChengGong",
       "version": "1.1",
       "versionDate": "2026-11-23",
       "size": 12792627,
@@ -329,7 +329,7 @@
     },
     {
       "name": "Dunova VPN",
-      "bundleID": "",
+      "bundleID": "biz.cloudex.dunovavpn",
       "version": "9.9.9",
       "versionDate": "2026-11-22",
       "size": 65651343,
@@ -365,7 +365,7 @@
     },
     {
       "name": "Fila",
-      "bundleID": "",
+      "bundleID": "wiki.qaq.fila",
       "version": "0.8.2",
       "versionDate": "2026-11-23",
       "size": 21558723,
@@ -383,7 +383,7 @@
     },
     {
       "name": "弹窗生成器",
-      "bundleID": "",
+      "bundleID": "mumu.tanchuangos",
       "version": "2.0.0",
       "versionDate": "2026-11-28",
       "size": 10276045,
@@ -401,7 +401,7 @@
     },
     {
       "name": "万年历",
-      "bundleID": "",
+      "bundleID": "com.ireadercity.zhwll",
       "version": "7.5.9",
       "versionDate": "2026-11-22",
       "size": 119852237,
@@ -457,10 +457,10 @@
     },
     {
       "name": "一键实况-解锁高级功能",
-      "bundleID": "",
+      "bundleID": "com.alhproject.livephoto",
       "version": "1.3.9",
       "versionDate": "2026-11-23",
-      "size": 0,
+      "size": 7152382,
       "iconURL": "https://id5x6hjjd52bk0.1yunpan.com/%E5%9B%BE%E6%A0%87/IMG_0943.png",
       "downloadURL": "https://id5x6hjjd52bk0.1yunpan.com/%E4%B8%80%E9%94%AE%E5%AE%9E%E5%86%B5_1.3.9_iOS.ipa",
       "description": "❇️视频转换实况-相册里面一键批量转换\n✅破解高级功能功能",
@@ -533,7 +533,7 @@
       "bundleID": "com.kylin.readnew",
       "version": "7.4.7",
       "versionDate": "2026-11-26",
-      "size": 0,
+      "size": 386586063,
       "iconURL": "https://id5x6hjjd52bk0.1yunpan.com/hgmj.png",
       "downloadURL": "https://id5x6hjjd52bk0.1yunpan.com/%E7%BA%A2%E6%9E%9C%E6%BC%AB%E5%89%A7_7.4.7_20261127_014951.ipa",
       "description": "✅注入红果净化\n✅可以去广告-开启VIP\\等等\n✅功能-我的-设置-红果净化",
@@ -659,7 +659,7 @@
     },
     {
       "name": "抖音",
-      "bundleID": "",
+      "bundleID": "com.ss.iphone.ugc.Aweme",
       "version": "41.4.0",
       "versionDate": "2026-12-06",
       "size": 732273050,
@@ -678,7 +678,7 @@
     },
     {
       "name": "抖音pro",
-      "bundleID": "",
+      "bundleID": "com.ss.iphone.ugc.Aweme😡",
       "version": "41.4.0",
       "versionDate": "2026-12-05T15:50:35+08:00",
       "size": 732294021,
@@ -696,7 +696,7 @@
     },
     {
       "name": "红果短剧",
-      "bundleID": "",
+      "bundleID": "com.phoenix.video",
       "version": "7.4.5",
       "versionDate": "2026-11-21T10:59:44+08:00",
       "size": 351073731,
@@ -714,7 +714,7 @@
     },
     {
       "name": "TikTok+",
-      "bundleID": "",
+      "bundleID": "com.zhiliaoapp.musically",
       "version": "48.0.0",
       "versionDate": "2026-12-06",
       "size": 589069025,
@@ -733,7 +733,7 @@
     },
     {
       "name": "闲鱼",
-      "bundleID": "",
+      "bundleID": "com.taobao.fleamarket",
       "version": "7.29.40",
       "versionDate": "2026-12-05T16:03:52+08:00",
       "size": 177775575,
@@ -751,7 +751,7 @@
     },
     {
       "name": "QQ+",
-      "bundleID": "",
+      "bundleID": "com.tencent.mqq",
       "version": "9.3.90（官替版）",
       "versionDate": "2026-12-04T10:59:00+08:00",
       "size": 394285548,
@@ -769,7 +769,7 @@
     },
     {
       "name": "YouTube+",
-      "bundleID": "",
+      "bundleID": "com.google.ios.youtube",
       "version": "21.46.3",
       "versionDate": "2026-11-21T11:18:36+08:00",
       "size": 181707735,
