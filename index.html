@@ -358,6 +358,20 @@ body::before{background:linear-gradient(160deg,rgba(247,250,255,.035),rgba(238,2
 .banner.card{background:rgba(255,255,255,.035)!important}
 .friend-section{background:rgba(255,255,255,.022)!important}
 
+
+/* A方案：蓝白晶透边框，增强边缘识别但保持轻盈 */
+.hero,.card,.source-intro,.friend-section,#listCard,.stat-item,.zone-tab,.notebox,.friend-link,.banner.card{
+  border:1px solid rgba(126,174,255,.58)!important;
+  box-shadow:
+    0 8px 24px rgba(35,75,145,.075),
+    inset 0 1px 0 rgba(255,255,255,.82),
+    inset 0 0 0 1px rgba(255,255,255,.20)!important;
+}
+.hero{border-color:rgba(139,190,255,.72)!important}
+.stat-item,.zone-tab,.friend-link{border-color:rgba(145,185,255,.52)!important}
+.zone-tab.sel{border-color:rgba(255,255,255,.62)!important}
+.banner.card{border-color:rgba(139,190,255,.62)!important}
+
 </style>
 
 </head>
