@@ -526,26 +526,24 @@ function showStatus(type,msg,slot){
   if(!el) return;
   if(el._statusToastTimer){clearTimeout(el._statusToastTimer);el._statusToastTimer=null;}
   el.className='status '+type; el.textContent=msg; el.style.display='block';
-  if(type==='ok'){
-    // 将成功提示放入标题下方预留区域，不覆盖任何操作控件。
-    if(!el._statusPlaceholder){
-      el._statusPlaceholder=document.createComment('status-toast-placeholder');
-      el.parentNode.insertBefore(el._statusPlaceholder,el);
-    }
-    const region=$('toastRegion');
-    if(region) region.appendChild(el);
-    el.classList.add('floating-status');
-    el._statusToastTimer=setTimeout(()=>{
-      el.style.display='none';
-      el.classList.remove('floating-status');
-      if(el._statusPlaceholder && el._statusPlaceholder.parentNode){
-        el._statusPlaceholder.parentNode.insertBefore(el,el._statusPlaceholder);
-        el._statusPlaceholder.remove();
-      }
-      el._statusPlaceholder=null;
-      el._statusToastTimer=null;
-    },3500);
+  // 所有提示（成功、失败及其他状态）统一放入标题下方预留区域。
+  if(!el._statusPlaceholder){
+    el._statusPlaceholder=document.createComment('status-toast-placeholder');
+    el.parentNode.insertBefore(el._statusPlaceholder,el);
   }
+  const region=$('toastRegion');
+  if(region) region.appendChild(el);
+  el.classList.add('floating-status');
+  el._statusToastTimer=setTimeout(()=>{
+    el.style.display='none';
+    el.classList.remove('floating-status');
+    if(el._statusPlaceholder && el._statusPlaceholder.parentNode){
+      el._statusPlaceholder.parentNode.insertBefore(el,el._statusPlaceholder);
+      el._statusPlaceholder.remove();
+    }
+    el._statusPlaceholder=null;
+    el._statusToastTimer=null;
+  },3500);
 }
 function b64Encode(str){ return btoa(unescape(encodeURIComponent(str))); }
 function authHeaders(){
