@@ -331,6 +331,24 @@
       ]
     },
     {
+      "name": "github",
+      "bundleID": "com.github.stormbreaker.prod",
+      "version": "1.285.0",
+      "versionDate": "2026-12-02",
+      "size": 65011712,
+      "iconURL": "https://id5x6hjjd52bk0.1yunpan.com/GitHub.png",
+      "downloadURL": "https://id5x6hjjd52bk0.1yunpan.com/GitHub_1.286.0_%E8%A8%AB%E4%BA%91%E8%B5%84%E6%BA%90.ipa",
+      "description": "github管理",
+      "versionDescription": "github管理",
+      "developerName": "訫云资源",
+      "category": "工具软件-iOS",
+      "screenshots": [],
+      "permissions": [],
+      "categories": [
+        "工具软件-iOS"
+      ]
+    },
+    {
       "name": "东京热",
       "bundleID": "com.mitchell.engineering.splitbill",
       "version": "1.0",
@@ -579,24 +597,6 @@
       "downloadURL": "https://id5x6hjjd52bk0.1yunpan.com/%E4%B8%80%E9%94%AE%E5%AE%9E%E5%86%B5_1.3.9_iOS.ipa",
       "description": "❇️视频转换实况-相册里面一键批量转换\n✅破解高级功能功能",
       "versionDescription": "❇️视频转换实况-相册里面一键批量转换\n✅破解高级功能功能",
-      "developerName": "訫云资源",
-      "category": "工具软件-iOS",
-      "screenshots": [],
-      "permissions": [],
-      "categories": [
-        "工具软件-iOS"
-      ]
-    },
-    {
-      "name": "github",
-      "bundleID": "com.github.stormbreaker.prod",
-      "version": "1.285.0",
-      "versionDate": "2026-12-02",
-      "size": 65011712,
-      "iconURL": "https://id5x6hjjd52bk0.1yunpan.com/GitHub.png",
-      "downloadURL": "https://id5x6hjjd52bk0.1yunpan.com/GitHub_1.286.0_%E8%A8%AB%E4%BA%91%E8%B5%84%E6%BA%90.ipa",
-      "description": "github管理",
-      "versionDescription": "github管理",
       "developerName": "訫云资源",
       "category": "工具软件-iOS",
       "screenshots": [],
