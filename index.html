@@ -341,6 +341,23 @@ body::before{background:linear-gradient(160deg,rgba(247,250,255,.08),rgba(238,24
 .banner.card{background:rgba(255,255,255,.025)!important;border:1px solid rgba(255,255,255,.42)!important;color:#29466f!important}
 .stat-item,.zone-tab,.notebox,.friend-link{background:rgba(255,255,255,.025)!important;border-color:rgba(255,255,255,.40)!important;backdrop-filter:blur(22px) saturate(165%)!important;-webkit-backdrop-filter:blur(22px) saturate(165%)!important}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* 纯净透明玻璃：不使用磨砂模糊，保留背景图清晰可见 */
+.bg{opacity:1!important;filter:saturate(1.28) brightness(1.06) contrast(1.05)!important}
+body::before{background:linear-gradient(160deg,rgba(247,250,255,.035),rgba(238,243,255,.018) 55%,rgba(246,240,255,.035))!important}
+.hero,.card,.source-intro,.friend-section,#listCard,.stat-item,.zone-tab,.notebox,.friend-link,.banner.card{
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  background-color:rgba(255,255,255,.025)!important;
+  border-color:rgba(255,255,255,.42)!important;
+  box-shadow:0 8px 24px rgba(35,55,100,.075),inset 0 1px 0 rgba(255,255,255,.34)!important;
+}
+.hero{background:rgba(255,255,255,.035)!important;border-color:rgba(255,255,255,.48)!important}
+.card,.source-intro,.friend-section,#listCard{background:rgba(255,255,255,.022)!important}
+.stat-item,.zone-tab,.notebox,.friend-link{background:rgba(255,255,255,.018)!important}
+.banner.card{background:rgba(255,255,255,.035)!important}
+.friend-section{background:rgba(255,255,255,.022)!important}
+
 </style>
 
 </head>
