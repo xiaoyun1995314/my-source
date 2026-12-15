@@ -312,6 +312,25 @@
       ]
     },
     {
+      "name": "红果漫剧VIP插件",
+      "bundleID": "",
+      "version": "1.0.0",
+      "versionDate": "2026-11-23",
+      "size": 0,
+      "iconURL": "https://id5x6hjjd52bk0.1yunpan.com/%E5%9B%BE%E6%A0%87/CJ.png",
+      "downloadURL": "https://id5x6hjjd52bk0.1yunpan.com/%E5%9B%BE%E6%A0%87/%E7%BA%A2%E6%9E%9C%E6%BC%AB%E5%89%A7VIP%E6%8F%92%E4%BB%B6.zip",
+      "description": "❇️解压插件注入红果漫剧即可\n❇️去广告解锁VIP",
+      "versionDescription": "❇️解压插件注入红果漫剧即可\n❇️去广告解锁VIP",
+      "developerName": "訫云资源",
+      "category": "影视软件-iOS",
+      "screenshots": [],
+      "permissions": [],
+      "categories": [
+        "影视软件-iOS",
+        "ipa插件-iOS"
+      ]
+    },
+    {
       "name": "东京热",
       "bundleID": "com.mitchell.engineering.splitbill",
       "version": "1.0",
@@ -548,25 +567,6 @@
       "permissions": [],
       "categories": [
         "工具软件-iOS"
-      ]
-    },
-    {
-      "name": "红果漫剧VIP插件",
-      "bundleID": "",
-      "version": "1.0.0",
-      "versionDate": "2026-11-23",
-      "size": 0,
-      "iconURL": "https://id5x6hjjd52bk0.1yunpan.com/%E5%9B%BE%E6%A0%87/CJ.png",
-      "downloadURL": "https://id5x6hjjd52bk0.1yunpan.com/%E5%9B%BE%E6%A0%87/%E7%BA%A2%E6%9E%9C%E6%BC%AB%E5%89%A7VIP%E6%8F%92%E4%BB%B6.zip",
-      "description": "❇️解压插件注入红果漫剧即可\n❇️去广告解锁VIP",
-      "versionDescription": "❇️解压插件注入红果漫剧即可\n❇️去广告解锁VIP",
-      "developerName": "訫云资源",
-      "category": "影视软件-iOS",
-      "screenshots": [],
-      "permissions": [],
-      "categories": [
-        "影视软件-iOS",
-        "ipa插件-iOS"
       ]
     },
     {
