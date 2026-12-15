@@ -106,24 +106,6 @@
       "permissions": []
     },
     {
-      "name": "主题版凡尔赛授权码购买",
-      "bundleID": "",
-      "version": "自用入口",
-      "versionDate": "2026-11-23",
-      "size": 0,
-      "iconURL": "https://xiaoyun1995314.github.io/my-source/icons/web-entry.png",
-      "downloadURL": "nsk-sign://web?url=https://shop.110ios.com/?#/",
-      "description": "☆不会用的不要买\n☆这只是一个入口\n☆注：发卡不是我的，买了自己研究",
-      "versionDescription": "☆不会用的不要买\n☆这只是一个入口\n☆注：发卡不是我的，买了自己研究",
-      "developerName": "訫云资源",
-      "category": "网页入口-网站",
-      "screenshots": [],
-      "permissions": [],
-      "categories": [
-        "网页入口-网站"
-      ]
-    },
-    {
       "name": "微信-官替 稳定不封号",
       "bundleID": "com.tencent.xin",
       "version": "8.0.81",
@@ -196,6 +178,24 @@
       "permissions": [],
       "categories": [
         "微信系列-插件"
+      ]
+    },
+    {
+      "name": "主题版凡尔赛授权码购买",
+      "bundleID": "",
+      "version": "自用入口",
+      "versionDate": "2026-11-23",
+      "size": 0,
+      "iconURL": "https://xiaoyun1995314.github.io/my-source/icons/web-entry.png",
+      "downloadURL": "nsk-sign://web?url=https://shop.110ios.com/?#/",
+      "description": "☆不会用的不要买\n☆这只是一个入口\n☆注：发卡不是我的，买了自己研究",
+      "versionDescription": "☆不会用的不要买\n☆这只是一个入口\n☆注：发卡不是我的，买了自己研究",
+      "developerName": "訫云资源",
+      "category": "网页入口-网站",
+      "screenshots": [],
+      "permissions": [],
+      "categories": [
+        "网页入口-网站"
       ]
     },
     {
