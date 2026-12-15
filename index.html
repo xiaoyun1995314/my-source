@@ -332,6 +332,14 @@ h1{color:#17264a!important;font-size:29px!important;text-shadow:none!important;l
 .foot{color:#8490a6!important;text-shadow:none!important}
 .toast{background:rgba(35,49,75,.94)!important;color:#fff!important}
 @media(max-width:390px){.wrap{padding-left:12px!important;padding-right:12px!important}.stats{gap:6px!important}.stat-item{padding:11px 3px!important}.stat-value{font-size:17px!important}.stat-label{font-size:9px!important}.hero{padding:21px 13px 19px!important}}
+
+/* 纯透明玻璃覆盖：降低遮罩，并清除各内容框残留的实色底 */
+.bg{opacity:.96!important;filter:saturate(1.42) brightness(1.08) contrast(1.08)!important}
+body::before{background:linear-gradient(160deg,rgba(247,250,255,.08),rgba(238,243,255,.05) 55%,rgba(246,240,255,.08))!important}
+.hero{background:rgba(255,255,255,.035)!important;border:1px solid rgba(255,255,255,.42)!important;box-shadow:0 12px 34px rgba(35,55,100,.10),inset 0 1px 0 rgba(255,255,255,.55)!important;backdrop-filter:blur(24px) saturate(165%)!important;-webkit-backdrop-filter:blur(24px) saturate(165%)!important}
+.card,.source-intro,.friend-section,#listCard{background:rgba(255,255,255,.025)!important;border:1px solid rgba(255,255,255,.42)!important;box-shadow:0 10px 28px rgba(35,55,100,.10),inset 0 1px 0 rgba(255,255,255,.52)!important;backdrop-filter:blur(24px) saturate(165%)!important;-webkit-backdrop-filter:blur(24px) saturate(165%)!important}
+.banner.card{background:rgba(255,255,255,.025)!important;border:1px solid rgba(255,255,255,.42)!important;color:#29466f!important}
+.stat-item,.zone-tab,.notebox,.friend-link{background:rgba(255,255,255,.025)!important;border-color:rgba(255,255,255,.40)!important;backdrop-filter:blur(22px) saturate(165%)!important;-webkit-backdrop-filter:blur(22px) saturate(165%)!important}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 
