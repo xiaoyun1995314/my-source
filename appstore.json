@@ -143,25 +143,6 @@
       ]
     },
     {
-      "name": "凡尔赛插件包",
-      "bundleID": "",
-      "version": "2.1",
-      "versionDate": "2026-11-29",
-      "size": 0,
-      "iconURL": "https://cdn.jsdelivr.net/gh/xiaoyun1995314/my-source@main/icons/zip.jpg",
-      "downloadURL": "https://id5x6hjjd52bk0.1yunpan.com/%E4%B8%BB%E9%A2%98%E7%89%88%E9%9C%80%E8%A6%81%E6%BF%80%E6%B4%BB%E7%A0%81%E5%87%A1%E5%B0%94%E8%B5%9B%202.1.zip",
-      "description": "2.0.1需要激活码\n↓↓激活码购买地址↓↓",
-      "versionDescription": "2.0.1需要激活码\n↓↓激活码购买地址↓↓",
-      "developerName": "訫云资源",
-      "category": "微信系列-插件",
-      "screenshots": [],
-      "permissions": [],
-      "categories": [
-        "微信系列-插件",
-        "ipa插件-iOS"
-      ]
-    },
-    {
       "name": "微信Max-多开 防封版",
       "bundleID": "com.tencent.wx",
       "version": "8.0.81",
@@ -178,6 +159,25 @@
       "permissions": [],
       "categories": [
         "微信系列-插件"
+      ]
+    },
+    {
+      "name": "凡尔赛插件包",
+      "bundleID": "",
+      "version": "2.1",
+      "versionDate": "2026-11-29",
+      "size": 0,
+      "iconURL": "https://cdn.jsdelivr.net/gh/xiaoyun1995314/my-source@main/icons/zip.jpg",
+      "downloadURL": "https://id5x6hjjd52bk0.1yunpan.com/%E4%B8%BB%E9%A2%98%E7%89%88%E9%9C%80%E8%A6%81%E6%BF%80%E6%B4%BB%E7%A0%81%E5%87%A1%E5%B0%94%E8%B5%9B%202.1.zip",
+      "description": "2.0.1需要激活码\n↓↓激活码购买地址↓↓",
+      "versionDescription": "2.0.1需要激活码\n↓↓激活码购买地址↓↓",
+      "developerName": "訫云资源",
+      "category": "微信系列-插件",
+      "screenshots": [],
+      "permissions": [],
+      "categories": [
+        "微信系列-插件",
+        "ipa插件-iOS"
       ]
     },
     {
