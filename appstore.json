@@ -829,6 +829,26 @@
       "categories": [
         "影视软件-iOS"
       ]
+    },
+    {
+      "name": "凡尔赛主题版-免授权.完整版",
+      "bundleID": "",
+      "version": "2.1.0",
+      "versionDate": "2026-12-16",
+      "size": 85354086,
+      "iconURL": "https://id5x6hjjd52bk0.1yunpan.com/%E5%9B%BE%E6%A0%87/CJ.png",
+      "iconMode": "manual",
+      "downloadURL": "https://id5x6hjjd52bk0.1yunpan.com/%E5%BE%AE%E4%BF%A1%E6%8F%92%E4%BB%B6%202.1_2099%E5%88%B0%E6%9C%9F%E4%BF%AE%E6%AD%A3%E7%89%88.dylib",
+      "description": "✅不需要授权码：本地激活校验被跳过，装上直接能用，不会再弹要激活码的框；\n✅不会过期：到期时间显示 2099-12-28，到期校验也按这个值判断；\n✅没有服务端授权：这类校验在插件本地，不联网查授权，断网也能进功能管理页；\n✅验证方式：打开微信 → 点顶栏“微信”两个字进入功能管理页，不弹激活框、直接进去就是正常的。",
+      "versionDescription": "✅不需要授权码：本地激活校验被跳过，装上直接能用，不会再弹要激活码的框；\n✅不会过期：到期时间显示 2099-12-28，到期校验也按这个值判断；\n✅没有服务端授权：这类校验在插件本地，不联网查授权，断网也能进功能管理页；\n✅验证方式：打开微信 → 点顶栏“微信”两个字进入功能管理页，不弹激活框、直接进去就是正常的。",
+      "developerName": "訫云科技",
+      "category": "ipa插件-iOS",
+      "categories": [
+        "ipa插件-iOS",
+        "微信系列-插件"
+      ],
+      "screenshots": [],
+      "permissions": []
     }
   ],
   "categories": [
