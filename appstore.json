@@ -851,6 +851,25 @@
       "categories": [
         "影视软件-iOS"
       ]
+    },
+    {
+      "name": "电影猎手-去除广告",
+      "bundleID": "",
+      "version": "",
+      "versionDate": "2026-12-16",
+      "size": 0,
+      "iconURL": "",
+      "iconMode": "auto",
+      "downloadURL": "https://id5x6hjjd52bk0.1yunpan.com/%E7%94%B5%E5%BD%B1%E7%8C%8E%E6%89%8B_3.1.1.7_%E5%8E%BB%E5%B9%BF%E5%91%8A-%E8%A8%AB%E4%BA%91%E8%B5%84%E6%BA%90.ipa",
+      "description": "✅去除启动广告-APP内横幅广告-图标广告\n✅全网视频-福利视频-纯净播放",
+      "versionDescription": "✅去除启动广告-APP内横幅广告-图标广告\n✅全网视频-福利视频-纯净播放",
+      "developerName": "訫云资源",
+      "category": "影视软件-iOS",
+      "categories": [
+        "影视软件-iOS"
+      ],
+      "screenshots": [],
+      "permissions": []
     }
   ],
   "categories": [
