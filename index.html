@@ -505,7 +505,7 @@ function renderStats(){
 async function loadSiteDownloadStats(){
   const el=document.getElementById('statSiteDownloads');
   try{
-    const res=await fetch('https://450000318.goatcounter.com/counter/download-click.json',{cache:'no-store'});
+    const res=await fetch('https://450000318.goatcounter.com/counter//download-click.json',{cache:'no-store'});
     if(!res.ok) throw new Error('HTTP '+res.status);
     const result=await res.json();
     if(result&&result.count!==undefined){const rawCount=String(result.count).replace(/[，,\s]/g,'');const count=Number(rawCount);if(!rawCount||!Number.isFinite(count)||count<0) throw new Error('Invalid count');el.textContent=(12000+count).toLocaleString('zh-CN');}
@@ -520,7 +520,7 @@ document.addEventListener('click',function(e){
   const link=e.target.closest('a.dl');
   if(!link || link.classList.contains('visit')) return;
   if(window.goatcounter&&typeof window.goatcounter.count==='function'){
-    window.goatcounter.count({path:'download-click',title:'全站下载点击',event:true,no_session:true});
+    window.goatcounter.count({path:'/download-click',title:'全站下载点击',no_session:true});
   }
 });
 
