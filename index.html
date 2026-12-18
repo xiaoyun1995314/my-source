@@ -489,14 +489,26 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.cla
 
 function renderStats(){
   if(!data) return;
-  const apps=Array.isArray(data.apps)?data.apps:[];
+  const appleApps=Array.isArray(data.apps)?data.apps:[];
+  const androidApps=Array.isArray(android&&android.apps)?android.apps:[];
   const cats=new Set();
-  (Array.isArray(data.categories)?data.categories:[]).forEach(item=>{
-    const name=(typeof item==='string'?item:item&&item.name)||'未分类';
-    if(String(name).trim()) cats.add(String(name).trim());
-  });
-  apps.forEach(item=>{const names=Array.isArray(item.categories)?item.categories:[];const valid=names.map(v=>String(v||'').trim()).filter(Boolean);const legacy=String(item.category||'').trim();if(!valid.length&&legacy)valid.push(legacy);else if(legacy&&!valid.includes(legacy))valid.unshift(legacy);(valid.length?valid:['未分类']).forEach(name=>cats.add(name));});
-  document.getElementById('statApps').textContent=apps.length.toLocaleString('zh-CN');
+  const addCategories=(source,apps)=>{
+    (Array.isArray(source&&source.categories)?source.categories:[]).forEach(item=>{
+      const name=(typeof item==='string'?item:item&&item.name)||'未分类';
+      if(String(name).trim()) cats.add(String(name).trim());
+    });
+    apps.forEach(item=>{
+      const names=Array.isArray(item&&item.categories)?item.categories:[];
+      const valid=names.map(v=>String(v||'').trim()).filter(Boolean);
+      const legacy=String(item&&item.category||'').trim();
+      if(!valid.length&&legacy) valid.push(legacy);
+      else if(legacy&&!valid.includes(legacy)) valid.unshift(legacy);
+      (valid.length?valid:['未分类']).forEach(name=>cats.add(name));
+    });
+  };
+  addCategories(data,appleApps);
+  addCategories(android,androidApps);
+  document.getElementById('statApps').textContent=(appleApps.length+androidApps.length).toLocaleString('zh-CN');
   document.getElementById('statCats').textContent=cats.size.toLocaleString('zh-CN');
 }
 
