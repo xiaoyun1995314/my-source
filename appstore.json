@@ -35,8 +35,8 @@
       "bundleID": "app.local.ipazs",
       "version": "2.5.5",
       "versionDate": "2026-12-21",
-      "size": 53080004,
-      "iconURL": "https://xiaoyun1995314.github.io/my-source/icons/auto-20004e196962d569.png",
+      "size": 0,
+      "iconURL": "",
       "iconMode": "auto",
       "downloadURL": "https://github.com/xiaoyun1995314/ipazs/releases/download/v2.5.5/ipazs-2.5.5.ipa",
       "description": "ipazs 2.5.5 更新内容（Build 54）\n\n【App Store 与页面体验】\n• 优化 App Store 页面结构与类目浏览布局，缩短图标和文字之间的间距。\n• 增加应用、游戏类目内搜索，调整 Today 内容区。\n• 关于页增加项目源码来源标注。\n\n【安装包管理】\n• 完善 IPA、插件、证书、描述文件及 ZIP 压缩包导入管理体验。\n\n版本：2.5.5（Build 54）\n系统要求：iOS / iPadOS 16.0 或更高版本。\nIPA 为未签名安装包，请使用自己的签名工具签名后安装。",
@@ -897,7 +897,7 @@
   "banner": [
     {
       "type": "link",
-      "icon": "https://id5x6hjjd52bk0.1yunpan.com/iOS.png",
+      "icon": "https://xiaoyun1995314.github.io/my-source/icons/auto-20004e196962d569.png",
       "text": "ipa助手--APP砸壳-降级",
       "copy": false,
       "scroll": false,
