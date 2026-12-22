@@ -229,6 +229,120 @@
 
   /* 管理面板仅在 PAT 验证并成功读取仓库数据后显示；无需额外账号密码登录。 */
   body:not(.token-valid) .wrap > :nth-child(n+4){display:none!important}
+
+  /* iOS 液态玻璃浅色主题：仅覆盖视觉样式，保留现有结构与业务逻辑 */
+  html{color-scheme:light}
+  body{
+    color:#17345f!important;
+    background:#dcecff!important;
+    font-weight:550!important;
+  }
+  .bg::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:
+      radial-gradient(ellipse at 8% 12%,rgba(255,255,255,.72),transparent 42%),
+      radial-gradient(ellipse at 92% 22%,rgba(137,183,255,.42),transparent 44%),
+      linear-gradient(145deg,rgba(220,237,255,.48),rgba(174,205,247,.34) 52%,rgba(226,220,255,.42));
+  }
+  h1{
+    color:#163b70!important;
+    background:linear-gradient(135deg,rgba(255,255,255,.62),rgba(224,239,255,.34))!important;
+    border:1px solid rgba(255,255,255,.78)!important;
+    box-shadow:0 12px 32px rgba(68,112,173,.13),inset 0 1px 0 rgba(255,255,255,.88)!important;
+    text-shadow:0 1px 12px rgba(255,255,255,.8)!important;
+    backdrop-filter:blur(28px) saturate(165%)!important;
+    -webkit-backdrop-filter:blur(28px) saturate(165%)!important;
+  }
+  .card{
+    background:linear-gradient(145deg,rgba(255,255,255,.60),rgba(240,247,255,.34))!important;
+    border:1px solid rgba(255,255,255,.78)!important;
+    box-shadow:0 12px 32px rgba(64,104,159,.12),inset 0 1px 0 rgba(255,255,255,.88)!important;
+    backdrop-filter:blur(28px) saturate(165%)!important;
+    -webkit-backdrop-filter:blur(28px) saturate(165%)!important;
+  }
+  h2,.card h2,details,summary,.tip,.mode,label{
+    color:#24466f!important;text-shadow:none!important;
+  }
+  details.coll summary{color:#183e70!important}
+  details.coll summary::before{
+    border-color:#4b83c5!important;
+  }
+  input:not([type=checkbox]):not([type=color]),textarea,select{
+    color:#18385f!important;
+    background:rgba(255,255,255,.48)!important;
+    border:1px solid rgba(255,255,255,.82)!important;
+    box-shadow:inset 0 1px 3px rgba(55,94,145,.08),0 2px 8px rgba(74,116,171,.05)!important;
+  }
+  input::placeholder,textarea::placeholder{color:rgba(40,70,108,.48)!important}
+  input:focus,textarea:focus,select:focus{
+    color:#16385f!important;background:rgba(255,255,255,.72)!important;
+    border-color:rgba(70,139,230,.78)!important;
+    box-shadow:0 0 0 3px rgba(91,153,232,.15)!important;
+  }
+  input[type=checkbox]{accent-color:#3989e8}
+  button{
+    background:linear-gradient(135deg,#45b9f4,#557ff0 58%,#8b6be9)!important;
+    border:1px solid rgba(255,255,255,.72)!important;
+    box-shadow:0 7px 18px rgba(76,133,219,.22),inset 0 1px 0 rgba(255,255,255,.58)!important;
+    text-shadow:0 1px 2px rgba(31,67,128,.18);
+  }
+  button.ghost{
+    color:#24517f!important;
+    background:rgba(255,255,255,.42)!important;
+    border:1px solid rgba(255,255,255,.82)!important;
+    box-shadow:0 5px 15px rgba(71,112,166,.08),inset 0 1px 0 rgba(255,255,255,.8)!important;
+    text-shadow:none!important;
+  }
+  button.del{background:linear-gradient(135deg,#e46e83,#c84d70)!important;color:#fff!important}
+  .status{
+    color:#28517a!important;
+    background:rgba(255,255,255,.50)!important;
+    border:1px solid rgba(255,255,255,.78)!important;
+  }
+  #toastRegion .status.floating-status{
+    box-shadow:0 10px 28px rgba(65,104,153,.16),inset 0 1px 0 rgba(255,255,255,.72)!important;
+    border-color:rgba(255,255,255,.78)!important;
+  }
+  #toastRegion .status.floating-status.ok{
+    color:#126344!important;
+    background:linear-gradient(110deg,rgba(224,255,240,.94),rgba(206,248,231,.88))!important;
+    border-color:rgba(85,202,151,.48)!important;
+  }
+  #toastRegion .status.floating-status.err{
+    color:#963d53!important;
+    background:linear-gradient(110deg,rgba(255,237,241,.96),rgba(255,222,232,.90))!important;
+    border-color:rgba(226,130,153,.48)!important;
+  }
+  #toastRegion .status.floating-status:not(.ok):not(.err){
+    color:#24558a!important;
+    background:linear-gradient(110deg,rgba(231,245,255,.96),rgba(222,232,255,.90))!important;
+    border-color:rgba(123,171,226,.50)!important;
+  }
+  .app-item{border-bottom:1px solid rgba(70,112,164,.16)!important}
+  .app-info b{color:#183b67!important}
+  .app-info span{color:rgba(34,68,108,.76)!important}
+  .thumb{border:1px solid rgba(255,255,255,.8)!important;background:rgba(255,255,255,.48)!important}
+  .catpick .chip,.catsel-btn{
+    color:#244b77!important;background:rgba(255,255,255,.48)!important;
+    border:1px solid rgba(255,255,255,.82)!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  .catpick .chip.sel{
+    background:linear-gradient(135deg,#49baf2,#647fec)!important;color:#fff!important;
+  }
+  #catPick{background:rgba(239,247,255,.96)!important;border:1px solid rgba(255,255,255,.9)!important}
+  #catPick .chip{color:#244b77!important}
+  .mode{color:#4775a7!important}
+  a{color:#236fc0}
+  select option{background:#f1f7ff;color:#18385f}
+  @media(max-width:480px){
+    .card{background:linear-gradient(145deg,rgba(255,255,255,.66),rgba(240,247,255,.40))!important}
+  }
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    .card{background:rgba(239,247,255,.94)!important}
+    h1{background:rgba(239,247,255,.94)!important}
+  }
+
 </style>
 </head>
 <body>
