@@ -220,6 +220,19 @@
   <a href="popup-admin.html" style="display:block;text-align:center;margin:14px 0 16px;padding:13px;border-radius:14px;background:linear-gradient(120deg,#087fff,#624de5);color:#fff;text-decoration:none;font-weight:800;border:1px solid #ffffff55">☁️ 弹窗管理插件</a>
   </div>
 
+  <details class="card coll" id="ipazsAccessBox">
+    <summary>② ipazs 软件后台管理</summary>
+    <p class="tip" style="line-height:1.8;margin-top:0">设置 ipazs APP 内「【管理后台】」入口专用密码。此密码只控制 APP 内入口；浏览器直接打开后台仍使用原有 GitHub PAT 验证。</p>
+    <label><input type="checkbox" id="ipazsAccess_enabled" style="width:auto;margin-right:8px;transform:scale(1.2)"> 启用 APP 入口密码</label>
+    <label>新密码（启用时必填）</label>
+    <input id="ipazsAccess_password" type="password" autocomplete="new-password" placeholder="建议使用至少 12 位的独立密码">
+    <label>确认新密码</label>
+    <input id="ipazsAccess_confirm" type="password" autocomplete="new-password" placeholder="再次输入新密码">
+    <p class="tip" style="line-height:1.8">密码不会以明文保存；后台使用 PBKDF2-SHA256、随机盐生成校验值，写入独立的 ipazs-access.json，不改动 appstore.json。</p>
+    <button class="ghost" onclick="saveIpazsAccess()">保存入口密码设置</button>
+    <div id="ipazsAccessStatus" class="status"></div>
+  </details>
+
   <details class="card coll" id="appInfoBox">
     <summary>② 应用信息（添加 / 编辑应用）</summary>
     <div class="mode" id="modeTip">当前：添加新应用</div>
@@ -473,6 +486,8 @@
 const $ = id => document.getElementById(id);
 const API = 'https://api.github.com';
 let fileSha = null;      // 当前 appstore.json 的 sha
+let ipazsAccessSha = null;
+let ipazsAccessConfig = null;
 let jsonData = null;    // 当前 JSON
 let editIndex = -1;     // 正在编辑的下标，-1 = 添加模式
 let adminDirty = false; // 防止自动同步覆盖尚未保存的表单
@@ -514,6 +529,7 @@ async function activateConnection(saveAfterVerify){
     const loaded = await loadApps();
     if(!loaded) throw new Error('令牌无效或缺少 appstore.json 读取权限');
     document.body.classList.add('token-valid');
+    await loadIpazsAccess();
     await loadAndroid();
     startAutoSync();
   }catch(e){
@@ -521,6 +537,89 @@ async function activateConnection(saveAfterVerify){
     showStatus('err','❌ '+e.message,'listStatus');
   }
 }
+
+const IPAZS_ACCESS_PATH = 'ipazs-access.json';
+const IPAZS_ACCESS_ITERATIONS = 310000;
+
+async function loadIpazsAccess(){
+  const c=cfg();
+  try{
+    const res=await fetch(`${API}/repos/${c.owner}/${c.repo}/contents/${IPAZS_ACCESS_PATH}?ref=${encodeURIComponent(c.branch)}&_=${Date.now()}`,{headers:authHeaders(),cache:'no-store'});
+    if(res.status===404){
+      ipazsAccessSha=null;
+      ipazsAccessConfig={version:1,enabled:false,salt:'',hash:'',iterations:IPAZS_ACCESS_ITERATIONS};
+      $('ipazsAccess_enabled').checked=false;
+      $('ipazsAccess_password').value='';
+      $('ipazsAccess_confirm').value='';
+      showStatus('ok','尚未设置 APP 入口密码；可在此启用。','ipazsAccessStatus');
+      return;
+    }
+    if(!res.ok) throw new Error(await apiErrorMessage(res,'读取 ipazs-access.json 失败'));
+    const file=await res.json();
+    ipazsAccessSha=file.sha;
+    ipazsAccessConfig=JSON.parse(decodeURIComponent(escape(atob(file.content))));
+    $('ipazsAccess_enabled').checked=!!ipazsAccessConfig.enabled;
+    $('ipazsAccess_password').value='';
+    $('ipazsAccess_confirm').value='';
+    showStatus('ok',ipazsAccessConfig.enabled?'APP 入口密码已启用。':'APP 入口密码当前已关闭。','ipazsAccessStatus');
+  }catch(e){
+    showStatus('err','❌ '+e.message,'ipazsAccessStatus');
+  }
+}
+
+function bytesToBase64(bytes){
+  let binary='';
+  bytes.forEach(byte=>binary+=String.fromCharCode(byte));
+  return btoa(binary);
+}
+
+async function deriveIpazsPassword(password,salt){
+  const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:IPAZS_ACCESS_ITERATIONS,hash:'SHA-256'},material,256);
+  return new Uint8Array(bits);
+}
+
+async function saveIpazsAccess(){
+  try{
+    const enabled=$('ipazsAccess_enabled').checked;
+    let config;
+    if(enabled){
+      const password=$('ipazsAccess_password').value;
+      const confirmPassword=$('ipazsAccess_confirm').value;
+      if(password.length<12) throw new Error('密码至少需要 12 位。');
+      if(password!==confirmPassword) throw new Error('两次输入的密码不一致。');
+      const salt=crypto.getRandomValues(new Uint8Array(16));
+      const hash=await deriveIpazsPassword(password,salt);
+      config={version:1,enabled:true,algorithm:'PBKDF2-SHA256',iterations:IPAZS_ACCESS_ITERATIONS,salt:bytesToBase64(salt),hash:bytesToBase64(hash)};
+    }else{
+      config={version:1,enabled:false,algorithm:'PBKDF2-SHA256',iterations:IPAZS_ACCESS_ITERATIONS,salt:'',hash:''};
+    }
+    const c=cfg();
+    const url=`${API}/repos/${c.owner}/${c.repo}/contents/${IPAZS_ACCESS_PATH}`;
+    const put=async()=>fetch(url,{method:'PUT',headers:{...authHeaders(),'Content-Type':'application/json'},body:JSON.stringify({
+      message:enabled?'设置 ipazs APP 管理后台入口密码':'关闭 ipazs APP 管理后台入口密码',
+      content:b64Encode(JSON.stringify(config,null,2)),
+      ...(ipazsAccessSha?{sha:ipazsAccessSha}:{}),
+      branch:c.branch
+    })});
+    showStatus('ok','正在保存入口密码设置…','ipazsAccessStatus');
+    let res=await put();
+    if(res.status===409){
+      await loadIpazsAccess();
+      res=await put();
+    }
+    if(!res.ok) throw new Error(await apiErrorMessage(res,'保存入口密码失败'));
+    const result=await res.json();
+    ipazsAccessSha=result.content&&result.content.sha||ipazsAccessSha;
+    ipazsAccessConfig=config;
+    $('ipazsAccess_password').value='';
+    $('ipazsAccess_confirm').value='';
+    showStatus('ok',enabled?'✅ APP 入口密码已保存。':'✅ APP 入口密码已关闭。','ipazsAccessStatus');
+  }catch(e){
+    showStatus('err','❌ '+e.message,'ipazsAccessStatus');
+  }
+}
+
 function cfg(){
   return {owner:$('owner').value.trim(),repo:$('repo').value.trim(),
     branch:$('branch').value.trim(),path:$('path').value.trim(),token:$('token').value.trim()};
@@ -1523,7 +1622,7 @@ async function checkRemoteChanges(){
 document.addEventListener('input',e=>{
   const id=e.target&&e.target.id||'';
   if(['owner','repo','branch','path','token'].includes(id)) document.body.classList.remove('token-valid');
-  if(!id || ['owner','repo','branch','path','token','f_search'].includes(id)) return;
+  if(!id || ['owner','repo','branch','path','token','f_search','ipazsAccess_password','ipazsAccess_confirm','ipazsAccess_enabled'].includes(id)) return;
   if(id.startsWith('an_')) androidDirty=true;
   else adminDirty=true;
 });
