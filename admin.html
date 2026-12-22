@@ -26,7 +26,8 @@
   .tip{font-size:13.5px;color:#000;font-weight:600;line-height:3.5;margin-top:10px;margin-bottom:10px;text-shadow:0 0 6px rgba(255,255,255,.8)}
   .status{margin-top:14px;font-size:14.5px;font-weight:600;padding:10px 12px;border-radius:10px;display:none}
   /* 悬浮提示：出现在标题下方，不占页面布局空间，自动消失 */
-  #toastRegion{position:fixed;z-index:9999;top:calc(env(safe-area-inset-top) + 132px);left:50%;transform:translateX(-50%);width:calc(100% - 28px);max-width:620px;margin:0;display:flex;flex-direction:column;gap:6px;justify-content:flex-start;pointer-events:none}
+  #toastRegion{position:fixed;z-index:9999;top:calc(env(safe-area-inset-top) + 132px);left:50%;transform:translateX(-50%);width:calc(100% - 28px);max-width:620px;height:42px;margin:0;display:block;overflow:hidden;pointer-events:none}
+  #toastRegion .floating-status{height:42px;min-height:42px;line-height:20px;padding:10px 12px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:block!important}
   #toastRegion:empty{visibility:hidden}
   /* 给悬浮提示留出独立空间，避免覆盖①仓库连接卡片 */
   .wrap > h1 + #toastRegion + .card{margin-top:68px!important}
@@ -630,14 +631,27 @@ function cfg(){
 function showStatus(type,msg,slot){
   const el=$(slot||'status');
   if(!el) return;
+  const region=$('toastRegion');
+  // 通知始终只保留一条：新提示出现时，先收起上一条，避免读取/修改提示叠成多排。
+  if(region){
+    [...region.querySelectorAll('.floating-status')].forEach(old=>{
+      if(old._statusToastTimer){clearTimeout(old._statusToastTimer);old._statusToastTimer=null;}
+      old.style.display='none';
+      old.classList.remove('floating-status');
+      if(old._statusPlaceholder && old._statusPlaceholder.parentNode){
+        old._statusPlaceholder.parentNode.insertBefore(old,old._statusPlaceholder);
+        old._statusPlaceholder.remove();
+      }
+      old._statusPlaceholder=null;
+    });
+  }
   if(el._statusToastTimer){clearTimeout(el._statusToastTimer);el._statusToastTimer=null;}
   el.className='status '+type; el.textContent=msg; el.style.display='block';
-  // 所有提示（成功、失败及其他状态）统一放入标题下方预留区域。
+  // 所有提示（成功、失败及其他状态）统一放入标题下方单行区域。
   if(!el._statusPlaceholder){
     el._statusPlaceholder=document.createComment('status-toast-placeholder');
     el.parentNode.insertBefore(el._statusPlaceholder,el);
   }
-  const region=$('toastRegion');
   if(region) region.appendChild(el);
   el.classList.add('floating-status');
   el._statusToastTimer=setTimeout(()=>{
