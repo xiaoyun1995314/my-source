@@ -154,8 +154,45 @@
   button.del{background:linear-gradient(135deg,#a94362,#82344f)!important}
   .tip{font-size:12.5px!important;line-height:1.9!important;color:rgba(226,233,255,.72)!important}
   .status{border:1px solid rgba(255,255,255,.13);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-  .ok{background:rgba(20,105,75,.32)!important;color:#a4f4cb!important}
-  .err{background:rgba(150,43,61,.30)!important;color:#ffc0c9!important}
+  /* 单条状态通知：轻玻璃质感，按状态区分颜色与图标 */
+  #toastRegion .status.floating-status{
+    display:block!important;width:100%;height:42px;min-height:42px;
+    padding:10px 12px!important;border-radius:14px!important;
+    border:1px solid rgba(255,255,255,.24)!important;
+    text-align:center!important;font-size:13.5px!important;font-weight:650!important;
+    letter-spacing:.1px;line-height:20px!important;
+    box-shadow:0 10px 28px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.18)!important;
+    backdrop-filter:blur(22px) saturate(155%)!important;
+    -webkit-backdrop-filter:blur(22px) saturate(155%)!important;
+  }
+  #toastRegion .status.floating-status::before{
+    display:inline-block;vertical-align:-1px;margin-right:7px;
+    font-size:14px;font-weight:900;line-height:1;
+  }
+  #toastRegion .status.floating-status.ok{
+    color:#c3ffdf!important;
+    background:linear-gradient(110deg,rgba(14,112,78,.88),rgba(23,82,76,.78))!important;
+    border-color:rgba(119,255,192,.30)!important;
+  }
+  #toastRegion .status.floating-status.ok:not(.loading-status)::before{content:"✓";color:#83f3b8}
+  #toastRegion .status.floating-status.err{
+    color:#ffe0e5!important;
+    background:linear-gradient(110deg,rgba(139,39,62,.91),rgba(91,35,65,.82))!important;
+    border-color:rgba(255,145,166,.32)!important;
+  }
+  #toastRegion .status.floating-status.err::before{content:"!";color:#ff9eaf}
+  #toastRegion .status.floating-status:not(.ok):not(.err){
+    color:#e2e8ff!important;
+    background:linear-gradient(110deg,rgba(48,75,150,.90),rgba(79,57,139,.82))!important;
+    border-color:rgba(160,181,255,.30)!important;
+  }
+  #toastRegion .status.floating-status:not(.ok):not(.err)::before{content:"i";color:#a9c2ff}
+  #toastRegion .status.floating-status.loading-status::before{
+    content:"";width:12px;height:12px;margin-right:8px;vertical-align:-2px;
+    border:2px solid rgba(190,207,255,.35);border-top-color:#c9d7ff;
+    border-radius:50%;animation:toast-spinner .75s linear infinite;
+  }
+  @keyframes toast-spinner{to{transform:rotate(360deg)}}
   .app-item{border-bottom:1px solid rgba(255,255,255,.13)!important;padding:14px 0!important}
   .app-info b{color:#fff!important;text-shadow:none!important}
   .app-info span{color:rgba(226,233,255,.72)!important;text-shadow:none!important}
@@ -632,12 +669,14 @@ function showStatus(type,msg,slot){
   const el=$(slot||'status');
   if(!el) return;
   const region=$('toastRegion');
-  // 通知始终只保留一条：新提示出现时，先收起上一条，避免读取/修改提示叠成多排。
+  const message=String(msg??'');
+  const isLoading=/正在|读取中|保存中|提交中|删除中|验证中|加载中|处理中/.test(message);
+  // 始终只保留一条通知；新提示替换旧提示，不改变页面布局。
   if(region){
     [...region.querySelectorAll('.floating-status')].forEach(old=>{
       if(old._statusToastTimer){clearTimeout(old._statusToastTimer);old._statusToastTimer=null;}
       old.style.display='none';
-      old.classList.remove('floating-status');
+      old.classList.remove('floating-status','loading-status');
       if(old._statusPlaceholder && old._statusPlaceholder.parentNode){
         old._statusPlaceholder.parentNode.insertBefore(old,old._statusPlaceholder);
         old._statusPlaceholder.remove();
@@ -646,24 +685,31 @@ function showStatus(type,msg,slot){
     });
   }
   if(el._statusToastTimer){clearTimeout(el._statusToastTimer);el._statusToastTimer=null;}
-  el.className='status '+type; el.textContent=msg; el.style.display='block';
-  // 所有提示（成功、失败及其他状态）统一放入标题下方单行区域。
+  el.className='status '+type;
+  el.textContent=message;
+  el.style.display='block';
+  if(isLoading) el.classList.add('loading-status');
+  // 所有提示统一显示在标题下方的单行区域。
   if(!el._statusPlaceholder){
     el._statusPlaceholder=document.createComment('status-toast-placeholder');
     el.parentNode.insertBefore(el._statusPlaceholder,el);
   }
   if(region) region.appendChild(el);
   el.classList.add('floating-status');
-  el._statusToastTimer=setTimeout(()=>{
-    el.style.display='none';
-    el.classList.remove('floating-status');
-    if(el._statusPlaceholder && el._statusPlaceholder.parentNode){
-      el._statusPlaceholder.parentNode.insertBefore(el,el._statusPlaceholder);
-      el._statusPlaceholder.remove();
-    }
-    el._statusPlaceholder=null;
-    el._statusToastTimer=null;
-  },3500);
+  // 读取/保存等进行中的提示持续显示，直到完成结果替换它。
+  if(!isLoading){
+    const duration=type==='err'?4000:3000;
+    el._statusToastTimer=setTimeout(()=>{
+      el.style.display='none';
+      el.classList.remove('floating-status','loading-status');
+      if(el._statusPlaceholder && el._statusPlaceholder.parentNode){
+        el._statusPlaceholder.parentNode.insertBefore(el,el._statusPlaceholder);
+        el._statusPlaceholder.remove();
+      }
+      el._statusPlaceholder=null;
+      el._statusToastTimer=null;
+    },duration);
+  }
 }
 function b64Encode(str){ return btoa(unescape(encodeURIComponent(str))); }
 function authHeaders(){
