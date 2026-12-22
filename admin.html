@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>【后台 - 管理】</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
@@ -344,6 +344,10 @@
   }
 
 </style>
+  <style id="admin-zoom-guard">
+    /* 减少后台页面的误触双击放大；缩放限制同时由 viewport 设置处理 */
+    html { touch-action: manipulation; }
+  </style>
 </head>
 <body>
 <div class="bg"></div>
