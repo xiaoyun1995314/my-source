@@ -390,7 +390,7 @@
   </details>
 
   <details class="card coll" id="appInfoBox">
-    <summary>❸ 应用信息（添加 / 编辑应用）</summary>
+    <summary>❸ 软件源应用信息（添加 / 编辑应用）</summary>
     <div class="mode" id="modeTip">当前：添加新应用</div>
     <div class="row">
       <div><label>应用名称 *</label><input id="f_name"></div>
@@ -431,7 +431,7 @@
   </details>
 
   <details class="card coll">
-    <summary>❹ 批量导入（粘贴 JSON 数组）</summary>
+    <summary>❹ ipa源批量导入（粘贴 JSON 数组）</summary>
     <label>粘贴多个应用（JSON 数组，每项含 name / version / downloadURL）</label>
     <textarea id="f_bulk" style="min-height:120px" placeholder='[{"name":"应用A","version":"1.0","downloadURL":"https://.../a.ipa","iconURL":"https://.../a.png","description":"简介"}]'></textarea>
     <button class="ghost" onclick="bulkImport()">批量追加到列表</button>
@@ -439,7 +439,7 @@
   </details>
 
   <details class="card coll">
-    <summary>❺ 管理现有应用</summary>
+    <summary>❺ 软件源现有应用管理</summary>
     <label>搜索（名称 / 包名）</label>
     <input id="f_search" oninput="renderList()" placeholder="输入关键词过滤">
     <button class="ghost" onclick="exportBackup()">导出备份 appstore.json</button>
@@ -449,7 +449,7 @@
   </details>
 
   <details class="card coll">
-    <summary>❻ 分类文件夹管理设置</summary>
+    <summary>❻ 主页分类文件夹管理设置</summary>
     <p class="tip" style="margin-top:0">可先手动新增空文件夹，添加应用时选这个分类；也可直接在应用表单填分类自动生成。下方可改名、清空。</p>
     <div class="row">
       <div><label>新增分类名称 *</label><input id="c_name" placeholder="如：工具杂项"></div>
@@ -540,7 +540,7 @@
   </details>
 
   <details class="card coll">
-    <summary>❾ 设置主页横幅</summary>
+    <summary>❾ 设置软件源主页横幅</summary>
     <label>行类型</label>
     <select id="bn_type" onchange="bnTypeChange()" style="width:100%;background:transparent;border:1px solid rgba(0,0,0,.25);border-radius:10px;padding:11px 12px;font-size:15.5px;font-weight:600;color:#000;font-family:inherit">
       <option value="source-qnq">添加全能签软件源</option>
@@ -588,7 +588,7 @@
   </details>
 
   <details class="card coll">
-    <summary>❿ 友情链接管理</summary>
+    <summary>❿ 软件源友情链接管理</summary>
     <p class="tip" style="margin-top:0">添加友链后会显示在软件源主页底部。图标支持 Emoji 或图片直链；名称和网址必填。</p>
     <div class="row">
       <div><label>友链名称 *</label><input id="fl_name" placeholder="例如：某某资源站"></div>
@@ -631,7 +631,7 @@
     <summary>使用说明 / 安全提示</summary>
     <p class="tip">
       1. PAT 只存在你浏览器 localStorage，不会发到其他地方；不要把本页公开分享。<br>
-      2. 建议 fine-grained token：只授权本仓库 Contents 读写，设较短有效期。<br>
+      2. 只授权本仓库 Contents 读写，设较短有效期。<br>
       3. 添加 / 编辑 / 删除都会直接 commit 到 GitHub，Pages 刷新后生效。<br>
       4. 应用内容须自有或已授权，禁止上传盗版/侵权应用。
     </p>
