@@ -539,12 +539,15 @@ async function activateConnection(saveAfterVerify){
 }
 
 const IPAZS_ACCESS_PATH = 'ipazs-access.json';
+const IPAZS_ACCESS_OWNER = 'xiaoyun1995314';
+const IPAZS_ACCESS_REPO = 'my-source';
+const IPAZS_ACCESS_BRANCH = 'main';
 const IPAZS_ACCESS_ITERATIONS = 310000;
 
 async function loadIpazsAccess(){
   const c=cfg();
   try{
-    const res=await fetch(`${API}/repos/${c.owner}/${c.repo}/contents/${IPAZS_ACCESS_PATH}?ref=${encodeURIComponent(c.branch)}&_=${Date.now()}`,{headers:authHeaders(),cache:'no-store'});
+    const res=await fetch(`${API}/repos/${IPAZS_ACCESS_OWNER}/${IPAZS_ACCESS_REPO}/contents/${IPAZS_ACCESS_PATH}?ref=${IPAZS_ACCESS_BRANCH}&_=${Date.now()}`,{headers:authHeaders(),cache:'no-store'});
     if(res.status===404){
       ipazsAccessSha=null;
       ipazsAccessConfig={version:1,enabled:false,salt:'',hash:'',iterations:IPAZS_ACCESS_ITERATIONS};
@@ -595,12 +598,12 @@ async function saveIpazsAccess(){
       config={version:1,enabled:false,algorithm:'PBKDF2-SHA256',iterations:IPAZS_ACCESS_ITERATIONS,salt:'',hash:''};
     }
     const c=cfg();
-    const url=`${API}/repos/${c.owner}/${c.repo}/contents/${IPAZS_ACCESS_PATH}`;
+    const url=`${API}/repos/${IPAZS_ACCESS_OWNER}/${IPAZS_ACCESS_REPO}/contents/${IPAZS_ACCESS_PATH}`;
     const put=async()=>fetch(url,{method:'PUT',headers:{...authHeaders(),'Content-Type':'application/json'},body:JSON.stringify({
       message:enabled?'设置 ipazs APP 管理后台入口密码':'关闭 ipazs APP 管理后台入口密码',
       content:b64Encode(JSON.stringify(config,null,2)),
       ...(ipazsAccessSha?{sha:ipazsAccessSha}:{}),
-      branch:c.branch
+      branch:IPAZS_ACCESS_BRANCH
     })});
     showStatus('ok','正在保存入口密码设置…','ipazsAccessStatus');
     let res=await put();
