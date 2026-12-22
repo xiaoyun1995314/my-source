@@ -357,7 +357,7 @@
 
   <div class="card">
     <details class="coll">
-      <summary>❶ 仓库连接（本地保存-不上传）</summary>
+      <summary>❶ 连接仓库（本地保存-不上传）</summary>
       <label>GitHub 用户名</label>
       <input id="owner" placeholder="xiaoyun1995314">
       <label>仓库名</label>
@@ -439,7 +439,7 @@
   </details>
 
   <details class="card coll">
-    <summary>❺ 现有应用（读取后可搜索 / 排序 / 编辑 / 删除）</summary>
+    <summary>❺ 管理现有应用</summary>
     <label>搜索（名称 / 包名）</label>
     <input id="f_search" oninput="renderList()" placeholder="输入关键词过滤">
     <button class="ghost" onclick="exportBackup()">导出备份 appstore.json</button>
@@ -449,7 +449,7 @@
   </details>
 
   <details class="card coll">
-    <summary>❻ 分类文件夹（可手动新增，也会从已有应用自动汇总）</summary>
+    <summary>❻ 分类文件夹管理设置</summary>
     <p class="tip" style="margin-top:0">可先手动新增空文件夹，添加应用时选这个分类；也可直接在应用表单填分类自动生成。下方可改名、清空。</p>
     <div class="row">
       <div><label>新增分类名称 *</label><input id="c_name" placeholder="如：工具杂项"></div>
@@ -460,7 +460,7 @@
   </details>
 
   <details class="card coll">
-    <summary>❼ ipazs APP 公告管理（文字 / 颜色 / 速度 / 开关）</summary>
+    <summary>❼ ipazs APP 公告管理</summary>
     <label><input type="checkbox" id="appAnn_on" style="width:auto;margin-right:8px;transform:scale(1.2)"> 开启 APP 公告</label>
     <label>公告文字</label>
     <textarea id="appAnn_text" style="min-height:90px" placeholder="输入要显示在APP 公告框的公告内容"></textarea>
@@ -500,7 +500,7 @@
   </details>
 
   <details class="card coll">
-    <summary>❽ 软件源主页公告管理（文字 / 颜色 / 速度 / 开关）</summary>
+    <summary>❽ 软件源主页公告管理</summary>
     <label><input type="checkbox" id="homeAnn_on" style="width:auto;margin-right:8px;transform:scale(1.2)"> 开启主页公告框</label>
     <label>公告文字</label>
     <textarea id="homeAnn_text" style="min-height:90px" placeholder="输入要显示在主页公告框的公告内容"></textarea>
@@ -540,7 +540,7 @@
   </details>
 
   <details class="card coll">
-    <summary>❾ 主页横幅（添加源 / 链接 / 说明，增删 / 排序）</summary>
+    <summary>❾ 设置主页横幅</summary>
     <label>行类型</label>
     <select id="bn_type" onchange="bnTypeChange()" style="width:100%;background:transparent;border:1px solid rgba(0,0,0,.25);border-radius:10px;padding:11px 12px;font-size:15.5px;font-weight:600;color:#000;font-family:inherit">
       <option value="source-qnq">添加全能签软件源</option>
@@ -588,7 +588,7 @@
   </details>
 
   <details class="card coll">
-    <summary>❿ 友情链接管理（图标 / 名称 / 链接，支持编辑和删除）</summary>
+    <summary>❿ 友情链接管理</summary>
     <p class="tip" style="margin-top:0">添加友链后会显示在软件源主页底部。图标支持 Emoji 或图片直链；名称和网址必填。</p>
     <div class="row">
       <div><label>友链名称 *</label><input id="fl_name" placeholder="例如：某某资源站"></div>
@@ -605,7 +605,7 @@
   </details>
 
   <details class="card coll">
-    <summary>🤖 安卓专区管理（不和苹果源共用）</summary>
+    <summary> 安卓APP专区管理</summary>
     <p class="tip" style="margin-top:0">安卓应用单独存到 android.json，与苹果 appstore.json 完全分开。先在上方「①」读取后，点下面读取安卓列表。</p>
     <button class="ghost" onclick="loadAndroid()">读取安卓列表</button>
     <div class="row" style="margin-top:12px">
