@@ -406,6 +406,11 @@
     <label>下载 URL（IPA 直链）*</label>
     <p class="tip" style="margin:4px 0 8px">保存后后台会自动读取 IPA 的图标、文件大小、Bundle ID 和版本号；读取结果会回填到应用数据中。</p>
     <input id="f_download" placeholder="https://.../xxx.ipa 直链">
+    <label>备用下载 URL（可选）</label>
+    <input id="f_backupDownload" placeholder="https://.../备用版 xxx.ipa 直链">
+    <label>精简版备用下载 URL（可选，仅双版本发布时填写）</label>
+    <input id="f_backupLiteDownload" placeholder="https://.../备用版 xxx-lite.ipa 直链">
+    <p class="tip" style="margin:4px 0 8px">备用地址按当前版本保存；ipazs 更新页面会自动读取对应版本的备用直链。留空则不显示备用下载按钮。</p>
     <label>应用描述</label>
     <textarea id="f_desc" placeholder="应用简介"></textarea>
     <div class="row">
@@ -923,6 +928,8 @@ function fillForm(a){
   $('f_autoIcon').checked=a.iconMode==='auto'||(!a.iconMode&&!a.iconURL);
   $('f_size').value=a.size?+(a.size/1048576).toFixed(2):0;
   $('f_download').value=a.downloadURL||'';
+  $('f_backupDownload').value=a.backupDownloadURL||'';
+  $('f_backupLiteDownload').value=a.backupLiteDownloadURL||'';
   $('f_desc').value=a.versionDescription||a.description||'';
   $('f_dev').value=a.developerName||'';
   $('f_cat').value=appCategories(a).join('，');
@@ -939,6 +946,8 @@ function readForm(){
     iconURL:$('f_autoIcon').checked?'':$('f_icon').value.trim(),
     iconMode:$('f_autoIcon').checked?'auto':'manual',
     downloadURL:$('f_download').value.trim(),
+    backupDownloadURL:$('f_backupDownload').value.trim()||undefined,
+    backupLiteDownloadURL:$('f_backupLiteDownload').value.trim()||undefined,
     description:$('f_desc').value.trim()||$('f_name').value.trim(),
     versionDescription:$('f_desc').value.trim(),
     developerName:$('f_dev').value.trim(),
@@ -960,7 +969,7 @@ function editApp(i){
 }
 function resetForm(){
   editIndex=-1;
-  ['f_name','f_version','f_bundle','f_icon','f_download','f_desc','f_shots','f_perm'].forEach(id=>$(id).value='');
+  ['f_name','f_version','f_bundle','f_icon','f_download','f_backupDownload','f_backupLiteDownload','f_desc','f_shots','f_perm'].forEach(id=>$(id).value='');
   $('f_autoIcon').checked=true;
   $('f_size').value=0; $('f_dev').value='訫云科技'; $('f_cat').value='';
   $('modeTip').textContent='当前：添加新应用';
