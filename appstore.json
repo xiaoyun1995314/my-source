@@ -36,7 +36,7 @@
       "version": "2.6.1",
       "versionDate": "2026-12-23T22:41:22.491Z",
       "size": 53171149,
-      "iconURL": "https://xiaoyun1995314.github.io/my-source/icons/auto-bdfc902adae3b98c.png",
+      "iconURL": "https://xiaoyun1995314.github.io/my-source/icons/auto-45eec57dd6302f71.png",
       "iconMode": "auto",
       "downloadURL": "https://github.com/xiaoyun1995314/ipazs/releases/download/v2.6.1/ipazs-2.6.1.ipa",
       "description": "ipazs 是一款面向 iOS / iPadOS 的 IPA 管理与签名辅助工具。\n\n【签名中心】\n• 管理 IPA 项目、已签名应用、插件、ZIP 文件及证书。\n• 支持导入 IPA、插件、证书、描述文件和 ZIP 压缩包。\n• 提供应用签名及插件注入相关操作。\n\n【应用管理与浏览】\n• 查看应用信息、版本、图标及安装包详情。\n• 提供 App Store 内容浏览、应用与游戏分类及搜索。\n\n【版本更新】\n• 自动检测新版本，并直接使用 GitHub Release 的 IPA 下载直链。\n• 下载过程支持 SHA256 完整性校验、失败重试及错误提示。\n\n版本：2.6.0（Build 60）\n系统要求：iOS / iPadOS 16.0 或更高版本。\n注意：IPA 为未签名安装包，请使用自己的签名工具签名后安装。",
