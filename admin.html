@@ -956,7 +956,7 @@ function readForm(){
     iconURL:$('f_autoIcon').checked?'':$('f_icon').value.trim(),
     iconMode:$('f_autoIcon').checked?'auto':'manual',
     downloadURL:$('f_download').value.trim(),
-    description:$(    description:$('f_desc').value.trim()||$('f_name').value.trim(),
+    description:$('f_desc').value.trim()||$('f_name').value.trim(),
     versionDescription:$('f_desc').value.trim(),
     developerName:$('f_dev').value.trim(),
     category:(selectedFormCategories()[0]||'未分类'),
