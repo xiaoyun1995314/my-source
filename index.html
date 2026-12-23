@@ -402,6 +402,22 @@ body::before{background:linear-gradient(160deg,rgba(247,250,255,.035),rgba(238,2
 a.btn-submit{display:block;margin:14px 0 18px!important}
 .notebox{margin-top:18px!important}
 
+/* 使用说明：蓝紫粉青流动渐变；标题保持原色 */
+.usage-gradient{
+  color:#8fc8ff;
+  background:linear-gradient(100deg,#70c8ff 0%,#9b8cff 28%,#ed9bd1 55%,#65dfd0 78%,#70c8ff 100%);
+  background-size:260% 100%;
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  animation:usage-gradient-flow 6s ease-in-out infinite;
+}
+@keyframes usage-gradient-flow{
+  0%{background-position:0% 50%}
+  100%{background-position:100% 50%}
+}
+@media(prefers-reduced-motion:reduce){.usage-gradient{animation:none;background-position:50% 50%}}
+
 </style>
 
 </head>
@@ -449,13 +465,13 @@ a.btn-submit{display:block;margin:14px 0 18px!important}
 
   <div class="notebox">
     <img src="icons/ios.png" alt="iOS" style="width:22px;height:22px;vertical-align:-5px;margin-right:6px"><span style="font-size:18px">使用说明</span><br>
-    ① 找到需要的资源后，点击右侧「下载」按钮，不要直接点击文件名。<br>
-    ② 下载 IPA 后，导入全能签或轻松签等自签工具，签名后再安装。<br>
-    ③ 请勿使用本源安装或分发微信相关应用及文件；相关账号封禁风险由使用者自行承担。<br>
-    ④ 如遇下载缓慢、安装异常或资源失效，请留意后续资源更新。<br>
-    ⑤ 本站资源由网络收集或整理，并非相关应用开发者；如涉及侵权，请联系邮箱核实处理。<br>
-    ⑥ 本站为非商业个人项目，仅供个人学习使用，请勿倒卖或传播转发。<br>
-    ⑦ 暂不提供单独答疑，感谢理解。
+    <span class="usage-gradient">① 找到需要的资源后，点击右侧「下载」按钮，不要直接点击文件名。</span><br>
+    <span class="usage-gradient">② 下载 IPA 后，导入全能签或轻松签等自签工具，签名后再安装。</span><br>
+    <span class="usage-gradient">③ 请勿使用本源安装或分发微信相关应用及文件；相关账号封禁风险由使用者自行承担。</span><br>
+    <span class="usage-gradient">④ 如遇下载缓慢、安装异常或资源失效，请留意后续资源更新。</span><br>
+    <span class="usage-gradient">⑤ 本站资源由网络收集或整理，并非相关应用开发者；如涉及侵权，请联系邮箱核实处理。</span><br>
+    <span class="usage-gradient">⑥ 本站为非商业个人项目，仅供个人学习使用，请勿倒卖或传播转发。</span><br>
+    <span class="usage-gradient">⑦ 暂不提供单独答疑，感谢理解。</span>
   </div>
 
   <section class="friend-section" id="friendSection" style="display:none">
