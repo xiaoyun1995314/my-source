@@ -389,6 +389,17 @@
     <div id="ipazsAccessStatus" class="status"></div>
   </details>
 
+  <details class="card coll" id="ipazsUpdateBox">
+    <summary>❸ ipazs 更新备用下载管理</summary>
+    <p class="tip">这里只管理 ipazs 自身版本更新的备用 IPA 直链，与普通应用资料独立。发布新版本后填写对应版本号和备用地址；留空时 APP 不显示备用下载入口。</p>
+    <label>ipazs 发布版本号 *</label><input id="ipazsUpdate_version" placeholder="例如：2.6.1">
+    <label>备用下载直链（标准版）</label><input id="ipazsUpdate_backup" type="url" placeholder="https://.../ipazs-2.6.1.ipa">
+    <label>备用下载直链（精简版，可选）</label><input id="ipazsUpdate_backupLite" type="url" placeholder="https://.../ipazs-2.6.1-lite.ipa">
+    <p class="tip">保存到独立的 ipazs-update.json，不会修改 appstore.json。</p>
+    <div class="row"><button class="ghost" onclick="loadIpazsUpdateConfig()">重新读取</button><button onclick="saveIpazsUpdateConfig()">保存备用下载设置</button></div>
+    <div id="ipazsUpdateStatus" class="status"></div>
+  </details>
+
   <details class="card coll" id="appInfoBox">
     <summary>❸ 软件源应用信息（添加 / 编辑应用）</summary>
     <div class="mode" id="modeTip">当前：添加新应用</div>
@@ -406,11 +417,6 @@
     <label>下载 URL（IPA 直链）*</label>
     <p class="tip" style="margin:4px 0 8px">保存后后台会自动读取 IPA 的图标、文件大小、Bundle ID 和版本号；读取结果会回填到应用数据中。</p>
     <input id="f_download" placeholder="https://.../xxx.ipa 直链">
-    <label>备用下载 URL（可选）</label>
-    <input id="f_backupDownload" placeholder="https://.../备用版 xxx.ipa 直链">
-    <label>精简版备用下载 URL（可选，仅双版本发布时填写）</label>
-    <input id="f_backupLiteDownload" placeholder="https://.../备用版 xxx-lite.ipa 直链">
-    <p class="tip" style="margin:4px 0 8px">备用地址按当前版本保存；ipazs 更新页面会自动读取对应版本的备用直链。留空则不显示备用下载按钮。</p>
     <label>应用描述</label>
     <textarea id="f_desc" placeholder="应用简介"></textarea>
     <div class="row">
@@ -691,6 +697,7 @@ async function activateConnection(saveAfterVerify){
     if(!loaded) throw new Error('令牌无效或缺少 appstore.json 读取权限');
     document.body.classList.add('token-valid');
     await loadIpazsAccess();
+    await loadIpazsUpdateConfig();
     await loadAndroid();
     startAutoSync();
   }catch(e){
@@ -784,6 +791,11 @@ async function saveIpazsAccess(){
   }
 }
 
+const IPAZS_UPDATE_PATH='ipazs-update.json',IPAZS_UPDATE_OWNER='xiaoyun1995314',IPAZS_UPDATE_REPO='my-source',IPAZS_UPDATE_BRANCH='main';
+let ipazsUpdateSha=null,ipazsUpdateConfig={version:'',backupDownloadURL:'',backupLiteDownloadURL:''};
+async function loadIpazsUpdateConfig(){try{showStatus('ok','正在读取 ipazs 备用下载设置…','ipazsUpdateStatus');const u=`${API}/repos/${IPAZS_UPDATE_OWNER}/${IPAZS_UPDATE_REPO}/contents/${IPAZS_UPDATE_PATH}?ref=${IPAZS_UPDATE_BRANCH}&_=${Date.now()}`;const r=await fetch(u,{headers:authHeaders(),cache:'no-store'});if(r.status===404){ipazsUpdateSha=null;ipazsUpdateConfig={version:'',backupDownloadURL:'',backupLiteDownloadURL:''};}else{if(!r.ok)throw new Error(await apiErrorMessage(r,'读取 ipazs 备用下载配置失败'));const f=await r.json();ipazsUpdateSha=f.sha;ipazsUpdateConfig=JSON.parse(decodeURIComponent(escape(atob(f.content))));}$('ipazsUpdate_version').value=ipazsUpdateConfig.version||'';$('ipazsUpdate_backup').value=ipazsUpdateConfig.backupDownloadURL||'';$('ipazsUpdate_backupLite').value=ipazsUpdateConfig.backupLiteDownloadURL||'';showStatus('ok',ipazsUpdateConfig.version?'已读取 ipazs '+ipazsUpdateConfig.version+' 备用下载设置':'尚未配置 ipazs 备用下载地址','ipazsUpdateStatus');}catch(e){showStatus('err','❌ '+e.message,'ipazsUpdateStatus');}}
+function validateIpazsBackupURL(raw,label){if(!raw)return '';let u;try{u=new URL(raw);}catch(_){throw new Error(label+'格式不正确');}if(u.protocol!=='https:'||!u.hostname||u.username||u.password)throw new Error(label+'必须是有效的 HTTPS 直链');return u.href;}
+async function saveIpazsUpdateConfig(){try{const version=$('ipazsUpdate_version').value.trim(),backupDownloadURL=validateIpazsBackupURL($('ipazsUpdate_backup').value.trim(),'标准版备用下载地址'),backupLiteDownloadURL=validateIpazsBackupURL($('ipazsUpdate_backupLite').value.trim(),'精简版备用下载地址');if(!version)throw new Error('请填写 ipazs 发布版本号');if(!backupDownloadURL&&!backupLiteDownloadURL)throw new Error('至少填写一个备用下载直链');const config={version,backupDownloadURL,backupLiteDownloadURL},u=`${API}/repos/${IPAZS_UPDATE_OWNER}/${IPAZS_UPDATE_REPO}/contents/${IPAZS_UPDATE_PATH}`;const put=()=>fetch(u,{method:'PUT',headers:{...authHeaders(),'Content-Type':'application/json'},body:JSON.stringify({message:'更新 ipazs '+version+' 备用下载直链',content:b64Encode(JSON.stringify(config,null,2)),...(ipazsUpdateSha?{sha:ipazsUpdateSha}:{}),branch:IPAZS_UPDATE_BRANCH})});showStatus('ok','正在保存 ipazs 备用下载设置…','ipazsUpdateStatus');let r=await put();if(r.status===409){await loadIpazsUpdateConfig();r=await put();}if(!r.ok)throw new Error(await apiErrorMessage(r,'保存 ipazs 备用下载设置失败'));const d=await r.json();ipazsUpdateSha=d.content&&d.content.sha||ipazsUpdateSha;ipazsUpdateConfig=config;showStatus('ok','✅ ipazs '+version+' 备用下载地址已保存','ipazsUpdateStatus');}catch(e){showStatus('err','❌ '+e.message,'ipazsUpdateStatus');}}
 function cfg(){
   return {owner:$('owner').value.trim(),repo:$('repo').value.trim(),
     branch:$('branch').value.trim(),path:$('path').value.trim(),token:$('token').value.trim()};
@@ -928,9 +940,7 @@ function fillForm(a){
   $('f_autoIcon').checked=a.iconMode==='auto'||(!a.iconMode&&!a.iconURL);
   $('f_size').value=a.size?+(a.size/1048576).toFixed(2):0;
   $('f_download').value=a.downloadURL||'';
-  $('f_backupDownload').value=a.backupDownloadURL||'';
-  $('f_backupLiteDownload').value=a.backupLiteDownloadURL||'';
-  $('f_desc').value=a.versionDescription||a.description||'';
+  $('f_desc').value=  $('f_desc').value=a.versionDescription||a.description||'';
   $('f_dev').value=a.developerName||'';
   $('f_cat').value=appCategories(a).join('，');
   $('f_shots').value=(a.screenshots||[]).join('\n');
@@ -946,9 +956,7 @@ function readForm(){
     iconURL:$('f_autoIcon').checked?'':$('f_icon').value.trim(),
     iconMode:$('f_autoIcon').checked?'auto':'manual',
     downloadURL:$('f_download').value.trim(),
-    backupDownloadURL:$('f_backupDownload').value.trim()||undefined,
-    backupLiteDownloadURL:$('f_backupLiteDownload').value.trim()||undefined,
-    description:$('f_desc').value.trim()||$('f_name').value.trim(),
+    description:$(    description:$('f_desc').value.trim()||$('f_name').value.trim(),
     versionDescription:$('f_desc').value.trim(),
     developerName:$('f_dev').value.trim(),
     category:(selectedFormCategories()[0]||'未分类'),
@@ -969,7 +977,7 @@ function editApp(i){
 }
 function resetForm(){
   editIndex=-1;
-  ['f_name','f_version','f_bundle','f_icon','f_download','f_backupDownload','f_backupLiteDownload','f_desc','f_shots','f_perm'].forEach(id=>$(id).value='');
+  ['f_name','f_version','f_bundle','f_icon','f_download','f_desc','f_shots','f_perm'].forEach(id=>$(id).value='');
   $('f_autoIcon').checked=true;
   $('f_size').value=0; $('f_dev').value='訫云科技'; $('f_cat').value='';
   $('modeTip').textContent='当前：添加新应用';
