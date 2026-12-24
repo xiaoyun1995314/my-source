@@ -901,6 +901,15 @@
       "color": "#b51a00",
       "url": "https://id5x6hjjd52bk0.1yunpan.com/ipazs%E5%A4%87%E7%94%A8%E4%B8%8B%E8%BD%BD/ipazs-2.6.15.ipa",
       "external": false
+    },
+    {
+      "type": "text",
+      "icon": "",
+      "text": "微信-QQ同号：450000318",
+      "copy": false,
+      "scroll": false,
+      "speed": "normal",
+      "color": ""
     }
   ],
   "popup": {
