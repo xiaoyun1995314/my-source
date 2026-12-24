@@ -11,7 +11,7 @@
       "name": "訫云软件源-主更常用",
       "bundleID": "",
       "version": "訫云资源共享",
-      "versionDate": "2026-12-23",
+      "versionDate": "2026-12-24",
       "size": 0,
       "iconURL": "https://xiaoyun1995314.github.io/my-source/icons/web-entry.png",
       "iconMode": "manual",
@@ -21,11 +21,7 @@
       "developerName": "訫云资源",
       "category": "网页入口-网站",
       "categories": [
-        "网页入口-网站",
-        "影视软件-iOS",
-        "工具软件-iOS",
-        "ipa插件-iOS",
-        "微信系列-插件"
+        "网页入口-网站"
       ],
       "screenshots": [],
       "permissions": []
