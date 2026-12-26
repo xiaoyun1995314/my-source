@@ -46,6 +46,25 @@
       "permissions": []
     },
     {
+      "name": "红果短剧-7.4.9",
+      "bundleID": "com.phoenix.video",
+      "version": "7.4.9",
+      "versionDate": "2026-12-26",
+      "size": 371122504,
+      "iconURL": "https://xiaoyun1995314.github.io/my-source/icons/auto-d3f9f60b427442ec.png",
+      "iconMode": "auto",
+      "downloadURL": "https://id5x6hjjd52bk0.1yunpan.com/%E7%BA%A2%E6%9E%9C%E7%9F%AD%E5%89%A7%20-%207.4.9.ipa",
+      "description": "✅注入红果净化\n✅净化广告-开启VIP\n✅功能-我的-设置-红果净化",
+      "versionDescription": "✅注入红果净化\n✅净化广告-开启VIP\n✅功能-我的-设置-红果净化",
+      "developerName": "訫云资源",
+      "category": "影视软件-iOS",
+      "categories": [
+        "影视软件-iOS"
+      ],
+      "screenshots": [],
+      "permissions": []
+    },
+    {
       "name": "红果短剧-7.4.7净化广告",
       "bundleID": "com.phoenix.video",
       "version": "7.4.7",
@@ -859,25 +878,6 @@
       "downloadURL": "https://id5x6hjjd52bk0.1yunpan.com/%E7%94%B5%E5%BD%B1%E7%8C%8E%E6%89%8B_3.1.1.7_%E5%8E%BB%E5%B9%BF%E5%91%8A-%E8%A8%AB%E4%BA%91%E8%B5%84%E6%BA%90.ipa",
       "description": "✅去除启动广告-APP内横幅广告-图标广告\n✅全网视频-福利视频-纯净播放",
       "versionDescription": "✅去除启动广告-APP内横幅广告-图标广告\n✅全网视频-福利视频-纯净播放",
-      "developerName": "訫云资源",
-      "category": "影视软件-iOS",
-      "categories": [
-        "影视软件-iOS"
-      ],
-      "screenshots": [],
-      "permissions": []
-    },
-    {
-      "name": "红果短剧-7.4.9",
-      "bundleID": "com.phoenix.video",
-      "version": "7.4.9",
-      "versionDate": "2026-12-26",
-      "size": 371122504,
-      "iconURL": "https://xiaoyun1995314.github.io/my-source/icons/auto-d3f9f60b427442ec.png",
-      "iconMode": "auto",
-      "downloadURL": "https://id5x6hjjd52bk0.1yunpan.com/%E7%BA%A2%E6%9E%9C%E7%9F%AD%E5%89%A7%20-%207.4.9.ipa",
-      "description": "✅注入红果净化\n✅净化广告-开启VIP\n✅功能-我的-设置-红果净化",
-      "versionDescription": "✅注入红果净化\n✅净化广告-开启VIP\n✅功能-我的-设置-红果净化",
       "developerName": "訫云资源",
       "category": "影视软件-iOS",
       "categories": [
