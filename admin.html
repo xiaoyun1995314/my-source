@@ -672,6 +672,8 @@ function loadConfig(){
   if(c.path) $('path').value = c.path;
   if(c.token) $('token').value = c.token;
   if(c.owner && c.repo && c.branch && c.path && c.token){
+    // 已保存的连接曾通过验证：刷新时先保留管理面板，后台重新验证期间不闪退隐藏。
+    document.body.classList.add('token-valid');
     activateConnection(false);
   }else{
     showStatus('err','请填写 GitHub PAT 令牌，再验证并保存连接','listStatus');
@@ -682,7 +684,7 @@ async function saveConfig(){
 }
 async function activateConnection(saveAfterVerify){
   const c=cfg();
-  document.body.classList.remove('token-valid');
+  // 不在每次重新验证时立即隐藏面板；用户修改连接字段时由 input 监听器撤销显示状态。
   try{
     if(!c.owner||!c.repo||!c.branch||!c.path) throw new Error('请完整填写用户名、仓库名、分支和 JSON 路径');
     if(!c.token) throw new Error('必须填写 GitHub PAT 令牌，未填写令牌不能读取或管理数据');
@@ -888,7 +890,7 @@ async function loadApps(){
     showStatus('ok',`已读取 ${jsonData.apps.length} 个应用`,'listStatus');
     return true;
   }catch(e){
-    document.body.classList.remove('token-valid');
+    // 读取失败只提示错误，不因一次网络/API异常隐藏整个管理面板。
     showStatus('err','❌ '+e.message,'listStatus');
     return false;
   }
