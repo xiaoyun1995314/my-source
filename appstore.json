@@ -850,24 +850,6 @@
       ]
     },
     {
-      "name": "YouTube+",
-      "bundleID": "com.google.ios.youtube",
-      "version": "21.46.3",
-      "versionDate": "2026-11-21T11:18:36+08:00",
-      "size": 181707735,
-      "iconURL": "https://app.ioszc.com/uploads/20230904/2fd38f5ea525567b10e244d6f08f706e.png",
-      "downloadURL": "https://pan.ioszc.com/d/%E5%85%B6%E5%AE%83/%E5%A4%A9%E7%BF%BC%E4%BA%91%E8%BD%AF%E4%BB%B6%E6%BA%902957%E6%96%B0/28/YouTube_21.46.3%40com.google.ios.youtube.ipa?sign=DByYF6J-6clJGxFjJW2f4DV4RgcpXQ9qKNt9ilSN7vA=:0",
-      "description": "✅去除广告｜后台播放｜画中画播放\n✅支持下载视频｜更多功能自测\n✅视频下载设置：uYoun - 右上角设置 - Video Player - 勾选uYou重启",
-      "versionDescription": "✅去除广告｜后台播放｜画中画播放\n✅支持下载视频｜更多功能自测\n✅视频下载设置：uYoun - 右上角设置 - Video Player - 勾选uYou重启",
-      "developerName": "訫云资源",
-      "category": "影视软件-iOS",
-      "screenshots": [],
-      "permissions": [],
-      "categories": [
-        "影视软件-iOS"
-      ]
-    },
-    {
       "name": "电影猎手-去除广告",
       "bundleID": "com.zan.quotes",
       "version": "3.1.1.7",
