@@ -1039,16 +1039,46 @@ async function submitApp(){
 }
 
 async function delApp(i){
-  const name=jsonData.apps[i].name;
-  if(!confirm(`确定删除「${name}」？`)) return;
+  if(!jsonData || !Array.isArray(jsonData.apps) || !jsonData.apps[i]){
+    showStatus('err','❌ 应用不存在或列表已变化，请刷新后重试','listStatus');
+    return;
+  }
+  const initialName=jsonData.apps[i].name||'未命名应用';
+  if(!confirm(`确定删除「${initialName}」？`)) return;
+
+  // 保存当前数据，确保提交失败时可以恢复界面状态。
+  const previousData=JSON.parse(JSON.stringify(jsonData));
   try{
     showStatus('ok','正在删除 ...','listStatus');
+
+    // 删除前重新读取远端最新数据和 SHA，避免使用过期列表覆盖其他更新。
+    await fetchFile();
+    const latestApp=jsonData.apps[i];
+    if(!latestApp || (latestApp.name||'')!==initialName){
+      jsonData=previousData;
+      renderList();
+      showStatus('err','❌ 应用列表已发生变化，请刷新后重新删除','listStatus');
+      return;
+    }
+
+    const name=latestApp.name||'未命名应用';
     jsonData.apps.splice(i,1);
-    selectedAppIndices.clear();
     await commitFile(`删除应用：${name}`);
-    showStatus('ok','✅ 已删除','listStatus');
-    await fetchFile(); renderList(); renderCats();
-  }catch(e){ showStatus('err','❌ '+e.message,'listStatus'); }
+
+    // 以远端已提交内容为准刷新列表。
+    await fetchFile();
+    selectedAppIndices.clear();
+    renderList();
+    renderCats();
+    showStatus('ok',`✅ 已成功删除「${name}」`,'listStatus');
+  }catch(e){
+    // 失败时恢复原数据，避免界面看起来已删除但实际未提交。
+    jsonData=previousData;
+    try{ await fetchFile(); }catch(_){}
+    renderList();
+    renderCats();
+    showStatus('err','❌ 删除失败：'+e.message,'listStatus');
+  }
 }
 
 let reorderTimer=null;
