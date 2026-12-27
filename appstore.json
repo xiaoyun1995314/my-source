@@ -236,23 +236,24 @@
       "permissions": []
     },
     {
-      "name": "凡尔赛1.7插件包",
+      "name": "凡尔赛-永久版插件",
       "bundleID": "",
-      "version": "1.0",
-      "versionDate": "2026-11-29",
-      "size": 28049408,
+      "version": "1.7.0",
+      "versionDate": "2026-12-27",
+      "size": 46378516,
       "iconURL": "https://id5x6hjjd52bk0.1yunpan.com/%E5%9B%BE%E6%A0%87/CJ.png",
-      "downloadURL": "https://id5x6hjjd52bk0.1yunpan.com/KeiEm1.0.7%E5%87%A1%E5%B0%94%E8%B5%9B.zip",
-      "description": "✅凡尔赛1.7插件包-不要激活码",
-      "versionDescription": "✅凡尔赛1.7插件包-不要激活码",
+      "iconMode": "manual",
+      "downloadURL": "https://id5x6hjjd52bk0.1yunpan.com/%E5%87%A1%E5%B0%94%E8%B5%9B_%E6%9C%AC%E5%9C%B0%E6%B0%B8%E4%B9%85%E7%89%88.dylib",
+      "description": "✅凡尔赛-本地永久版插件包\n✅去除网络验证.改本地验证为永久",
+      "versionDescription": "✅凡尔赛-本地永久版插件包\n✅去除网络验证.改本地验证为永久",
       "developerName": "訫云资源",
       "category": "微信系列-插件",
-      "screenshots": [],
-      "permissions": [],
       "categories": [
         "微信系列-插件",
         "ipa插件-iOS"
-      ]
+      ],
+      "screenshots": [],
+      "permissions": []
     },
     {
       "name": "凡尔赛主题版-免授权.启动图",
